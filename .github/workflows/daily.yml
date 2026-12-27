@@ -26,12 +26,7 @@ jobs:
           echo "EXIT=$?" >> work/crawl.log
           tail -n 60 work/crawl.log
           cp output/index.html output/mobile-board.html output/太原英语教师学管师-每日职位看板.html . || true
-          python - <<'PY'
-import json, pathlib
-p = pathlib.Path('work/job_board_data.json')
-meta = json.loads(p.read_text(encoding='utf-8'))['meta'] if p.exists() else {}
-pathlib.Path('work/cloud_status.txt').write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding='utf-8')
-PY
+          python -c "import json,pathlib; p=pathlib.Path('work/job_board_data.json'); m=json.loads(p.read_text(encoding='utf-8'))['meta'] if p.exists() else {}; pathlib.Path('work/cloud_status.txt').write_text(json.dumps(m,ensure_ascii=False,indent=2),encoding='utf-8')"
       - name: 提交更新
         run: |
           git config user.name "daily-board-bot"
