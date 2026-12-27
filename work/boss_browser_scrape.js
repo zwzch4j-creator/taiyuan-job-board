@@ -14,8 +14,21 @@ const OUT = path.join(ROOT, 'work', 'boss_browser_jobs.json');
 const STATUS = path.join(ROOT, 'work', 'boss_browser_status.json');
 const PORT = process.env.CDP_PORT || '9222';
 const CITY = '101100100'; // Taiyuan
-const KEYWORDS = (process.env.BOSS_KEYWORDS || '英语老师,英语教师,初中英语,英语督导,学习管理师,学管师,教务管理,英语助教,少儿英语')
+const ALL_KEYWORDS = (process.env.BOSS_KEYWORDS || '英语老师,英语教师,初中英语,英语督导,学习管理师,学管师,教务管理,英语助教,少儿英语')
   .split(',').map(s => s.trim()).filter(Boolean);
+// 为避免同一天反复搜索触发 BOSS 风控，默认每天只跑 5 个关键词，两组轮换。
+const ROTATE_SETS = [
+  ['英语老师', '英语教师', '初中英语', '学习管理师', '学管师'],
+  ['英语督导', '教务管理', '英语助教', '少儿英语', '英语老师'],
+];
+const dayOfYear = Math.floor((Date.parse(new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Shanghai' }).format(new Date()).slice(0,10)) - Date.UTC(new Date().getUTCFullYear(), 0, 1)) / 86400000);
+const KEYWORDS = process.env.BOSS_KEYWORDS
+  ? ALL_KEYWORDS
+  : (process.env.BOSS_ROTATE === '0' ? ALL_KEYWORDS : ROTATE_SETS[Math.abs(dayOfYear) % ROTATE_SETS.length]);
+if (process.env.BOSS_DRY_RUN) {
+  console.log(JSON.stringify({ dayOfYear, keywords: KEYWORDS }, null, 2));
+  process.exit(0);
+}
 const PAGES = Math.max(1, Number(process.env.BOSS_PAGES || 1));
 const DELAY_MS = Number(process.env.BOSS_DELAY_MS || 2500);
 
@@ -68,7 +81,9 @@ async function main() {
 
   const all = new Map();
   const errors = [];
+  let fatal = false;
   for (const keyword of KEYWORDS) {
+    if (fatal) break;
     for (let page = 1; page <= PAGES; page++) {
       const url = `https://www.zhipin.com/web/geek/jobs?city=${CITY}&query=${encodeURIComponent(keyword)}${page > 1 ? `&page=${page}` : ''}`;
       process.stdout.write(`搜索「${keyword}」第 ${page} 页 ... `);
@@ -76,7 +91,7 @@ async function main() {
         await send('Page.navigate', { url });
         const queryNeedle = encodeURIComponent(keyword);
         const pageNeedle = page > 1 ? `&page=${page}` : '';
-        await waitFor(`location.href.includes('query=${queryNeedle}')${pageNeedle ? ` && location.href.includes('${pageNeedle}')` : ''} && document.readyState === 'complete'`, 18000);
+        await waitFor(`location.href.includes('city=${CITY}') && location.href.includes('query=${queryNeedle}')${pageNeedle ? ` && location.href.includes('${pageNeedle}')` : ''} && document.readyState === 'complete'`, 18000);
         await waitFor('document.querySelectorAll(".job-card-wrap").length > 0', 18000);
         await new Promise(r => setTimeout(r, 1200));
         const state = await evaluate(`JSON.stringify({url:location.href,title:document.title,hasLogin:!!document.querySelector(".login-register-content"),text:document.body.innerText.slice(0,500),cards:document.querySelectorAll(".job-card-wrap").length})`);
@@ -84,8 +99,11 @@ async function main() {
         if (/\/web\/user\//.test(st.url || '') || st.hasLogin) {
           throw new Error('BOSS 登录态已失效，请重新扫码登录');
         }
-        if (/验证码|安全验证|环境异常/.test((st.title || '') + (st.text || ''))) {
-          throw new Error('BOSS 要求验证，脚本已停止');
+        if (/验证码|安全验证|环境异常|_security_check/.test((st.title || '') + (st.text || '') + (st.url || ''))) {
+          throw new Error('BOSS 要求验证或触发了安全跳转，脚本已停止');
+        }
+        if (!(st.url || '').includes(`city=${CITY}`) || !(st.url || '').includes(`query=${queryNeedle}`)) {
+          throw new Error('搜索地点/关键词未生效（可能被重定向）');
         }
         const raw = await evaluate(`JSON.stringify([...document.querySelectorAll('.job-card-wrap')].map(card => {
           const a = card.querySelector('a.job-name') || card.querySelector('a[href*="/job_detail"]');
@@ -106,10 +124,13 @@ async function main() {
       } catch (err) {
         errors.push(`${keyword} p${page}: ${err.message}`);
         console.log(`失败：${err.message}`);
-        if (/登录|验证/.test(err.message)) {
-          writeStatus({ ok: false, time: stamp(), error: err.message, jobs: all.size, keywords: KEYWORDS });
-          ws.close();
-          process.exit(2);
+        if (/登录|验证|安全跳转|重定向|Inspected target|Target closed|Session closed/.test(err.message)) {
+          fatal = true;
+          if (/登录|验证|安全跳转/.test(err.message)) {
+            writeStatus({ ok: false, time: stamp(), error: err.message, jobs: all.size, keywords: KEYWORDS });
+            ws.close();
+            process.exit(2);
+          }
         }
       }
       await new Promise(r => setTimeout(r, DELAY_MS));
