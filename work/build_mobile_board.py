@@ -11,7 +11,6 @@ from zoneinfo import ZoneInfo
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "work" / "job_board_data.json"
 OUT = ROOT / "output"
-MANUAL_ISSUE_URL = "https://github.com/zwzch4j-creator/taiyuan-job-board/issues/new?template=manual-job.yml"
 
 
 def build():
@@ -43,25 +42,26 @@ def build():
         url = esc(j["url"])
         src = j.get("source") or "智联招聘"
         src_pill = f'<span class="pill {"boss" if src=="BOSS直聘" else "zl"}">{esc(src)}</span>'
-        manual_pill = '<span class="pill manual">手动</span>' if j.get("manual") else ""
         browser_pill = '<span class="pill browser">浏览器</span>' if j.get("browser") else ""
         note_txt = f'<div class="mnote">📝 {esc(j["note"])}</div>' if j.get("note") else ""
+        advice = j.get("advice") or "AI建议待生成"
+        advice_txt = f'<div class="advice{" pending" if not j.get("advice") else ""}">🤖 {esc(advice)}</div>'
         commute = j.get("commute") or ""
         commute_txt = f'<div class="commute">📍 {esc(commute)}</div>' if commute else ""
         cards.append(
             f'<article class="card" data-role="{esc(j["role"])}" data-high="{1 if j["score"]>=85 else 0}" '
             f'data-new="{1 if is_new else 0}" data-near="{1 if j.get("near") else 0}" '
-            f'data-source="{esc(src)}" data-s="{esc((j["title"]+" "+j["company"]+" "+j["district"]+" "+" ".join(j["tags"])+" "+str(j.get("note") or "")).lower())}">'
+            f'data-source="{esc(src)}" data-s="{esc((j["title"]+" "+j["company"]+" "+j["district"]+" "+" ".join(j["tags"])+" "+str(j.get("note") or "")+" "+str(j.get("advice") or "")).lower())}">'
             f'<div class="row1"><div class="ttl">{order}. {esc(j["title"])}'
             + ('<span class="new">NEW</span>' if is_new else '')
             + f'</div><div class="sc {cls}">{j["score"]}</div></div>'
             f'<div class="row2"><span class="sal">{esc(j["salary"])}</span>'
             f'<span class="pill">{esc(j["role"])}</span>'
-            f'{src_pill}{browser_pill}{manual_pill}'
+            f'{src_pill}{browser_pill}'
             f'<span class="pill resume">投 {esc(j["resume"])}版</span></div>'
             f'<div class="co">{esc(j["company"])}　·　{esc(j["district"])}</div>'
             f'<div class="req">{esc(j["education"])} / {esc(j["experience"])}　·　发布 {esc(pub)}</div>'
-            f'{note_txt}{commute_txt}{plus}{risk}'
+            f'{advice_txt}{note_txt}{commute_txt}{plus}{risk}'
             + (f'<div class="tags">{tags}</div>' if tags else "")
             + (f'<a class="go" href="{url}" target="_blank" rel="noopener">打开原职位查看详情 ↗</a>' if url else "")
             + "</article>"
@@ -99,10 +99,10 @@ input:focus{{border-color:var(--a)}}
 .pill{{font-size:11px;background:#E6F2F0;color:var(--a);padding:2px 8px;border-radius:10px;font-weight:600}}
 .pill.resume{{background:#F5EEE4;color:#9A6B2F}}
 .pill.boss{{background:#D8F7F5;color:#007A78}}.pill.zl{{background:#E9EFF8;color:#3E5C8A}}
-.pill.manual{{background:#FBE7D2;color:#B45309}}
 .pill.browser{{background:#EDE9FE;color:#6D28D9}}
 .mnote{{font-size:11.5px;color:#6B7E83;margin-top:4px;white-space:pre-wrap}}
-.manual-btn{{display:block;background:#fff;color:#0F5C63;text-align:center;border-radius:8px;padding:10px 12px;margin-top:10px;font-size:14px;font-weight:700;text-decoration:none;min-height:44px;line-height:24px}}
+.advice{{font-size:12px;color:#1F3A5F;background:#EEF4FB;border-left:3px solid #5B7BA8;padding:5px 8px;margin-top:5px;line-height:1.5;border-radius:3px}}
+.advice.pending{{color:#8A9499;background:#F5F7F8;border-left-color:#C7D0D3}}
 .commute{{font-size:11.5px;color:#0F6E52;margin-top:4px}}
 .co{{font-size:13px;color:var(--b);margin-top:6px;font-weight:600}}
 .req{{font-size:11.5px;color:var(--m);margin-top:2px}}
@@ -118,13 +118,18 @@ input:focus{{border-color:var(--a)}}
 .portals{{display:grid;grid-template-columns:1fr 1fr;gap:8px}}
 .pt{{display:block;text-align:center;border:1px solid var(--l);border-radius:8px;padding:10px 6px;color:var(--a);text-decoration:none;font-size:13px;font-weight:700;min-height:44px;line-height:24px}}
 .note{{font-size:11.5px;color:var(--m);margin-top:10px}}
+.resume-grid{{display:flex;flex-direction:column;gap:8px}}
+.resume-row{{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px dashed var(--l);padding-bottom:8px;font-size:13px}}
+.resume-row:last-child{{border-bottom:0;padding-bottom:0}}
+.resume-row b{{color:var(--d);font-weight:700}}
+.resume-row span{{display:flex;gap:6px}}
+.resume-row a{{display:inline-block;border:1px solid var(--a);color:var(--a);text-decoration:none;border-radius:6px;padding:4px 9px;font-size:11.5px;font-weight:600}}
 .empty{{text-align:center;color:var(--m);padding:30px}}
 footer{{text-align:center;font-size:11px;color:var(--m);padding:0 16px 30px}}
 </style></head><body>
 <div class="top"><div class="tk">DAILY JOB BOARD · 太原</div>
 <h1>英语教师 · 督导 / 学管师<br>每日职位看板</h1>
-<div class="tm">更新：{esc(meta['generated_at'])}（北京时间）｜ BOSS直聘 + 智联招聘<br>📍 通勤锚点：太原理工大学长风校区（万柏林区新晋祠路45号）</div>
-<a class="manual-btn" href="{MANUAL_ISSUE_URL}" target="_blank" rel="noopener">＋ 手动录入 BOSS 岗位</a></div>
+<div class="tm">更新：{esc(meta['generated_at'])}（北京时间）｜ BOSS直聘 + 智联招聘<br>📍 通勤锚点：{esc(meta.get('home', '太原理工大学长风住宅小区'))}</div></div>
 <div class="kpis">
 <div class="k"><div class="kv">{len(today_jobs)}</div><div class="kl">今日在招</div></div>
 <div class="k"><div class="kv">{near}</div><div class="kl">近区通勤</div></div>
@@ -142,14 +147,22 @@ footer{{text-align:center;font-size:11px;color:var(--m);padding:0 16px 30px}}
 <button class="c" onclick="set('智联招聘',this)">智联招聘</button>
 </div><input id="q" type="search" placeholder="搜公司 / 岗位 / 区域…" oninput="render()"></div>
 <div class="list" id="list">{''.join(cards)}</div>
-<div class="sec"><div class="box"><h2>其他平台一键补查（需登录）</h2>
+<div class="sec"><div class="box" style="margin-bottom:12px"><h2>我的简历 / 下载</h2>
+<div class="resume-grid">
+<div class="resume-row"><b>英语教师版</b><span><a href="resumes/english-teacher.pdf" download="张小林-英语教师-简历.pdf">PDF</a><a href="resumes/english-teacher.docx" download="张小林-英语教师-简历.docx">Word</a></span></div>
+<div class="resume-row"><b>英语督导学管师版</b><span><a href="resumes/supervisor.pdf" download="张小林-英语督导学管师-简历.pdf">PDF</a><a href="resumes/supervisor.docx" download="张小林-英语督导学管师-简历.docx">Word</a></span></div>
+<div class="resume-row"><b>人事专员版</b><span><a href="resumes/hr.pdf" download="张小林-人事专员-简历.pdf">PDF</a><a href="resumes/hr.docx" download="张小林-人事专员-简历.docx">Word</a></span></div>
+<div class="resume-row"><b>电商运营版</b><span><a href="resumes/ecommerce.pdf" download="张小林-电商运营-简历.pdf">PDF</a><a href="resumes/ecommerce.docx" download="张小林-电商运营-简历.docx">Word</a></span></div>
+</div>
+<p class="note">简历文件包含联系方式，请勿转发。</p></div>
+<div class="box"><h2>其他平台一键补查（需登录）</h2>
 <div class="portals">
 <a class="pt" href="https://www.zhipin.com/web/geek/jobs?query=%E5%A4%AA%E5%8E%9F%20%E8%8B%B1%E8%AF%AD%E8%80%81%E5%B8%88" target="_blank" rel="noopener">BOSS直聘 ↗</a>
 <a class="pt" href="https://m.zhaopin.com/jobs/?jl=576&kw=%E8%8B%B1%E8%AF%AD%E8%80%81%E5%B8%88" target="_blank" rel="noopener">智联招聘 ↗</a>
 <a class="pt" href="https://we.51job.com/pc/search?jobArea=%E5%A4%AA%E5%8E%9F&keyword=%E8%8B%B1%E8%AF%AD%E8%80%81%E5%B8%88" target="_blank" rel="noopener">51job ↗</a>
 <a class="pt" href="https://www.liepin.com/zhaopin/?city=%E5%A4%AA%E5%8E%9F&key=%E8%8B%B1%E8%AF%AD%E8%80%81%E5%B8%88" target="_blank" rel="noopener">猎聘 ↗</a>
 </div>
-<p class="note">来源说明：BOSS直聘抓取太原公开城市页的推荐岗位（薪资/具体地点需点开原链接看；关键词搜索与详情需登录验证，未绕过反爬）；智联招聘抓取太原全量关键词结果。通勤分以「太原理工大学长风校区（万柏林区长风西街街道新晋祠路45号）」为锚点：万柏林同区 +10、晋源/小店 +5、迎泽/杏花岭 +1、尖草坪 -3、远郊 -8。匹配分仅供排序参考，黄色提醒请点开原链接核实。手动录入：点页面顶部「＋ 手动录入 BOSS 岗位」，填写岗位名称、公司、地点和 BOSS 链接后提交，约 1 分钟自动加入看板。浏览器抓取的 BOSS 岗位薪资因平台字体加密未解码，统一显示「面议（详见BOSS）」，请点开原链接核实；遇到验证码/登录失效会停止，不绕过。</p>
+<p class="note">来源说明：BOSS直聘抓取太原公开城市页的推荐岗位，以及登录态专用浏览器搜索到的岗位（薪资/具体地点需点开原链接看；关键词搜索与详情需登录验证，未绕过反爬）；智联招聘抓取太原全量关键词结果。通勤分以「{esc(meta.get('home', '太原理工大学长风住宅小区'))}」为锚点：万柏林同区 +10、晋源/小店 +5、迎泽/杏花岭 +1、尖草坪 -3、远郊 -8。匹配分仅供排序参考，黄色提醒请点开原链接核实。浏览器抓取的 BOSS 岗位薪资因平台字体加密未解码，统一显示「面议（详见BOSS）」，请点开原链接核实；遇到验证码/登录失效会停止，不绕过。</p>
 </div></div>
 <footer>建议投递：督导/学管师版 → 英语教师版 → 人事专员版<br>职位以招聘平台实时页面为准</footer>
 <script>

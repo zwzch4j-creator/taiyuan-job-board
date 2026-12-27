@@ -5,7 +5,7 @@ Public data sources:
   1) Zhaopin mobile SSR search pages (city 576 = Taiyuan) — full keyword coverage.
   2) BOSS Zhipin Taiyuan public city page — recommended positions (BOSS keyword
      search and detail pages require login / anti-bot verification, not bypassed).
-Commute reference: 太原理工大学长风校区（万柏林区长风西街街道新晋祠路45号）.
+Commute reference: 太原理工大学长风住宅小区.
 """
 from __future__ import annotations
 
@@ -29,7 +29,7 @@ DATA_FILE = WORK / "job_board_data.json"
 BOARD_FILE = OUT / "太原英语教师学管师-每日职位看板.html"
 MANUAL_FILE = WORK / "manual_jobs.json"
 BROWSER_BOSS_FILE = WORK / "boss_browser_jobs.json"
-MANUAL_ISSUE_URL = "https://github.com/zwzch4j-creator/taiyuan-job-board/issues/new?template=manual-job.yml"
+ADVICE_FILE = WORK / "llm_advice.json"
 FETCH_ERRORS: list[str] = []
 UA = {
     "User-Agent": (
@@ -46,12 +46,12 @@ BOSS_UA = {
     ),
     "Accept-Language": "zh-CN,zh;q=0.9",
 }
-HOME_ANCHOR = "太原理工大学长风校区（万柏林区长风西街街道新晋祠路45号）"
+HOME_ANCHOR = "太原理工大学长风住宅小区"
 TZ = ZoneInfo("Asia/Shanghai")
 
 
 def commute_eval(district: str, street: str = "", tags: list[str] | None = None):
-    """Return (score_delta, short_label, is_near) relative to 太原理工大学长风校区."""
+    """Return (score_delta, short_label, is_near) relative to 太原理工大学长风住宅小区."""
     loc = district + " " + street + " " + " ".join(tags or [])
     if re.search(r"阳曲|清徐|娄烦|古交|榆次|晋中|郊区", loc):
         return -8, "远郊/外市，通勤较久", False
@@ -366,6 +366,33 @@ def load_browser_raw(today: str | None = None) -> list[dict]:
     return out
 
 
+def job_advice_hash(job: dict) -> str:
+    keys = ["title", "company", "salary", "district", "role", "score", "plus", "risks",
+            "commute", "tags", "education", "experience", "note"]
+    payload = {k: job.get(k) for k in keys}
+    return hashlib.sha1(json.dumps(payload, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
+
+
+def load_advice() -> dict:
+    if not ADVICE_FILE.exists():
+        return {}
+    try:
+        data = json.loads(ADVICE_FILE.read_text(encoding="utf-8"))
+        return data if isinstance(data, dict) else {}
+    except Exception:
+        return {}
+
+
+def attach_advice(jobs) -> None:
+    advice_map = load_advice()
+    for job in jobs:
+        entry = advice_map.get(str(job.get("jobId") or ""))
+        if entry and entry.get("advice") and entry.get("hash") == job_advice_hash(job):
+            job["advice"] = entry["advice"]
+        else:
+            job.pop("advice", None)
+
+
 def collect() -> tuple[list[dict], dict]:
     existing: dict[str, dict] = {}
     if DATA_FILE.exists():
@@ -461,7 +488,7 @@ def collect() -> tuple[list[dict], dict]:
         }
         seen_today[jid] = rec
 
-    # 通勤评分（以太原理工大学长风校区为锚点）
+    # 通勤评分（以太原理工大学长风住宅小区为锚点）
     for rec in seen_today.values():
         pts, label, near = commute_eval(rec.get("district", ""), "", rec.get("tags", []))
         rec["score"] = max(20, min(99, rec["score"] + pts))
@@ -491,6 +518,7 @@ def collect() -> tuple[list[dict], dict]:
     all_jobs.update(seen_today)
     for jid, rec in all_jobs.items():
         rec["live"] = jid in seen_today
+    attach_advice(all_jobs.values())
     jobs = sorted(
         seen_today.values(),
         key=lambda x: (x["score"], x["publishTime"]),
@@ -508,6 +536,7 @@ def collect() -> tuple[list[dict], dict]:
         "near_count": sum(1 for j in jobs if j.get("near")),
         "manual_count": sum(1 for j in jobs if j.get("manual")),
         "browser_count": sum(1 for j in jobs if j.get("browser")),
+        "advice_count": sum(1 for j in jobs if j.get("advice")),
         "keywords": [k for k, _ in KEYWORDS],
         "today_count": len(jobs),
         "new_count": sum(1 for j in jobs if j["first_seen"] == today),
@@ -551,9 +580,10 @@ def render_html(jobs: list[dict], meta: dict) -> str:
         chip = '<span class="chip new">NEW</span>' if is_new else ""
         src = j.get("source") or "智联招聘"
         src_chip = f'<span class="chip src {"boss" if src=="BOSS直聘" else "zhaopin"}">{esc(src)}</span>'
-        manual_chip = '<span class="chip manual">手动</span>' if j.get("manual") else ""
         browser_chip = '<span class="chip browser">浏览器</span>' if j.get("browser") else ""
         note_txt = f'<div class="mnote">📝 {esc(j["note"])}</div>' if j.get("note") else ""
+        advice = j.get("advice") or "AI建议待生成"
+        advice_txt = f'<div class="advice{" pending" if not j.get("advice") else ""}">🤖 {esc(advice)}</div>' 
         commute = j.get("commute") or ""
         commute_txt = f'<div class="commute">📍 {esc(commute)}</div>' if commute else ""
         risk = (
@@ -574,11 +604,11 @@ def render_html(jobs: list[dict], meta: dict) -> str:
             f'<tr data-role="{esc(j["role"])}" data-score="{j["score"]}" '
             f'data-high="{1 if j["score"]>=85 else 0}" data-new="{1 if is_new else 0}" '
             f'data-source="{esc(src)}" data-near="{1 if j.get("near") else 0}" '
-            f'data-search="{esc((j["title"]+" "+j["company"]+" "+j["district"]+" "+" ".join(j["tags"])+" "+str(j.get("note") or "")).lower())}">'
+            f'data-search="{esc((j["title"]+" "+j["company"]+" "+j["district"]+" "+" ".join(j["tags"])+" "+str(j.get("note") or "")+" "+str(j.get("advice") or "")).lower())}">'
             f'<td class="num">{idx}</td>'
-            f'<td><div class="title">{esc(j["title"])} {chip} {src_chip} {browser_chip} {manual_chip}</div>'
+            f'<td><div class="title">{esc(j["title"])} {chip} {src_chip} {browser_chip}</div>'
             f'<div class="meta-line">{esc(j["company"])} · {esc(j["district"])}</div>'
-            f'{note_txt}{commute_txt}{plus}{risk}<div class="tags">{tags}</div></td>'
+            f'{advice_txt}{note_txt}{commute_txt}{plus}{risk}<div class="tags">{tags}</div></td>'
             f'<td><span class="role {esc("sup" if j["role"]=="督导/学管" else "teacher")}">{esc(j["role"])}</span></td>'
             f'<td class="salary">{esc(j["salary"])}</td>'
             f'<td><span class="score {cls}">{j["score"]}</span><div class="resume">投：{esc(j["resume"])}版</div></td>'
@@ -643,12 +673,16 @@ tr:hover td{{background:#FAFDFD}}
 .chip.new{{background:#DC2626;color:#fff;font-size:9px;padding:1px 5px;border-radius:3px;vertical-align:middle;letter-spacing:.5px}}
 .chip.src{{color:#fff;font-size:9px;padding:1px 5px;border-radius:3px;vertical-align:middle}}
 .chip.src.boss{{background:#00BEBD}}.chip.src.zhaopin{{background:#5B7BA8}}
-.chip.manual{{background:#B45309;color:#fff;font-size:9px;padding:1px 5px;border-radius:3px;vertical-align:middle}}
 .chip.browser{{background:#7C3AED;color:#fff;font-size:9px;padding:1px 5px;border-radius:3px;vertical-align:middle}}
 .mnote{{font-size:11px;color:#6B7E83;margin-top:3px;white-space:pre-wrap}}
-.manual-link{{display:inline-block;margin-left:10px;background:var(--accent);color:#fff;text-decoration:none;padding:3px 10px;border-radius:14px;font-size:11.5px;font-weight:600}}
+.advice{{font-size:11.5px;color:#1F3A5F;background:#EEF4FB;border-left:3px solid #5B7BA8;padding:4px 7px;margin-top:4px;line-height:1.45}}
+.advice.pending{{color:#8A9499;background:#F5F7F8;border-left-color:#C7D0D3}}
 .commute{{font-size:11px;color:#0F6E52;margin-top:3px}}
 .grid2{{display:grid;grid-template-columns:1.4fr 1fr;gap:16px;margin-top:22px}}
+.resume-box{{margin-top:16px}}
+.resume-links{{display:flex;flex-wrap:wrap;gap:8px}}
+.resume-links a{{display:inline-block;border:1px solid var(--accent);color:var(--accent);text-decoration:none;border-radius:6px;padding:6px 10px;font-size:12px;font-weight:600}}
+.resume-links a:hover{{background:var(--tint)}}
 .box{{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px 18px}}
 .box h2{{font-size:15px;color:var(--dark);margin:0 0 10px;border-bottom:2px solid var(--tint);padding-bottom:8px}}
 .portals{{display:flex;flex-wrap:wrap;gap:8px}}
@@ -666,12 +700,12 @@ footer{{margin-top:24px;color:var(--muted);font-size:11.5px;border-top:1px solid
 </style></head><body><div class="wrap">
 <header><div class="kicker">DAILY JOB BOARD / 太原 · 教育服务方向</div>
 <h1>英语教师 · 英语督导 / 学管师 每日职位看板</h1>
-<div class="sub">生成时间：{esc(meta['generated_at'])}（北京时间）　｜　数据来源：{esc(meta['source'])}　｜　通勤锚点：{esc(meta['home'])}　<a class="manual-link" href="{MANUAL_ISSUE_URL}" target="_blank" rel="noopener">＋ 手动录入 BOSS 岗位</a></div></header>
+<div class="sub">生成时间：{esc(meta['generated_at'])}（北京时间）　｜　数据来源：{esc(meta['source'])}　｜　通勤锚点：{esc(meta['home'])}</div></header>
 <div class="kpis">
 {card('今日在招岗位', meta['today_count'], 'BOSS ' + str(meta['source_counts'].get('BOSS直聘',0)) + ' · 智联 ' + str(meta['source_counts'].get('智联招聘',0)))}
 {card('今日新增', meta['new_count'], '首次出现在看板中的职位')}
 {card('高匹配（≥85分）', len(high), '按证书/经验/职责/通勤匹配')}
-{card('近区通勤友好', meta['near_count'], '万柏林/晋源/小店，距长风校区近')}
+{card('近区通勤友好', meta['near_count'], '万柏林/晋源/小店，距长风住宅小区近')}
 {card('督导 / 学管方向', len(sup), '适配度最高，主攻')}
 </div>
 <div class="bar">
@@ -690,7 +724,21 @@ footer{{margin-top:24px;color:var(--muted);font-size:11.5px;border-top:1px solid
 <div class="grid2">
 <div class="box"><h2>今日优先看这 5 个</h2><ul class="top-list">{top_html}</ul></div>
 <div class="box"><h2>其他平台一键补查（需登录）</h2><div class="portals">{portal_html}</div>
-<p><b>数据说明</b>：① 智联招聘——公开移动端太原关键词检索（jl=576），覆盖较全；② BOSS直聘——抓取太原公开城市页的推荐职位（约 3–5 个相关岗位，薪资与具体地点需点开原链接看），其关键词搜索/职位详情需登录并通过安全验证，未绕过反爬；③ 51job、猎聘——仍需登录，作手动补查入口。④ 手动录入——点击右上角「＋ 手动录入 BOSS 岗位」，用 GitHub 表单填写后约 1 分钟自动加入看板；也可在本地终端运行 `python work/add_manual_job.py`。⑤ 浏览器抓取——使用已登录 BOSS 的专用浏览器读取搜索结果，薪资字段因平台字体加密未解码，统一显示「面议（详见BOSS）」，请点开原链接核实；遇到验证码/登录失效会停止，不绕过。通勤分以「{esc(meta['home'])}」为锚点，万柏林区同区 +10、晋源/小店 +5、迎泽/杏花岭 +1、尖草坪 -3、远郊 -8。匹配分仅供排序参考，投递前请核实岗位详情与机构资质。</p></div>
+<p><b>数据说明</b>：① 智联招聘——公开移动端太原关键词检索（jl=576），覆盖较全；② BOSS直聘——抓取太原公开城市页的推荐职位（约 3–5 个相关岗位，薪资与具体地点需点开原链接看），其关键词搜索/职位详情需登录并通过安全验证，未绕过反爬；③ 51job、猎聘——仍需登录，作手动补查入口。④ 浏览器抓取——使用已登录 BOSS 的专用浏览器读取搜索结果，薪资字段因平台字体加密未解码，统一显示「面议（详见BOSS）」，请点开原链接核实；遇到验证码/登录失效会停止，不绕过。通勤分以「{esc(meta['home'])}」为锚点，万柏林区同区 +10、晋源/小店 +5、迎泽/杏花岭 +1、尖草坪 -3、远郊 -8。匹配分仅供排序参考，投递前请核实岗位详情与机构资质。</p></div>
+</div>
+<div class="box resume-box">
+<h2>我的简历 / 下载</h2>
+<div class="resume-links">
+<a href="resumes/english-teacher.pdf" download="张小林-英语教师-简历.pdf">英语教师版 PDF</a>
+<a href="resumes/english-teacher.docx" download="张小林-英语教师-简历.docx">英语教师版 Word</a>
+<a href="resumes/supervisor.pdf" download="张小林-英语督导学管师-简历.pdf">英语督导学管师版 PDF</a>
+<a href="resumes/supervisor.docx" download="张小林-英语督导学管师-简历.docx">英语督导学管师版 Word</a>
+<a href="resumes/hr.pdf" download="张小林-人事专员-简历.pdf">人事专员版 PDF</a>
+<a href="resumes/hr.docx" download="张小林-人事专员-简历.docx">人事专员版 Word</a>
+<a href="resumes/ecommerce.pdf" download="张小林-电商运营-简历.pdf">电商运营版 PDF</a>
+<a href="resumes/ecommerce.docx" download="张小林-电商运营-简历.docx">电商运营版 Word</a>
+</div>
+<p>简历文件包含联系方式，请勿转发。</p>
 </div>
 <footer>太原求职看板 ｜ 匹配依据：初中教师资格证、TEM-4/CET-6、普通话二甲、计算机二级、初中英语1对1教学、英语督导（试听/督查/助教培训/打卡/回访/台账）、朗阁人事专员 ｜ 历史累计收录 {meta['history_count']} 个职位</footer>
 </div>

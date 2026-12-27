@@ -179,9 +179,10 @@ def apply_all() -> dict:
             jobs_map[jid] = rec
     all_jobs = list(jobs_map.values())
     live_jobs = [j for j in all_jobs if j.get("live", True)]
+    jb.attach_advice(all_jobs)
     meta["date"] = today
     meta["generated_at"] = now
-    meta.setdefault("source", "智联招聘移动端（太原全量关键词）+ BOSS直聘（太原公开推荐位）+ 手动录入")
+    meta.setdefault("source", "智联招聘移动端（太原全量关键词）+ BOSS直聘（公开推荐位 + 浏览器登录态）")
     meta["home"] = jb.HOME_ANCHOR
     meta.setdefault("keywords", [k for k, _ in jb.KEYWORDS])
     meta["today_count"] = len(live_jobs)
@@ -194,6 +195,7 @@ def apply_all() -> dict:
     meta["near_count"] = sum(1 for j in live_jobs if j.get("near"))
     meta["manual_count"] = sum(1 for j in live_jobs if j.get("manual"))
     meta["browser_count"] = sum(1 for j in live_jobs if j.get("browser"))
+    meta["advice_count"] = sum(1 for j in live_jobs if j.get("advice"))
     if meta["browser_count"]:
         meta["source"] = "智联招聘移动端（太原全量关键词）+ BOSS直聘（公开推荐位 + 浏览器登录态）"
     sorted_live = sorted(live_jobs, key=lambda x: (x.get("score", 0), x.get("publishTime", "")), reverse=True)
