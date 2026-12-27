@@ -44,6 +44,7 @@ def build():
         src = j.get("source") or "智联招聘"
         src_pill = f'<span class="pill {"boss" if src=="BOSS直聘" else "zl"}">{esc(src)}</span>'
         manual_pill = '<span class="pill manual">手动</span>' if j.get("manual") else ""
+        browser_pill = '<span class="pill browser">浏览器</span>' if j.get("browser") else ""
         note_txt = f'<div class="mnote">📝 {esc(j["note"])}</div>' if j.get("note") else ""
         commute = j.get("commute") or ""
         commute_txt = f'<div class="commute">📍 {esc(commute)}</div>' if commute else ""
@@ -56,7 +57,7 @@ def build():
             + f'</div><div class="sc {cls}">{j["score"]}</div></div>'
             f'<div class="row2"><span class="sal">{esc(j["salary"])}</span>'
             f'<span class="pill">{esc(j["role"])}</span>'
-            f'{src_pill}{manual_pill}'
+            f'{src_pill}{browser_pill}{manual_pill}'
             f'<span class="pill resume">投 {esc(j["resume"])}版</span></div>'
             f'<div class="co">{esc(j["company"])}　·　{esc(j["district"])}</div>'
             f'<div class="req">{esc(j["education"])} / {esc(j["experience"])}　·　发布 {esc(pub)}</div>'
@@ -99,6 +100,7 @@ input:focus{{border-color:var(--a)}}
 .pill.resume{{background:#F5EEE4;color:#9A6B2F}}
 .pill.boss{{background:#D8F7F5;color:#007A78}}.pill.zl{{background:#E9EFF8;color:#3E5C8A}}
 .pill.manual{{background:#FBE7D2;color:#B45309}}
+.pill.browser{{background:#EDE9FE;color:#6D28D9}}
 .mnote{{font-size:11.5px;color:#6B7E83;margin-top:4px;white-space:pre-wrap}}
 .manual-btn{{display:block;background:#fff;color:#0F5C63;text-align:center;border-radius:8px;padding:10px 12px;margin-top:10px;font-size:14px;font-weight:700;text-decoration:none;min-height:44px;line-height:24px}}
 .commute{{font-size:11.5px;color:#0F6E52;margin-top:4px}}
@@ -147,7 +149,7 @@ footer{{text-align:center;font-size:11px;color:var(--m);padding:0 16px 30px}}
 <a class="pt" href="https://we.51job.com/pc/search?jobArea=%E5%A4%AA%E5%8E%9F&keyword=%E8%8B%B1%E8%AF%AD%E8%80%81%E5%B8%88" target="_blank" rel="noopener">51job ↗</a>
 <a class="pt" href="https://www.liepin.com/zhaopin/?city=%E5%A4%AA%E5%8E%9F&key=%E8%8B%B1%E8%AF%AD%E8%80%81%E5%B8%88" target="_blank" rel="noopener">猎聘 ↗</a>
 </div>
-<p class="note">来源说明：BOSS直聘抓取太原公开城市页的推荐岗位（薪资/具体地点需点开原链接看；关键词搜索与详情需登录验证，未绕过反爬）；智联招聘抓取太原全量关键词结果。通勤分以「太原理工大学长风校区（万柏林区长风西街街道新晋祠路45号）」为锚点：万柏林同区 +10、晋源/小店 +5、迎泽/杏花岭 +1、尖草坪 -3、远郊 -8。匹配分仅供排序参考，黄色提醒请点开原链接核实。手动录入：点页面顶部「＋ 手动录入 BOSS 岗位」，填写岗位名称、公司、地点和 BOSS 链接后提交，约 1 分钟自动加入看板。</p>
+<p class="note">来源说明：BOSS直聘抓取太原公开城市页的推荐岗位（薪资/具体地点需点开原链接看；关键词搜索与详情需登录验证，未绕过反爬）；智联招聘抓取太原全量关键词结果。通勤分以「太原理工大学长风校区（万柏林区长风西街街道新晋祠路45号）」为锚点：万柏林同区 +10、晋源/小店 +5、迎泽/杏花岭 +1、尖草坪 -3、远郊 -8。匹配分仅供排序参考，黄色提醒请点开原链接核实。手动录入：点页面顶部「＋ 手动录入 BOSS 岗位」，填写岗位名称、公司、地点和 BOSS 链接后提交，约 1 分钟自动加入看板。浏览器抓取的 BOSS 岗位薪资因平台字体加密未解码，统一显示「面议（详见BOSS）」，请点开原链接核实；遇到验证码/登录失效会停止，不绕过。</p>
 </div></div>
 <footer>建议投递：督导/学管师版 → 英语教师版 → 人事专员版<br>职位以招聘平台实时页面为准</footer>
 <script>

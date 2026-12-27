@@ -28,6 +28,7 @@ WORK = ROOT / "work"
 DATA_FILE = WORK / "job_board_data.json"
 BOARD_FILE = OUT / "太原英语教师学管师-每日职位看板.html"
 MANUAL_FILE = WORK / "manual_jobs.json"
+BROWSER_BOSS_FILE = WORK / "boss_browser_jobs.json"
 MANUAL_ISSUE_URL = "https://github.com/zwzch4j-creator/taiyuan-job-board/issues/new?template=manual-job.yml"
 FETCH_ERRORS: list[str] = []
 UA = {
@@ -130,12 +131,14 @@ TITLE_EXCLUDE = re.compile(
     r"健康管理|营养师|销售|课程顾问|招生|客服|保安|保洁|司机|会计|出纳|人事|行政助理|"
     r"摄影师|幼师|保育|外教|外籍|翻译|外贸|导游|主播|运营专员|地推|市场专员|"
     r"篮球|台球|体育|教练|舞蹈|美术|书法|围棋|轮滑|音乐|健身|羽毛球|足球|乒乓球|"
-    r"泳|乐器|画画|播音|主持|模特|礼仪|魔术"
+    r"泳|乐器|画画|播音|主持|模特|礼仪|魔术|"
+    r"巡店|门店|开店|导购|店长|零售|加盟|招商|渠道督导|业务督导|市场督导|运营督导|"
+    r"公考|考公|考编|合伙人|轻创|创业合伙人"
 )
 
 ROLE_RULES = [
-    ("督导/学管", re.compile(r"督导|学管|学习管理|教务|班主任|教学主管|教学管理|助教")),
     ("英语教师", re.compile(r"英语老师|英语教师|英语教学|初中英语|少儿英语|双语")),
+    ("督导/学管", re.compile(r"督导|学管|学习管理|教务|班主任|教学主管|教学管理|助教")),
 ]
 
 
@@ -219,6 +222,12 @@ def score_job(item: dict, role: str) -> tuple[int, list[str], list[str], str]:
     if re.search(r"硕士|研究生", blob):
         risks.append("学历要求偏高")
         score -= 12
+    if re.search(r"高中|高中教育|高考", blob):
+        risks.append("高中岗位，需核实教资学段要求")
+        score -= 4
+    if re.search(r"幼儿园|幼教|学前教育", blob):
+        risks.append("幼儿园岗位，需核实幼教资格")
+        score -= 4
     if re.search(r"续费|转介绍|销售|业绩|课程顾问|邀约到店", blob):
         risks.append("可能附销售/续费KPI，面试须问清")
         score -= 8
@@ -264,7 +273,7 @@ def manual_job_id(raw: dict) -> str:
     return "MANUAL-" + hashlib.md5(key.encode()).hexdigest()[:12]
 
 
-def materialize_manual_job(raw: dict, existing: dict | None = None, today: str | None = None) -> dict | None:
+def materialize_manual_job(raw: dict, existing: dict | None = None, today: str | None = None, *, keyword: str = "手动录入", manual: bool = True, source: str = "BOSS直聘") -> dict | None:
     """Turn a manually entered raw job into a scored board record."""
     title = str(raw.get("title") or "").strip()
     if not title:
@@ -309,15 +318,16 @@ def materialize_manual_job(raw: dict, existing: dict | None = None, today: str |
         "plus": plus[:4],
         "risks": risks,
         "resume": resume,
-        "keyword": "手动录入",
-        "source": "BOSS直聘",
+        "keyword": keyword,
+        "source": source,
         "first_seen": existing.get("first_seen", today),
         "last_seen": today,
         "live": True,
-        "manual": True,
         "commute": label,
         "near": near,
     }
+    if manual:
+        rec["manual"] = True
     note = str(raw.get("note") or "").strip()
     if note:
         rec["note"] = note
@@ -325,6 +335,35 @@ def materialize_manual_job(raw: dict, existing: dict | None = None, today: str |
     if issue:
         rec["issue"] = issue
     return rec
+
+
+def load_browser_raw(today: str | None = None) -> list[dict]:
+    """Load jobs scraped from the user's logged-in BOSS browser; only use today's snapshot."""
+    if not BROWSER_BOSS_FILE.exists():
+        return []
+    try:
+        data = json.loads(BROWSER_BOSS_FILE.read_text(encoding="utf-8"))
+    except Exception:
+        return []
+    if isinstance(data, dict):
+        scraped = str(data.get("scraped_at") or "")
+        jobs = data.get("jobs") or []
+    else:
+        scraped, jobs = "", data
+    if today and not scraped.startswith(today):
+        return []
+    out = []
+    for x in jobs:
+        if not isinstance(x, dict):
+            continue
+        title = str(x.get("title") or "").strip()
+        company = str(x.get("company") or "").strip()
+        if not title or not TITLE_INCLUDE.search(title) or TITLE_EXCLUDE.search(title + " " + company):
+            continue
+        if not detect_role(title):
+            continue
+        out.append(x)
+    return out
 
 
 def collect() -> tuple[list[dict], dict]:
@@ -433,6 +472,14 @@ def collect() -> tuple[list[dict], dict]:
         elif pts < 0:
             rec["risks"] = rec["risks"] + [label]
 
+    # 浏览器（已登录 BOSS）当天抓取的岗位
+    for raw in load_browser_raw(today):
+        jid = str(raw.get("jobId") or manual_job_id(raw))
+        rec = materialize_manual_job(raw, existing.get(jid), today, keyword="BOSS浏览器", manual=False)
+        if rec:
+            rec["browser"] = True
+            seen_today[rec["jobId"]] = rec
+
     # 手动录入的 BOSS 岗位：每天保留，并按当前规则重新评分
     for raw in load_manual_raw():
         jid = str(raw.get("jobId") or manual_job_id(raw))
@@ -452,7 +499,7 @@ def collect() -> tuple[list[dict], dict]:
     meta = {
         "date": today,
         "generated_at": datetime.now(TZ).strftime("%Y-%m-%d %H:%M:%S"),
-        "source": "智联招聘移动端（太原全量关键词）+ BOSS直聘（太原公开推荐位）",
+        "source": "智联招聘移动端（太原全量关键词）+ BOSS直聘（公开推荐位 + 浏览器登录态）",
         "home": HOME_ANCHOR,
         "source_counts": {
             "智联招聘": sum(1 for j in jobs if j.get("source") == "智联招聘"),
@@ -460,6 +507,7 @@ def collect() -> tuple[list[dict], dict]:
         },
         "near_count": sum(1 for j in jobs if j.get("near")),
         "manual_count": sum(1 for j in jobs if j.get("manual")),
+        "browser_count": sum(1 for j in jobs if j.get("browser")),
         "keywords": [k for k, _ in KEYWORDS],
         "today_count": len(jobs),
         "new_count": sum(1 for j in jobs if j["first_seen"] == today),
@@ -504,6 +552,7 @@ def render_html(jobs: list[dict], meta: dict) -> str:
         src = j.get("source") or "智联招聘"
         src_chip = f'<span class="chip src {"boss" if src=="BOSS直聘" else "zhaopin"}">{esc(src)}</span>'
         manual_chip = '<span class="chip manual">手动</span>' if j.get("manual") else ""
+        browser_chip = '<span class="chip browser">浏览器</span>' if j.get("browser") else ""
         note_txt = f'<div class="mnote">📝 {esc(j["note"])}</div>' if j.get("note") else ""
         commute = j.get("commute") or ""
         commute_txt = f'<div class="commute">📍 {esc(commute)}</div>' if commute else ""
@@ -527,7 +576,7 @@ def render_html(jobs: list[dict], meta: dict) -> str:
             f'data-source="{esc(src)}" data-near="{1 if j.get("near") else 0}" '
             f'data-search="{esc((j["title"]+" "+j["company"]+" "+j["district"]+" "+" ".join(j["tags"])+" "+str(j.get("note") or "")).lower())}">'
             f'<td class="num">{idx}</td>'
-            f'<td><div class="title">{esc(j["title"])} {chip} {src_chip} {manual_chip}</div>'
+            f'<td><div class="title">{esc(j["title"])} {chip} {src_chip} {browser_chip} {manual_chip}</div>'
             f'<div class="meta-line">{esc(j["company"])} · {esc(j["district"])}</div>'
             f'{note_txt}{commute_txt}{plus}{risk}<div class="tags">{tags}</div></td>'
             f'<td><span class="role {esc("sup" if j["role"]=="督导/学管" else "teacher")}">{esc(j["role"])}</span></td>'
@@ -595,6 +644,7 @@ tr:hover td{{background:#FAFDFD}}
 .chip.src{{color:#fff;font-size:9px;padding:1px 5px;border-radius:3px;vertical-align:middle}}
 .chip.src.boss{{background:#00BEBD}}.chip.src.zhaopin{{background:#5B7BA8}}
 .chip.manual{{background:#B45309;color:#fff;font-size:9px;padding:1px 5px;border-radius:3px;vertical-align:middle}}
+.chip.browser{{background:#7C3AED;color:#fff;font-size:9px;padding:1px 5px;border-radius:3px;vertical-align:middle}}
 .mnote{{font-size:11px;color:#6B7E83;margin-top:3px;white-space:pre-wrap}}
 .manual-link{{display:inline-block;margin-left:10px;background:var(--accent);color:#fff;text-decoration:none;padding:3px 10px;border-radius:14px;font-size:11.5px;font-weight:600}}
 .commute{{font-size:11px;color:#0F6E52;margin-top:3px}}
@@ -640,7 +690,7 @@ footer{{margin-top:24px;color:var(--muted);font-size:11.5px;border-top:1px solid
 <div class="grid2">
 <div class="box"><h2>今日优先看这 5 个</h2><ul class="top-list">{top_html}</ul></div>
 <div class="box"><h2>其他平台一键补查（需登录）</h2><div class="portals">{portal_html}</div>
-<p><b>数据说明</b>：① 智联招聘——公开移动端太原关键词检索（jl=576），覆盖较全；② BOSS直聘——抓取太原公开城市页的推荐职位（约 3–5 个相关岗位，薪资与具体地点需点开原链接看），其关键词搜索/职位详情需登录并通过安全验证，未绕过反爬；③ 51job、猎聘——仍需登录，作手动补查入口。④ 手动录入——点击右上角「＋ 手动录入 BOSS 岗位」，用 GitHub 表单填写后约 1 分钟自动加入看板；也可在本地终端运行 `python work/add_manual_job.py`。通勤分以「{esc(meta['home'])}」为锚点，万柏林区同区 +10、晋源/小店 +5、迎泽/杏花岭 +1、尖草坪 -3、远郊 -8。匹配分仅供排序参考，投递前请核实岗位详情与机构资质。</p></div>
+<p><b>数据说明</b>：① 智联招聘——公开移动端太原关键词检索（jl=576），覆盖较全；② BOSS直聘——抓取太原公开城市页的推荐职位（约 3–5 个相关岗位，薪资与具体地点需点开原链接看），其关键词搜索/职位详情需登录并通过安全验证，未绕过反爬；③ 51job、猎聘——仍需登录，作手动补查入口。④ 手动录入——点击右上角「＋ 手动录入 BOSS 岗位」，用 GitHub 表单填写后约 1 分钟自动加入看板；也可在本地终端运行 `python work/add_manual_job.py`。⑤ 浏览器抓取——使用已登录 BOSS 的专用浏览器读取搜索结果，薪资字段因平台字体加密未解码，统一显示「面议（详见BOSS）」，请点开原链接核实；遇到验证码/登录失效会停止，不绕过。通勤分以「{esc(meta['home'])}」为锚点，万柏林区同区 +10、晋源/小店 +5、迎泽/杏花岭 +1、尖草坪 -3、远郊 -8。匹配分仅供排序参考，投递前请核实岗位详情与机构资质。</p></div>
 </div>
 <footer>太原求职看板 ｜ 匹配依据：初中教师资格证、TEM-4/CET-6、普通话二甲、计算机二级、初中英语1对1教学、英语督导（试听/督查/助教培训/打卡/回访/台账）、朗阁人事专员 ｜ 历史累计收录 {meta['history_count']} 个职位</footer>
 </div>

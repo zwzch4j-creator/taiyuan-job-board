@@ -154,11 +154,23 @@ def apply_all() -> dict:
     jobs_map = {str(j.get("jobId")): j for j in data.get("jobs", []) if isinstance(j, dict)}
     raw_records = load_manual_raw()
     manual_ids = {str(raw.get("jobId") or jb.manual_job_id(raw)) for raw in raw_records}
-    # 手动记录被删除/改链接后，清理看板数据里的旧手动记录
+    browser_records = jb.load_browser_raw(today)
+    browser_ids = {str(raw.get("jobId") or jb.manual_job_id(raw)) for raw in browser_records}
+    # 清理已删除/改链接/过期的旧记录
     jobs_map = {
         jid: j for jid, j in jobs_map.items()
         if not (j.get("manual") and jid not in manual_ids)
+        and not (j.get("browser") and jid not in browser_ids)
     }
+    # 浏览器当天抓取的 BOSS 岗位
+    for raw in browser_records:
+        jid = str(raw.get("jobId") or jb.manual_job_id(raw))
+        rec = jb.materialize_manual_job(raw, jobs_map.get(jid), today, keyword="BOSS浏览器", manual=False)
+        if rec:
+            rec["browser"] = True
+            rec["live"] = True
+            jobs_map[jid] = rec
+    # 手动录入（优先级最高，覆盖同名 URL 的自动/浏览器记录）
     for raw in raw_records:
         jid = str(raw.get("jobId") or jb.manual_job_id(raw))
         rec = jb.materialize_manual_job(raw, jobs_map.get(jid), today)
@@ -181,6 +193,9 @@ def apply_all() -> dict:
     }
     meta["near_count"] = sum(1 for j in live_jobs if j.get("near"))
     meta["manual_count"] = sum(1 for j in live_jobs if j.get("manual"))
+    meta["browser_count"] = sum(1 for j in live_jobs if j.get("browser"))
+    if meta["browser_count"]:
+        meta["source"] = "智联招聘移动端（太原全量关键词）+ BOSS直聘（公开推荐位 + 浏览器登录态）"
     sorted_live = sorted(live_jobs, key=lambda x: (x.get("score", 0), x.get("publishTime", "")), reverse=True)
     DATA_FILE.write_text(json.dumps({"meta": meta, "jobs": all_jobs}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     jb.BOARD_FILE.write_text(jb.render_html(sorted_live, meta), encoding="utf-8")

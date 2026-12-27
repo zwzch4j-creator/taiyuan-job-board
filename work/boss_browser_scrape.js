@@ -1,0 +1,139 @@
+#!/usr/bin/env node
+/**
+ * Scrape Taiyuan BOSS jobs from the dedicated, already-logged-in Chrome profile.
+ * Requires: Chrome started with --remote-debugging-port=9222 and the profile logged in.
+ * Output: work/boss_browser_jobs.json + work/boss_browser_status.json
+ *
+ * Low-frequency, personal job-search use. Stops if BOSS asks for login/verification.
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+
+const ROOT = path.resolve(import.meta.dirname, '..');
+const OUT = path.join(ROOT, 'work', 'boss_browser_jobs.json');
+const STATUS = path.join(ROOT, 'work', 'boss_browser_status.json');
+const PORT = process.env.CDP_PORT || '9222';
+const CITY = '101100100'; // Taiyuan
+const KEYWORDS = (process.env.BOSS_KEYWORDS || '英语老师,英语教师,初中英语,英语督导,学习管理师,学管师,教务管理,英语助教,少儿英语')
+  .split(',').map(s => s.trim()).filter(Boolean);
+const PAGES = Math.max(1, Number(process.env.BOSS_PAGES || 1));
+const DELAY_MS = Number(process.env.BOSS_DELAY_MS || 2500);
+
+function stamp() {
+  return new Intl.DateTimeFormat('sv-SE', {
+    timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false,
+  }).format(new Date()).replace('T', ' ');
+}
+
+function writeStatus(obj) {
+  fs.writeFileSync(STATUS, JSON.stringify(obj, null, 2) + '\n', 'utf8');
+}
+
+async function main() {
+  const tabs = await (await fetch(`http://127.0.0.1:${PORT}/json`)).json();
+  const tab = tabs.find(t => t.type === 'page');
+  if (!tab) throw new Error('没有找到可控制的 Chrome 页面');
+  const ws = new WebSocket(tab.webSocketDebuggerUrl);
+  await new Promise((resolve, reject) => {
+    ws.addEventListener('open', resolve);
+    ws.addEventListener('error', reject);
+  });
+  let seq = 0;
+  const pending = new Map();
+  ws.addEventListener('message', event => {
+    const msg = JSON.parse(event.data);
+    if (msg.id && pending.has(msg.id)) { pending.get(msg.id)(msg); pending.delete(msg.id); }
+  });
+  const send = (method, params = {}) => new Promise((resolve, reject) => {
+    const id = ++seq;
+    pending.set(id, msg => msg.error ? reject(new Error(msg.error.message)) : resolve(msg.result));
+    ws.send(JSON.stringify({ id, method, params }));
+  });
+  async function evaluate(expression) {
+    const r = await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true });
+    if (r.exceptionDetails) throw new Error(r.exceptionDetails.text || 'JS error');
+    return r.result?.value;
+  }
+  async function waitFor(expression, timeoutMs = 18000) {
+    const started = Date.now();
+    while (Date.now() - started < timeoutMs) {
+      try { if (await evaluate(expression)) return true; } catch {}
+      await new Promise(r => setTimeout(r, 700));
+    }
+    return false;
+  }
+  await send('Page.enable');
+  await send('Runtime.enable');
+
+  const all = new Map();
+  const errors = [];
+  for (const keyword of KEYWORDS) {
+    for (let page = 1; page <= PAGES; page++) {
+      const url = `https://www.zhipin.com/web/geek/jobs?city=${CITY}&query=${encodeURIComponent(keyword)}${page > 1 ? `&page=${page}` : ''}`;
+      process.stdout.write(`搜索「${keyword}」第 ${page} 页 ... `);
+      try {
+        await send('Page.navigate', { url });
+        const queryNeedle = encodeURIComponent(keyword);
+        const pageNeedle = page > 1 ? `&page=${page}` : '';
+        await waitFor(`location.href.includes('query=${queryNeedle}')${pageNeedle ? ` && location.href.includes('${pageNeedle}')` : ''} && document.readyState === 'complete'`, 18000);
+        await waitFor('document.querySelectorAll(".job-card-wrap").length > 0', 18000);
+        await new Promise(r => setTimeout(r, 1200));
+        const state = await evaluate(`JSON.stringify({url:location.href,title:document.title,hasLogin:!!document.querySelector(".login-register-content"),text:document.body.innerText.slice(0,500),cards:document.querySelectorAll(".job-card-wrap").length})`);
+        const st = JSON.parse(state || '{}');
+        if (/\/web\/user\//.test(st.url || '') || st.hasLogin) {
+          throw new Error('BOSS 登录态已失效，请重新扫码登录');
+        }
+        if (/验证码|安全验证|环境异常/.test((st.title || '') + (st.text || ''))) {
+          throw new Error('BOSS 要求验证，脚本已停止');
+        }
+        const raw = await evaluate(`JSON.stringify([...document.querySelectorAll('.job-card-wrap')].map(card => {
+          const a = card.querySelector('a.job-name') || card.querySelector('a[href*="/job_detail"]');
+          const tags = [...card.querySelectorAll('.tag-list li')].map(x => x.textContent.trim()).filter(Boolean);
+          const company = (card.querySelector('.boss-name')?.textContent || '').trim();
+          const district = (card.querySelector('.company-location')?.textContent || '').trim();
+          const salaryEl = card.querySelector('.job-salary');
+          return {title: a?.textContent?.trim() || '', url: a?.href || '', tags, company, district,
+                  salary: '面议（详见BOSS）', salaryText: salaryEl?.textContent?.trim() || ''};
+        }).filter(x => x.title && x.url))`);
+        const jobs = JSON.parse(raw || '[]');
+        for (const j of jobs) {
+          // BOSS 的 salary 文本使用字体混淆，不能可靠解码；保留“详见BOSS”
+          delete j.salaryText;
+          if (!all.has(j.url)) all.set(j.url, { ...j, keyword });
+        }
+        console.log(`${jobs.length} 个职位（累计 ${all.size}）`);
+      } catch (err) {
+        errors.push(`${keyword} p${page}: ${err.message}`);
+        console.log(`失败：${err.message}`);
+        if (/登录|验证/.test(err.message)) {
+          writeStatus({ ok: false, time: stamp(), error: err.message, jobs: all.size, keywords: KEYWORDS });
+          ws.close();
+          process.exit(2);
+        }
+      }
+      await new Promise(r => setTimeout(r, DELAY_MS));
+    }
+  }
+  const jobs = [...all.values()];
+  const payload = {
+    scraped_at: stamp(),
+    source: 'BOSS直聘（浏览器登录态）',
+    city: '太原',
+    cityCode: CITY,
+    keywords: KEYWORDS,
+    pages: PAGES,
+    jobs,
+  };
+  fs.writeFileSync(OUT, JSON.stringify(payload, null, 2) + '\n', 'utf8');
+  writeStatus({ ok: errors.length === 0, time: stamp(), error: errors.join('; ') || null, jobs: jobs.length, keywords: KEYWORDS });
+  console.log(`完成：${jobs.length} 个去重职位，写入 ${OUT}`);
+  ws.close();
+  if (!jobs.length) process.exit(1);
+}
+
+main().catch(err => {
+  writeStatus({ ok: false, time: stamp(), error: err.message });
+  console.error(err);
+  process.exit(1);
+});
