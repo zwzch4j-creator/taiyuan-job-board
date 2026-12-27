@@ -3,6 +3,9 @@ on:
   schedule:
     - cron: '0 1 * * *'   # UTC 01:00 = 北京时间 09:00
   workflow_dispatch:       # 支持在 GitHub 页面手动点 Run workflow 立即刷新
+  push:
+    paths:
+      - 'work/trigger'      # 推送此文件即可立即触发一次云端刷新
 
 permissions:
   contents: write
