@@ -48,6 +48,9 @@ def main() -> int:
 
     if args.from_issue:
         raw = raw_from_issue(os.environ.get("ISSUE_TITLE", ""), os.environ.get("ISSUE_BODY", ""))
+        issue_number = os.environ.get("ISSUE_NUMBER", "").strip()
+        if issue_number:
+            raw["issue"] = issue_number
     elif args.title or args.url:
         raw = {
             "title": args.title or "",

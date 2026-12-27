@@ -321,6 +321,9 @@ def materialize_manual_job(raw: dict, existing: dict | None = None, today: str |
     note = str(raw.get("note") or "").strip()
     if note:
         rec["note"] = note
+    issue = str(raw.get("issue") or "").strip()
+    if issue:
+        rec["issue"] = issue
     return rec
 
 

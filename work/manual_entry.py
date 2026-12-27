@@ -112,6 +112,9 @@ def normalize_raw(raw: dict) -> dict:
     raw["tags"] = [str(t).strip() for t in tags if str(t).strip()]
     raw["note"] = _clean(raw.get("note"))
     raw["role"] = _clean(raw.get("role"))
+    issue = _clean(raw.get("issue"))
+    if issue:
+        raw["issue"] = issue
     return raw
 
 
@@ -129,6 +132,9 @@ def upsert_manual(raw: dict) -> dict:
     records = [r for r in load_manual_raw() if str(r.get("jobId")) != jid]
     # 同一个 BOSS 链接只保留一条，重复提交视为更新
     records = [r for r in records if str(r.get("url") or "").strip() != raw["url"]]
+    # 同一条 GitHub Issue 编辑后重新提交：用 issue 编号替换旧记录
+    if raw.get("issue"):
+        records = [r for r in records if str(r.get("issue") or "") != str(raw["issue"])]
     records.append(raw)
     save_manual_raw(records)
     return raw
@@ -147,6 +153,12 @@ def apply_all() -> dict:
     meta = dict(data.get("meta") or {})
     jobs_map = {str(j.get("jobId")): j for j in data.get("jobs", []) if isinstance(j, dict)}
     raw_records = load_manual_raw()
+    manual_ids = {str(raw.get("jobId") or jb.manual_job_id(raw)) for raw in raw_records}
+    # 手动记录被删除/改链接后，清理看板数据里的旧手动记录
+    jobs_map = {
+        jid: j for jid, j in jobs_map.items()
+        if not (j.get("manual") and jid not in manual_ids)
+    }
     for raw in raw_records:
         jid = str(raw.get("jobId") or jb.manual_job_id(raw))
         rec = jb.materialize_manual_job(raw, jobs_map.get(jid), today)
