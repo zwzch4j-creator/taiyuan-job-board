@@ -701,6 +701,20 @@ footer{{margin-top:24px;color:var(--muted);font-size:11.5px;border-top:1px solid
 <header><div class="kicker">DAILY JOB BOARD / 太原 · 教育服务方向</div>
 <h1>英语教师 · 英语督导 / 学管师 每日职位看板</h1>
 <div class="sub">生成时间：{esc(meta['generated_at'])}（北京时间）　｜　数据来源：{esc(meta['source'])}　｜　通勤锚点：{esc(meta['home'])}</div></header>
+<div class="box resume-box" style="margin-bottom:14px">
+<h2>我的简历 / 下载</h2>
+<div class="resume-links">
+<a href="resumes/english-teacher.pdf" download="张小林-英语教师-简历.pdf">英语教师版 PDF</a>
+<a href="resumes/english-teacher.docx" download="张小林-英语教师-简历.docx">英语教师版 Word</a>
+<a href="resumes/supervisor.pdf" download="张小林-英语督导学管师-简历.pdf">英语督导学管师版 PDF</a>
+<a href="resumes/supervisor.docx" download="张小林-英语督导学管师-简历.docx">英语督导学管师版 Word</a>
+<a href="resumes/hr.pdf" download="张小林-人事专员-简历.pdf">人事专员版 PDF</a>
+<a href="resumes/hr.docx" download="张小林-人事专员-简历.docx">人事专员版 Word</a>
+<a href="resumes/ecommerce.pdf" download="张小林-电商运营-简历.pdf">电商运营版 PDF</a>
+<a href="resumes/ecommerce.docx" download="张小林-电商运营-简历.docx">电商运营版 Word</a>
+</div>
+<p>简历文件包含联系方式，请勿转发。</p>
+</div>
 <div class="kpis">
 {card('今日在招岗位', meta['today_count'], 'BOSS ' + str(meta['source_counts'].get('BOSS直聘',0)) + ' · 智联 ' + str(meta['source_counts'].get('智联招聘',0)))}
 {card('今日新增', meta['new_count'], '首次出现在看板中的职位')}
@@ -725,20 +739,6 @@ footer{{margin-top:24px;color:var(--muted);font-size:11.5px;border-top:1px solid
 <div class="box"><h2>今日优先看这 5 个</h2><ul class="top-list">{top_html}</ul></div>
 <div class="box"><h2>其他平台一键补查（需登录）</h2><div class="portals">{portal_html}</div>
 <p><b>数据说明</b>：① 智联招聘——公开移动端太原关键词检索（jl=576），覆盖较全；② BOSS直聘——抓取太原公开城市页的推荐职位（约 3–5 个相关岗位，薪资与具体地点需点开原链接看），其关键词搜索/职位详情需登录并通过安全验证，未绕过反爬；③ 51job、猎聘——仍需登录，作手动补查入口。④ 浏览器抓取——使用已登录 BOSS 的专用浏览器读取搜索结果，薪资字段因平台字体加密未解码，统一显示「面议（详见BOSS）」，请点开原链接核实；遇到验证码/登录失效会停止，不绕过。通勤分以「{esc(meta['home'])}」为锚点，万柏林区同区 +10、晋源/小店 +5、迎泽/杏花岭 +1、尖草坪 -3、远郊 -8。匹配分仅供排序参考，投递前请核实岗位详情与机构资质。</p></div>
-</div>
-<div class="box resume-box">
-<h2>我的简历 / 下载</h2>
-<div class="resume-links">
-<a href="resumes/english-teacher.pdf" download="张小林-英语教师-简历.pdf">英语教师版 PDF</a>
-<a href="resumes/english-teacher.docx" download="张小林-英语教师-简历.docx">英语教师版 Word</a>
-<a href="resumes/supervisor.pdf" download="张小林-英语督导学管师-简历.pdf">英语督导学管师版 PDF</a>
-<a href="resumes/supervisor.docx" download="张小林-英语督导学管师-简历.docx">英语督导学管师版 Word</a>
-<a href="resumes/hr.pdf" download="张小林-人事专员-简历.pdf">人事专员版 PDF</a>
-<a href="resumes/hr.docx" download="张小林-人事专员-简历.docx">人事专员版 Word</a>
-<a href="resumes/ecommerce.pdf" download="张小林-电商运营-简历.pdf">电商运营版 PDF</a>
-<a href="resumes/ecommerce.docx" download="张小林-电商运营-简历.docx">电商运营版 Word</a>
-</div>
-<p>简历文件包含联系方式，请勿转发。</p>
 </div>
 <footer>太原求职看板 ｜ 匹配依据：初中教师资格证、TEM-4/CET-6、普通话二甲、计算机二级、初中英语1对1教学、英语督导（试听/督查/助教培训/打卡/回访/台账）、朗阁人事专员 ｜ 历史累计收录 {meta['history_count']} 个职位</footer>
 </div>

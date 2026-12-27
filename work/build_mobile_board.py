@@ -118,6 +118,9 @@ input:focus{{border-color:var(--a)}}
 .portals{{display:grid;grid-template-columns:1fr 1fr;gap:8px}}
 .pt{{display:block;text-align:center;border:1px solid var(--l);border-radius:8px;padding:10px 6px;color:var(--a);text-decoration:none;font-size:13px;font-weight:700;min-height:44px;line-height:24px}}
 .note{{font-size:11.5px;color:var(--m);margin-top:10px}}
+.resume-top{{background:#fff;border:1px solid var(--l);border-radius:12px;margin:12px 12px 0;padding:12px 14px}}
+.rt-title{{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700;color:var(--d);margin-bottom:8px}}
+.rt-title span{{font-size:10px;color:var(--m);font-weight:400}}
 .resume-grid{{display:flex;flex-direction:column;gap:8px}}
 .resume-row{{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px dashed var(--l);padding-bottom:8px;font-size:13px}}
 .resume-row:last-child{{border-bottom:0;padding-bottom:0}}
@@ -130,6 +133,13 @@ footer{{text-align:center;font-size:11px;color:var(--m);padding:0 16px 30px}}
 <div class="top"><div class="tk">DAILY JOB BOARD · 太原</div>
 <h1>英语教师 · 督导 / 学管师<br>每日职位看板</h1>
 <div class="tm">更新：{esc(meta['generated_at'])}（北京时间）｜ BOSS直聘 + 智联招聘<br>📍 通勤锚点：{esc(meta.get('home', '太原理工大学长风住宅小区'))}</div></div>
+<div class="resume-top">
+<div class="rt-title">我的简历 / 下载 <span>含联系方式，请勿转发</span></div>
+<div class="resume-row"><b>英语教师版</b><span><a href="resumes/english-teacher.pdf" download="张小林-英语教师-简历.pdf">PDF</a><a href="resumes/english-teacher.docx" download="张小林-英语教师-简历.docx">Word</a></span></div>
+<div class="resume-row"><b>英语督导学管师版</b><span><a href="resumes/supervisor.pdf" download="张小林-英语督导学管师-简历.pdf">PDF</a><a href="resumes/supervisor.docx" download="张小林-英语督导学管师-简历.docx">Word</a></span></div>
+<div class="resume-row"><b>人事专员版</b><span><a href="resumes/hr.pdf" download="张小林-人事专员-简历.pdf">PDF</a><a href="resumes/hr.docx" download="张小林-人事专员-简历.docx">Word</a></span></div>
+<div class="resume-row"><b>电商运营版</b><span><a href="resumes/ecommerce.pdf" download="张小林-电商运营-简历.pdf">PDF</a><a href="resumes/ecommerce.docx" download="张小林-电商运营-简历.docx">Word</a></span></div>
+</div>
 <div class="kpis">
 <div class="k"><div class="kv">{len(today_jobs)}</div><div class="kl">今日在招</div></div>
 <div class="k"><div class="kv">{near}</div><div class="kl">近区通勤</div></div>
@@ -147,15 +157,7 @@ footer{{text-align:center;font-size:11px;color:var(--m);padding:0 16px 30px}}
 <button class="c" onclick="set('智联招聘',this)">智联招聘</button>
 </div><input id="q" type="search" placeholder="搜公司 / 岗位 / 区域…" oninput="render()"></div>
 <div class="list" id="list">{''.join(cards)}</div>
-<div class="sec"><div class="box" style="margin-bottom:12px"><h2>我的简历 / 下载</h2>
-<div class="resume-grid">
-<div class="resume-row"><b>英语教师版</b><span><a href="resumes/english-teacher.pdf" download="张小林-英语教师-简历.pdf">PDF</a><a href="resumes/english-teacher.docx" download="张小林-英语教师-简历.docx">Word</a></span></div>
-<div class="resume-row"><b>英语督导学管师版</b><span><a href="resumes/supervisor.pdf" download="张小林-英语督导学管师-简历.pdf">PDF</a><a href="resumes/supervisor.docx" download="张小林-英语督导学管师-简历.docx">Word</a></span></div>
-<div class="resume-row"><b>人事专员版</b><span><a href="resumes/hr.pdf" download="张小林-人事专员-简历.pdf">PDF</a><a href="resumes/hr.docx" download="张小林-人事专员-简历.docx">Word</a></span></div>
-<div class="resume-row"><b>电商运营版</b><span><a href="resumes/ecommerce.pdf" download="张小林-电商运营-简历.pdf">PDF</a><a href="resumes/ecommerce.docx" download="张小林-电商运营-简历.docx">Word</a></span></div>
-</div>
-<p class="note">简历文件包含联系方式，请勿转发。</p></div>
-<div class="box"><h2>其他平台一键补查（需登录）</h2>
+<div class="sec"><div class="box"><h2>其他平台一键补查（需登录）</h2>
 <div class="portals">
 <a class="pt" href="https://www.zhipin.com/web/geek/jobs?query=%E5%A4%AA%E5%8E%9F%20%E8%8B%B1%E8%AF%AD%E8%80%81%E5%B8%88" target="_blank" rel="noopener">BOSS直聘 ↗</a>
 <a class="pt" href="https://m.zhaopin.com/jobs/?jl=576&kw=%E8%8B%B1%E8%AF%AD%E8%80%81%E5%B8%88" target="_blank" rel="noopener">智联招聘 ↗</a>
