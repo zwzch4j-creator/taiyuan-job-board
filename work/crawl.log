@@ -1,13 +1,15 @@
-Traceback (most recent call last):
-  File "/home/runner/work/taiyuan-job-board/taiyuan-job-board/work/job_board.py", line 578, in <module>
-    main()
-  File "/home/runner/work/taiyuan-job-board/taiyuan-job-board/work/job_board.py", line 562, in main
-    BOARD_FILE.write_text(render_html(jobs, meta), encoding="utf-8")
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/pathlib.py", line 1047, in write_text
-    with self.open(mode='w', encoding=encoding, errors=errors, newline=newline) as f:
-         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/pathlib.py", line 1013, in open
-    return io.open(self, mode, buffering, encoding, errors, newline)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/taiyuan-job-board/taiyuan-job-board/output/太原英语教师学管师-每日职位看板.html'
-EXIT=1
+mobile-board.html 103143 bytes; cards= 110
+{"date": "2026-12-27", "generated_at": "2026-12-27 17:18:24", "source": "智联招聘移动端（太原全量关键词）+ BOSS直聘（太原公开推荐位）", "home": "太原理工大学长风校区（万柏林区长风西街街道新晋祠路45号）", "source_counts": {"智联招聘": 106, "BOSS直聘": 4}, "near_count": 65, "keywords": ["英语老师", "英语教师", "初中英语", "英语督导", "学习管理师", "学管师", "教务管理", "英语助教", "少儿英语"], "today_count": 110, "new_count": 110, "history_count": 118, "fetch_errors": 0}
+[98] 英语教师 | 专职初中英语老师 | 太原星光优学教育科技有限公司 | 8000-16000元 | 万柏林 兴华
+[93] 督导/学管 | 教务老师+周休1.5天 | 山西弈客空间文化传媒有限公司 | 6000-9000元 | 万柏林 兴华
+[92] 英语教师 | 小学、初中英语老师（五险+包住） | 太原市小店区创优教育培训学校有限公司 | 4000-6000元 | 小店 坞城
+[89] 英语教师 | 下元商圈+英语老师+高新+双休+年假 | 太原市小店区励步英语培训学校 | 5000-10000元 | 万柏林 千峰
+[88] 督导/学管 | 教务管理 | 山西新航季教育咨询有限公司 | 5000-6000元 | 小店 坞城
+[88] 督导/学管 | 教务班主任 | 太原星光优学教育科技有限公司 | 4000-8000元 | 万柏林 兴华
+[88] 英语教师 | 初高中英语教师 | 太原龙文纠错教育科技有限公司 | 4000-8000元 | 万柏林 下元
+[88] 英语教师 | 中小英语教师 | 太原市小店区闻道托管有限公司 | 4000-8000元 | 小店 坞城
+[88] 督导/学管 | 教务老师+周休1.5天 | 山西弈客空间文化传媒有限公司 | 6000-9000元 | 小店 平阳路
+[88] 督导/学管 | 英语助教 | 太原市杏花岭区金典培训学校 | 3000-5000元·13薪 | 万柏林 兴华
+[88] 督导/学管 | 英语助教老师（万象城校区） | 太原市美橙文化艺术有限公司 | 4000-8000元 | 万柏林 长风西街
+[87] 英语教师 | 英语老师 | 山西有沃教育咨询服务有限公司 | 5000-9000元 | 小店 北营
+EXIT=0
