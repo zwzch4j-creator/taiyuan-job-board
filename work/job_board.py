@@ -27,6 +27,8 @@ ARCHIVE = OUT / "看板存档"
 WORK = ROOT / "work"
 DATA_FILE = WORK / "job_board_data.json"
 BOARD_FILE = OUT / "太原英语教师学管师-每日职位看板.html"
+MANUAL_FILE = WORK / "manual_jobs.json"
+MANUAL_ISSUE_URL = "https://github.com/zwzch4j-creator/taiyuan-job-board/issues/new?template=manual-job.yml"
 FETCH_ERRORS: list[str] = []
 UA = {
     "User-Agent": (
@@ -233,6 +235,95 @@ def score_job(item: dict, role: str) -> tuple[int, list[str], list[str], str]:
     return max(20, min(99, score)), plus[:4], risks, resume
 
 
+def load_manual_raw() -> list[dict]:
+    if not MANUAL_FILE.exists():
+        return []
+    try:
+        data = json.loads(MANUAL_FILE.read_text(encoding="utf-8"))
+    except Exception:
+        return []
+    if isinstance(data, dict):
+        data = data.get("jobs", [])
+    return [x for x in data if isinstance(x, dict)]
+
+
+def detect_role(title: str) -> str:
+    for role, pattern in ROLE_RULES:
+        if pattern.search(title):
+            return role
+    if re.search(r"英语|教师", title):
+        return "英语教师"
+    return ""
+
+
+def manual_job_id(raw: dict) -> str:
+    url = str(raw.get("url") or "").strip()
+    if url:
+        return "BOSS-" + hashlib.md5(url.encode()).hexdigest()[:12]
+    key = str(raw.get("title", "")) + "|" + str(raw.get("company", ""))
+    return "MANUAL-" + hashlib.md5(key.encode()).hexdigest()[:12]
+
+
+def materialize_manual_job(raw: dict, existing: dict | None = None, today: str | None = None) -> dict | None:
+    """Turn a manually entered raw job into a scored board record."""
+    title = str(raw.get("title") or "").strip()
+    if not title:
+        return None
+    role = str(raw.get("role") or "").strip() or detect_role(title)
+    if not role:
+        return None
+    tags = raw.get("tags") or []
+    if isinstance(tags, str):
+        tags = [t.strip() for t in re.split(r"[,，、/|]+", tags) if t.strip()]
+    url = str(raw.get("url") or "").strip()
+    company = str(raw.get("company") or "").strip() or "公司待补充"
+    salary = str(raw.get("salary") or "").strip() or "面议（详见平台）"
+    district = str(raw.get("district") or "").strip() or "太原（地点待补充）"
+    jid = str(raw.get("jobId") or manual_job_id(raw))
+    pseudo = {"name": title, "skillLabel": [{"value": t} for t in tags],
+              "salary60": salary, "source": "BOSS直聘"}
+    score, plus, risks, resume = score_job(pseudo, role)
+    pts, label, near = commute_eval(district, "", tags)
+    score = max(20, min(99, score + pts))
+    if pts >= 5:
+        plus = [label] + plus[:3]
+    elif pts < 0:
+        risks = risks + [label]
+    today = today or datetime.now(TZ).strftime("%Y-%m-%d")
+    existing = existing or {}
+    rec = {
+        "jobId": jid,
+        "title": title,
+        "company": company,
+        "salary": salary,
+        "district": district,
+        "education": str(raw.get("education") or "").strip(),
+        "experience": str(raw.get("experience") or "").strip(),
+        "industry": str(raw.get("industry") or "").strip(),
+        "companySize": "",
+        "tags": tags,
+        "publishTime": str(raw.get("publishTime") or "").strip(),
+        "url": url,
+        "role": role,
+        "score": score,
+        "plus": plus[:4],
+        "risks": risks,
+        "resume": resume,
+        "keyword": "手动录入",
+        "source": "BOSS直聘",
+        "first_seen": existing.get("first_seen", today),
+        "last_seen": today,
+        "live": True,
+        "manual": True,
+        "commute": label,
+        "near": near,
+    }
+    note = str(raw.get("note") or "").strip()
+    if note:
+        rec["note"] = note
+    return rec
+
+
 def collect() -> tuple[list[dict], dict]:
     existing: dict[str, dict] = {}
     if DATA_FILE.exists():
@@ -339,6 +430,13 @@ def collect() -> tuple[list[dict], dict]:
         elif pts < 0:
             rec["risks"] = rec["risks"] + [label]
 
+    # 手动录入的 BOSS 岗位：每天保留，并按当前规则重新评分
+    for raw in load_manual_raw():
+        jid = str(raw.get("jobId") or manual_job_id(raw))
+        rec = materialize_manual_job(raw, existing.get(jid), today)
+        if rec:
+            seen_today[rec["jobId"]] = rec
+
     all_jobs = dict(existing)
     all_jobs.update(seen_today)
     for jid, rec in all_jobs.items():
@@ -358,6 +456,7 @@ def collect() -> tuple[list[dict], dict]:
             "BOSS直聘": sum(1 for j in jobs if j.get("source") == "BOSS直聘"),
         },
         "near_count": sum(1 for j in jobs if j.get("near")),
+        "manual_count": sum(1 for j in jobs if j.get("manual")),
         "keywords": [k for k, _ in KEYWORDS],
         "today_count": len(jobs),
         "new_count": sum(1 for j in jobs if j["first_seen"] == today),
@@ -401,6 +500,8 @@ def render_html(jobs: list[dict], meta: dict) -> str:
         chip = '<span class="chip new">NEW</span>' if is_new else ""
         src = j.get("source") or "智联招聘"
         src_chip = f'<span class="chip src {"boss" if src=="BOSS直聘" else "zhaopin"}">{esc(src)}</span>'
+        manual_chip = '<span class="chip manual">手动</span>' if j.get("manual") else ""
+        note_txt = f'<div class="mnote">📝 {esc(j["note"])}</div>' if j.get("note") else ""
         commute = j.get("commute") or ""
         commute_txt = f'<div class="commute">📍 {esc(commute)}</div>' if commute else ""
         risk = (
@@ -421,11 +522,11 @@ def render_html(jobs: list[dict], meta: dict) -> str:
             f'<tr data-role="{esc(j["role"])}" data-score="{j["score"]}" '
             f'data-high="{1 if j["score"]>=85 else 0}" data-new="{1 if is_new else 0}" '
             f'data-source="{esc(src)}" data-near="{1 if j.get("near") else 0}" '
-            f'data-search="{esc((j["title"]+" "+j["company"]+" "+j["district"]+" "+" ".join(j["tags"])).lower())}">'
+            f'data-search="{esc((j["title"]+" "+j["company"]+" "+j["district"]+" "+" ".join(j["tags"])+" "+str(j.get("note") or "")).lower())}">'
             f'<td class="num">{idx}</td>'
-            f'<td><div class="title">{esc(j["title"])} {chip} {src_chip}</div>'
+            f'<td><div class="title">{esc(j["title"])} {chip} {src_chip} {manual_chip}</div>'
             f'<div class="meta-line">{esc(j["company"])} · {esc(j["district"])}</div>'
-            f'{commute_txt}{plus}{risk}<div class="tags">{tags}</div></td>'
+            f'{note_txt}{commute_txt}{plus}{risk}<div class="tags">{tags}</div></td>'
             f'<td><span class="role {esc("sup" if j["role"]=="督导/学管" else "teacher")}">{esc(j["role"])}</span></td>'
             f'<td class="salary">{esc(j["salary"])}</td>'
             f'<td><span class="score {cls}">{j["score"]}</span><div class="resume">投：{esc(j["resume"])}版</div></td>'
@@ -490,6 +591,9 @@ tr:hover td{{background:#FAFDFD}}
 .chip.new{{background:#DC2626;color:#fff;font-size:9px;padding:1px 5px;border-radius:3px;vertical-align:middle;letter-spacing:.5px}}
 .chip.src{{color:#fff;font-size:9px;padding:1px 5px;border-radius:3px;vertical-align:middle}}
 .chip.src.boss{{background:#00BEBD}}.chip.src.zhaopin{{background:#5B7BA8}}
+.chip.manual{{background:#B45309;color:#fff;font-size:9px;padding:1px 5px;border-radius:3px;vertical-align:middle}}
+.mnote{{font-size:11px;color:#6B7E83;margin-top:3px;white-space:pre-wrap}}
+.manual-link{{display:inline-block;margin-left:10px;background:var(--accent);color:#fff;text-decoration:none;padding:3px 10px;border-radius:14px;font-size:11.5px;font-weight:600}}
 .commute{{font-size:11px;color:#0F6E52;margin-top:3px}}
 .grid2{{display:grid;grid-template-columns:1.4fr 1fr;gap:16px;margin-top:22px}}
 .box{{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px 18px}}
@@ -509,7 +613,7 @@ footer{{margin-top:24px;color:var(--muted);font-size:11.5px;border-top:1px solid
 </style></head><body><div class="wrap">
 <header><div class="kicker">DAILY JOB BOARD / 太原 · 教育服务方向</div>
 <h1>英语教师 · 英语督导 / 学管师 每日职位看板</h1>
-<div class="sub">生成时间：{esc(meta['generated_at'])}（北京时间）　｜　数据来源：{esc(meta['source'])}　｜　通勤锚点：{esc(meta['home'])}</div></header>
+<div class="sub">生成时间：{esc(meta['generated_at'])}（北京时间）　｜　数据来源：{esc(meta['source'])}　｜　通勤锚点：{esc(meta['home'])}　<a class="manual-link" href="{MANUAL_ISSUE_URL}" target="_blank" rel="noopener">＋ 手动录入 BOSS 岗位</a></div></header>
 <div class="kpis">
 {card('今日在招岗位', meta['today_count'], 'BOSS ' + str(meta['source_counts'].get('BOSS直聘',0)) + ' · 智联 ' + str(meta['source_counts'].get('智联招聘',0)))}
 {card('今日新增', meta['new_count'], '首次出现在看板中的职位')}
@@ -533,7 +637,7 @@ footer{{margin-top:24px;color:var(--muted);font-size:11.5px;border-top:1px solid
 <div class="grid2">
 <div class="box"><h2>今日优先看这 5 个</h2><ul class="top-list">{top_html}</ul></div>
 <div class="box"><h2>其他平台一键补查（需登录）</h2><div class="portals">{portal_html}</div>
-<p><b>数据说明</b>：① 智联招聘——公开移动端太原关键词检索（jl=576），覆盖较全；② BOSS直聘——抓取太原公开城市页的推荐职位（约 3–5 个相关岗位，薪资与具体地点需点开原链接看），其关键词搜索/职位详情需登录并通过安全验证，未绕过反爬；③ 51job、猎聘——仍需登录，作手动补查入口。通勤分以「{esc(meta['home'])}」为锚点，万柏林区同区 +10、晋源/小店 +5、迎泽/杏花岭 +1、尖草坪 -3、远郊 -8。匹配分仅供排序参考，投递前请核实岗位详情与机构资质。</p></div>
+<p><b>数据说明</b>：① 智联招聘——公开移动端太原关键词检索（jl=576），覆盖较全；② BOSS直聘——抓取太原公开城市页的推荐职位（约 3–5 个相关岗位，薪资与具体地点需点开原链接看），其关键词搜索/职位详情需登录并通过安全验证，未绕过反爬；③ 51job、猎聘——仍需登录，作手动补查入口。④ 手动录入——点击右上角「＋ 手动录入 BOSS 岗位」，用 GitHub 表单填写后约 1 分钟自动加入看板；也可在本地终端运行 `python work/add_manual_job.py`。通勤分以「{esc(meta['home'])}」为锚点，万柏林区同区 +10、晋源/小店 +5、迎泽/杏花岭 +1、尖草坪 -3、远郊 -8。匹配分仅供排序参考，投递前请核实岗位详情与机构资质。</p></div>
 </div>
 <footer>太原求职看板 ｜ 匹配依据：初中教师资格证、TEM-4/CET-6、普通话二甲、计算机二级、初中英语1对1教学、英语督导（试听/督查/助教培训/打卡/回访/台账）、朗阁人事专员 ｜ 历史累计收录 {meta['history_count']} 个职位</footer>
 </div>

@@ -1,0 +1,53 @@
+name: 手动录入 Boss 岗位
+
+on:
+  issues:
+    types: [opened, edited]
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  import:
+    if: startsWith(github.event.issue.title, '【手动录入】') || contains(github.event.issue.body || '', '### 岗位名称')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: 导入并重建看板
+        env:
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
+        run: |
+          mkdir -p output
+          set +e
+          python work/add_manual_job.py --from-issue --no-push > work/manual_import.log 2>&1
+          code=$?
+          set -e
+          cat work/manual_import.log
+          cp output/index.html output/mobile-board.html output/太原英语教师学管师-每日职位看板.html . || true
+          exit $code
+      - name: 提交更新
+        run: |
+          git config user.name "manual-job-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add -A
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: manual BOSS job (#${{ github.event.issue.number }})"
+            git push
+          fi
+      - name: 评论并关闭 issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue comment "${{ github.event.issue.number }}" --body "✅ 已录入《${{ github.event.issue.title }}》。看板：https://zwzch4j-creator.github.io/taiyuan-job-board/（Pages 构建约 1–2 分钟）。"
+          gh issue close "${{ github.event.issue.number }}" --reason completed
+      - name: 录入失败时提示
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue comment "${{ github.event.issue.number }}" --body "❌ 自动录入失败。请检查岗位名称、公司名称、工作地点、BOSS 链接是否填写完整，编辑本条 issue 后保存即可重试；也请查看 Actions 日志。"

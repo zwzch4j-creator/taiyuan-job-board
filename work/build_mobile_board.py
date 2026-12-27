@@ -11,6 +11,7 @@ from zoneinfo import ZoneInfo
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "work" / "job_board_data.json"
 OUT = ROOT / "output"
+MANUAL_ISSUE_URL = "https://github.com/zwzch4j-creator/taiyuan-job-board/issues/new?template=manual-job.yml"
 
 
 def build():
@@ -42,22 +43,24 @@ def build():
         url = esc(j["url"])
         src = j.get("source") or "智联招聘"
         src_pill = f'<span class="pill {"boss" if src=="BOSS直聘" else "zl"}">{esc(src)}</span>'
+        manual_pill = '<span class="pill manual">手动</span>' if j.get("manual") else ""
+        note_txt = f'<div class="mnote">📝 {esc(j["note"])}</div>' if j.get("note") else ""
         commute = j.get("commute") or ""
         commute_txt = f'<div class="commute">📍 {esc(commute)}</div>' if commute else ""
         cards.append(
             f'<article class="card" data-role="{esc(j["role"])}" data-high="{1 if j["score"]>=85 else 0}" '
             f'data-new="{1 if is_new else 0}" data-near="{1 if j.get("near") else 0}" '
-            f'data-source="{esc(src)}" data-s="{esc((j["title"]+" "+j["company"]+" "+j["district"]+" "+" ".join(j["tags"])).lower())}">'
+            f'data-source="{esc(src)}" data-s="{esc((j["title"]+" "+j["company"]+" "+j["district"]+" "+" ".join(j["tags"])+" "+str(j.get("note") or "")).lower())}">'
             f'<div class="row1"><div class="ttl">{order}. {esc(j["title"])}'
             + ('<span class="new">NEW</span>' if is_new else '')
             + f'</div><div class="sc {cls}">{j["score"]}</div></div>'
             f'<div class="row2"><span class="sal">{esc(j["salary"])}</span>'
             f'<span class="pill">{esc(j["role"])}</span>'
-            f'{src_pill}'
+            f'{src_pill}{manual_pill}'
             f'<span class="pill resume">投 {esc(j["resume"])}版</span></div>'
             f'<div class="co">{esc(j["company"])}　·　{esc(j["district"])}</div>'
             f'<div class="req">{esc(j["education"])} / {esc(j["experience"])}　·　发布 {esc(pub)}</div>'
-            f'{commute_txt}{plus}{risk}'
+            f'{note_txt}{commute_txt}{plus}{risk}'
             + (f'<div class="tags">{tags}</div>' if tags else "")
             + (f'<a class="go" href="{url}" target="_blank" rel="noopener">打开原职位查看详情 ↗</a>' if url else "")
             + "</article>"
@@ -95,6 +98,9 @@ input:focus{{border-color:var(--a)}}
 .pill{{font-size:11px;background:#E6F2F0;color:var(--a);padding:2px 8px;border-radius:10px;font-weight:600}}
 .pill.resume{{background:#F5EEE4;color:#9A6B2F}}
 .pill.boss{{background:#D8F7F5;color:#007A78}}.pill.zl{{background:#E9EFF8;color:#3E5C8A}}
+.pill.manual{{background:#FBE7D2;color:#B45309}}
+.mnote{{font-size:11.5px;color:#6B7E83;margin-top:4px;white-space:pre-wrap}}
+.manual-btn{{display:block;background:#fff;color:#0F5C63;text-align:center;border-radius:8px;padding:10px 12px;margin-top:10px;font-size:14px;font-weight:700;text-decoration:none;min-height:44px;line-height:24px}}
 .commute{{font-size:11.5px;color:#0F6E52;margin-top:4px}}
 .co{{font-size:13px;color:var(--b);margin-top:6px;font-weight:600}}
 .req{{font-size:11.5px;color:var(--m);margin-top:2px}}
@@ -115,7 +121,8 @@ footer{{text-align:center;font-size:11px;color:var(--m);padding:0 16px 30px}}
 </style></head><body>
 <div class="top"><div class="tk">DAILY JOB BOARD · 太原</div>
 <h1>英语教师 · 督导 / 学管师<br>每日职位看板</h1>
-<div class="tm">更新：{esc(meta['generated_at'])}（北京时间）｜ BOSS直聘 + 智联招聘<br>📍 通勤锚点：太原理工大学长风校区（万柏林区新晋祠路45号）</div></div>
+<div class="tm">更新：{esc(meta['generated_at'])}（北京时间）｜ BOSS直聘 + 智联招聘<br>📍 通勤锚点：太原理工大学长风校区（万柏林区新晋祠路45号）</div>
+<a class="manual-btn" href="{MANUAL_ISSUE_URL}" target="_blank" rel="noopener">＋ 手动录入 BOSS 岗位</a></div>
 <div class="kpis">
 <div class="k"><div class="kv">{len(today_jobs)}</div><div class="kl">今日在招</div></div>
 <div class="k"><div class="kv">{near}</div><div class="kl">近区通勤</div></div>
@@ -140,7 +147,7 @@ footer{{text-align:center;font-size:11px;color:var(--m);padding:0 16px 30px}}
 <a class="pt" href="https://we.51job.com/pc/search?jobArea=%E5%A4%AA%E5%8E%9F&keyword=%E8%8B%B1%E8%AF%AD%E8%80%81%E5%B8%88" target="_blank" rel="noopener">51job ↗</a>
 <a class="pt" href="https://www.liepin.com/zhaopin/?city=%E5%A4%AA%E5%8E%9F&key=%E8%8B%B1%E8%AF%AD%E8%80%81%E5%B8%88" target="_blank" rel="noopener">猎聘 ↗</a>
 </div>
-<p class="note">来源说明：BOSS直聘抓取太原公开城市页的推荐岗位（薪资/具体地点需点开原链接看；关键词搜索与详情需登录验证，未绕过反爬）；智联招聘抓取太原全量关键词结果。通勤分以「太原理工大学长风校区（万柏林区长风西街街道新晋祠路45号）」为锚点：万柏林同区 +10、晋源/小店 +5、迎泽/杏花岭 +1、尖草坪 -3、远郊 -8。匹配分仅供排序参考，黄色提醒请点开原链接核实。</p>
+<p class="note">来源说明：BOSS直聘抓取太原公开城市页的推荐岗位（薪资/具体地点需点开原链接看；关键词搜索与详情需登录验证，未绕过反爬）；智联招聘抓取太原全量关键词结果。通勤分以「太原理工大学长风校区（万柏林区长风西街街道新晋祠路45号）」为锚点：万柏林同区 +10、晋源/小店 +5、迎泽/杏花岭 +1、尖草坪 -3、远郊 -8。匹配分仅供排序参考，黄色提醒请点开原链接核实。手动录入：点页面顶部「＋ 手动录入 BOSS 岗位」，填写岗位名称、公司、地点和 BOSS 链接后提交，约 1 分钟自动加入看板。</p>
 </div></div>
 <footer>建议投递：督导/学管师版 → 英语教师版 → 人事专员版<br>职位以招聘平台实时页面为准</footer>
 <script>

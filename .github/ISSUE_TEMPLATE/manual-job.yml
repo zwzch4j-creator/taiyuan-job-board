@@ -1,0 +1,62 @@
+name: 手动录入 BOSS 岗位
+description: 填写后约 1 分钟自动加入太原职位看板
+title: "【手动录入】"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        请保留标题中的「【手动录入】」前缀。带 * 的字段为必填。
+        提交后会自动抓取并加入看板；如果填错，编辑这条 issue 保存即可重新同步。
+  - type: input
+    id: job_title
+    attributes:
+      label: 岗位名称
+      placeholder: 初中英语教师
+    validations:
+      required: true
+  - type: input
+    id: company
+    attributes:
+      label: 公司名称
+      placeholder: 太原某教育科技有限公司
+    validations:
+      required: true
+  - type: input
+    id: salary
+    attributes:
+      label: 薪资
+      placeholder: 6000-10000元 / 8000-16000元 / 面议
+  - type: input
+    id: district
+    attributes:
+      label: 工作地点
+      placeholder: 万柏林 长风西街（尽量填到区和街道，用于通勤评分）
+    validations:
+      required: true
+  - type: input
+    id: url
+    attributes:
+      label: BOSS链接
+      placeholder: https://www.zhipin.com/job_detail/xxxxxxxx.html
+    validations:
+      required: true
+  - type: input
+    id: experience
+    attributes:
+      label: 经验要求
+      placeholder: 1-3年 / 经验不限
+  - type: input
+    id: education
+    attributes:
+      label: 学历要求
+      placeholder: 本科 / 大专
+  - type: input
+    id: tags
+    attributes:
+      label: 标签
+      placeholder: 教师资格证书,初中英语,一对一授课,周末上课
+  - type: textarea
+    id: note
+    attributes:
+      label: 备注
+      placeholder: 例如：周末上课；面试问清是否含续费/销售KPI；通勤约20分钟
