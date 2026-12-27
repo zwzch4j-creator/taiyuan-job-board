@@ -1,3 +1,5 @@
 work/__pycache__/
 output/看板存档/
 .DS_Store
+work/llm_advice_raw.json
+work/live_jobs_for_llm.json
