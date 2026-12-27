@@ -1,0 +1,30 @@
+name: 每日更新太原职位看板
+on:
+  schedule:
+    - cron: '0 1 * * *'   # UTC 01:00 = 北京时间 09:00
+  workflow_dispatch:       # 支持在 GitHub 页面手动点 Run workflow 立即刷新
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: 抓取并生成手机看板
+        run: |
+          python work/job_board.py
+          cp output/index.html output/mobile-board.html output/太原英语教师学管师-每日职位看板.html .
+      - name: 提交更新
+        run: |
+          git config user.name "daily-board-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add index.html mobile-board.html 太原英语教师学管师-每日职位看板.html work/job_board_data.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: refresh Taiyuan job board $(date +%F)"
+            git push
+          fi
