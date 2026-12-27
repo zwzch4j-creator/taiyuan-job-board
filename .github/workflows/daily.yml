@@ -22,6 +22,7 @@ jobs:
         id: crawl
         run: |
           set +e
+          mkdir -p output
           python work/job_board.py > work/crawl.log 2>&1
           echo "EXIT=$?" >> work/crawl.log
           tail -n 60 work/crawl.log
