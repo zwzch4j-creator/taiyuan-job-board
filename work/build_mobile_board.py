@@ -23,6 +23,11 @@ def build():
     high = sum(1 for j in today_jobs if j["score"] >= 85)
     sup = sum(1 for j in today_jobs if j["role"] == "督导/学管")
     new = sum(1 for j in today_jobs if j["first_seen"] == meta["date"])
+    near = sum(1 for j in today_jobs if j.get("near"))
+    src_counts = {
+        "BOSS": sum(1 for j in today_jobs if j.get("source") == "BOSS直聘"),
+        "智联": sum(1 for j in today_jobs if j.get("source", "智联招聘") == "智联招聘"),
+    }
 
     cards = []
     order = 0
@@ -35,18 +40,24 @@ def build():
         tags = "".join(f'<span class="t">{esc(t)}</span>' for t in j["tags"][:5])
         pub = j["publishTime"][:10] if j["publishTime"] else "—"
         url = esc(j["url"])
+        src = j.get("source") or "智联招聘"
+        src_pill = f'<span class="pill {"boss" if src=="BOSS直聘" else "zl"}">{esc(src)}</span>'
+        commute = j.get("commute") or ""
+        commute_txt = f'<div class="commute">📍 {esc(commute)}</div>' if commute else ""
         cards.append(
             f'<article class="card" data-role="{esc(j["role"])}" data-high="{1 if j["score"]>=85 else 0}" '
-            f'data-new="{1 if is_new else 0}" data-s="{esc((j["title"]+" "+j["company"]+" "+j["district"]+" "+" ".join(j["tags"])).lower())}">'
+            f'data-new="{1 if is_new else 0}" data-near="{1 if j.get("near") else 0}" '
+            f'data-source="{esc(src)}" data-s="{esc((j["title"]+" "+j["company"]+" "+j["district"]+" "+" ".join(j["tags"])).lower())}">'
             f'<div class="row1"><div class="ttl">{order}. {esc(j["title"])}'
             + ('<span class="new">NEW</span>' if is_new else '')
             + f'</div><div class="sc {cls}">{j["score"]}</div></div>'
             f'<div class="row2"><span class="sal">{esc(j["salary"])}</span>'
             f'<span class="pill">{esc(j["role"])}</span>'
+            f'{src_pill}'
             f'<span class="pill resume">投 {esc(j["resume"])}版</span></div>'
             f'<div class="co">{esc(j["company"])}　·　{esc(j["district"])}</div>'
             f'<div class="req">{esc(j["education"])} / {esc(j["experience"])}　·　发布 {esc(pub)}</div>'
-            f'{plus}{risk}'
+            f'{commute_txt}{plus}{risk}'
             + (f'<div class="tags">{tags}</div>' if tags else "")
             + (f'<a class="go" href="{url}" target="_blank" rel="noopener">打开原职位查看详情 ↗</a>' if url else "")
             + "</article>"
@@ -83,6 +94,8 @@ input:focus{{border-color:var(--a)}}
 .sal{{color:#C2410C;font-weight:800;font-size:16px}}
 .pill{{font-size:11px;background:#E6F2F0;color:var(--a);padding:2px 8px;border-radius:10px;font-weight:600}}
 .pill.resume{{background:#F5EEE4;color:#9A6B2F}}
+.pill.boss{{background:#D8F7F5;color:#007A78}}.pill.zl{{background:#E9EFF8;color:#3E5C8A}}
+.commute{{font-size:11.5px;color:#0F6E52;margin-top:4px}}
 .co{{font-size:13px;color:var(--b);margin-top:6px;font-weight:600}}
 .req{{font-size:11.5px;color:var(--m);margin-top:2px}}
 .plus{{font-size:12px;color:#0F6E52;margin-top:6px}}
@@ -102,12 +115,12 @@ footer{{text-align:center;font-size:11px;color:var(--m);padding:0 16px 30px}}
 </style></head><body>
 <div class="top"><div class="tk">DAILY JOB BOARD · 太原</div>
 <h1>英语教师 · 督导 / 学管师<br>每日职位看板</h1>
-<div class="tm">更新：{esc(meta['generated_at'])}（北京时间）｜ 智联招聘太原公开数据</div></div>
+<div class="tm">更新：{esc(meta['generated_at'])}（北京时间）｜ BOSS直聘 + 智联招聘<br>📍 通勤锚点：太原理工大学长风校区（万柏林区新晋祠路45号）</div></div>
 <div class="kpis">
 <div class="k"><div class="kv">{len(today_jobs)}</div><div class="kl">今日在招</div></div>
-<div class="k"><div class="kv">{new}</div><div class="kl">今日新增</div></div>
+<div class="k"><div class="kv">{near}</div><div class="kl">近区通勤</div></div>
 <div class="k"><div class="kv">{high}</div><div class="kl">高匹配≥85</div></div>
-<div class="k"><div class="kv">{sup}</div><div class="kl">督导/学管</div></div>
+<div class="k"><div class="kv">{src_counts['BOSS']}</div><div class="kl">BOSS岗位</div></div>
 </div>
 <div class="sticky"><div class="chips">
 <button class="c on" onclick="set('all',this)">全部 {len(today_jobs)}</button>
@@ -115,6 +128,9 @@ footer{{text-align:center;font-size:11px;color:var(--m);padding:0 16px 30px}}
 <button class="c" onclick="set('督导/学管',this)">督导/学管</button>
 <button class="c" onclick="set('英语教师',this)">英语教师</button>
 <button class="c" onclick="set('new',this)">今日新增</button>
+<button class="c" onclick="set('near',this)">近区通勤</button>
+<button class="c" onclick="set('BOSS直聘',this)">BOSS直聘</button>
+<button class="c" onclick="set('智联招聘',this)">智联招聘</button>
 </div><input id="q" type="search" placeholder="搜公司 / 岗位 / 区域…" oninput="render()"></div>
 <div class="list" id="list">{''.join(cards)}</div>
 <div class="sec"><div class="box"><h2>其他平台一键补查（需登录）</h2>
@@ -124,7 +140,7 @@ footer{{text-align:center;font-size:11px;color:var(--m);padding:0 16px 30px}}
 <a class="pt" href="https://we.51job.com/pc/search?jobArea=%E5%A4%AA%E5%8E%9F&keyword=%E8%8B%B1%E8%AF%AD%E8%80%81%E5%B8%88" target="_blank" rel="noopener">51job ↗</a>
 <a class="pt" href="https://www.liepin.com/zhaopin/?city=%E5%A4%AA%E5%8E%9F&key=%E8%8B%B1%E8%AF%AD%E8%80%81%E5%B8%88" target="_blank" rel="noopener">猎聘 ↗</a>
 </div>
-<p class="note">匹配分依据本人真实资质与经历（初中教资、TEM-4、1对1教学、英语督导、人事专员）计算，仅供排序参考；黄色提醒岗位请点开原链接核实是否含续费/销售 KPI。BOSS直聘等因需登录/动态渲染，未纳入自动抓取。</p>
+<p class="note">来源说明：BOSS直聘抓取太原公开城市页的推荐岗位（薪资/具体地点需点开原链接看；关键词搜索与详情需登录验证，未绕过反爬）；智联招聘抓取太原全量关键词结果。通勤分以「太原理工大学长风校区（万柏林区长风西街街道新晋祠路45号）」为锚点：万柏林同区 +10、晋源/小店 +5、迎泽/杏花岭 +1、尖草坪 -3、远郊 -8。匹配分仅供排序参考，黄色提醒请点开原链接核实。</p>
 </div></div>
 <footer>建议投递：督导/学管师版 → 英语教师版 → 人事专员版<br>职位以招聘平台实时页面为准</footer>
 <script>
@@ -137,6 +153,8 @@ function render(){{
   let ok=true;
   if(mode==='high')ok=c.dataset.high==='1';
   else if(mode==='new')ok=c.dataset.new==='1';
+  else if(mode==='near')ok=c.dataset.near==='1';
+  else if(mode==='BOSS直聘'||mode==='智联招聘')ok=c.dataset.source===mode;
   else if(mode!=='all')ok=c.dataset.role===mode;
   if(ok&&q)ok=(c.dataset.s||'').includes(q);
   c.style.display=ok?'':'none';if(ok)n++;

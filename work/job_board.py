@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
 """Daily Taiyuan English-teacher / supervisor job board generator.
 
-Public data source: Zhaopin mobile SSR search pages (city 576 = Taiyuan).
-BOSS Zhipin / 51job / Liepin require login or JS rendering, so they are provided
-as one-click manual check links in the dashboard rather than scraped.
+Public data sources:
+  1) Zhaopin mobile SSR search pages (city 576 = Taiyuan) — full keyword coverage.
+  2) BOSS Zhipin Taiyuan public city page — recommended positions (BOSS keyword
+     search and detail pages require login / anti-bot verification, not bypassed).
+Commute reference: 太原理工大学长风校区（万柏林区长风西街街道新晋祠路45号）.
 """
 from __future__ import annotations
 
+import hashlib
 import html as htmllib
 import json
 import re
@@ -33,7 +36,78 @@ UA = {
     ),
     "Accept-Language": "zh-CN,zh;q=0.9",
 }
+BOSS_UA = {
+    "User-Agent": (
+        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
+        "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+    ),
+    "Accept-Language": "zh-CN,zh;q=0.9",
+}
+HOME_ANCHOR = "太原理工大学长风校区（万柏林区长风西街街道新晋祠路45号）"
 TZ = ZoneInfo("Asia/Shanghai")
+
+
+def commute_eval(district: str, street: str = "", tags: list[str] | None = None):
+    """Return (score_delta, short_label, is_near) relative to 太原理工大学长风校区."""
+    loc = district + " " + street + " " + " ".join(tags or [])
+    if re.search(r"阳曲|清徐|娄烦|古交|榆次|晋中|郊区", loc):
+        return -8, "远郊/外市，通勤较久", False
+    if "万柏林" in loc:
+        bonus = 8
+        if re.search(r"长风西街|新晋祠路|千峰|下元|和平|南寒|兴华|义井", loc):
+            bonus += 2
+        return bonus, "同区·通勤近（万柏林）", True
+    if "晋源" in loc or "小店" in loc:
+        return 5, "邻近区·通勤较便", True
+    if "迎泽" in loc or "杏花岭" in loc:
+        return 1, "跨区·市中心通勤", False
+    if "尖草坪" in loc:
+        return -3, "跨区·距长风较远", False
+    return 0, "地点需在原链接核对", False
+
+
+def fetch_boss_city() -> list[dict]:
+    """Fetch BOSS Zhipin Taiyuan public city page (server-rendered recommendations)."""
+    url = "https://www.zhipin.com/taiyuan/"
+    try:
+        req = urllib.request.Request(url, headers=BOSS_UA)
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            text = resp.read().decode("utf-8", "ignore")
+    except Exception as exc:
+        FETCH_ERRORS.append(f"BOSS city page: {exc}")
+        print(f"  ! BOSS fetch failed: {exc}", file=sys.stderr)
+        return []
+    clean = lambda x: htmllib.unescape(re.sub(r"<[^>]+>", "", x)).strip()
+    blocks = re.findall(r'<a href="(/job_detail/[^"]+)"[^>]*class="job-info"[^>]*>(.*?)</a>', text, re.S)
+    out = []
+    seen = set()
+    for href, body in blocks:
+        name_m = re.search(r'<p class="name">(.*?)</p>', body, re.S)
+        sal_m = re.search(r'<p class="salary">(.*?)</p>', body, re.S)
+        tags = [clean(t) for t in re.findall(r"<span[^>]*>(.*?)</span>", body, re.S)]
+        title = clean(name_m.group(1)) if name_m else ""
+        link = "https://www.zhipin.com" + href
+        if not title or link in seen or not TITLE_INCLUDE.search(title) or TITLE_EXCLUDE.search(title):
+            continue
+        seen.add(link)
+        # 尝试在同一卡片区块内提取公司名
+        pos = text.find(href)
+        tail = text[pos:pos + 2600]
+        cname_m = re.search(r'<div class="sub-li-bottom">.*?<img[^>]*alt="([^"]*)"', tail, re.S)
+        if not cname_m:
+            cname_m = re.search(r'<div class="sub-li-bottom">.*?<p>(.*?)</p>', tail, re.S)
+        company = (clean(cname_m.group(1)) if cname_m else "") or "BOSS直聘企业"
+        out.append({
+            "jobId": "BOSS-" + hashlib.md5(link.encode()).hexdigest()[:12],
+            "name": title,
+            "companyName": company,
+            "salary60": clean(sal_m.group(1)) if sal_m else "",
+            "tags": tags,
+            "url": link,
+            "source": "BOSS直聘",
+        })
+    return out
+
 
 KEYWORDS = [
     ("英语老师", 2),
@@ -52,7 +126,9 @@ TITLE_INCLUDE = re.compile(
 )
 TITLE_EXCLUDE = re.compile(
     r"健康管理|营养师|销售|课程顾问|招生|客服|保安|保洁|司机|会计|出纳|人事|行政助理|"
-    r"摄影师|幼师|保育|外教|外籍|翻译|外贸|导游|主播|运营专员|地推|市场专员"
+    r"摄影师|幼师|保育|外教|外籍|翻译|外贸|导游|主播|运营专员|地推|市场专员|"
+    r"篮球|台球|体育|教练|舞蹈|美术|书法|围棋|轮滑|音乐|健身|羽毛球|足球|乒乓球|"
+    r"泳|乐器|画画|播音|主持|模特|礼仪|魔术"
 )
 
 ROLE_RULES = [
@@ -151,6 +227,8 @@ def score_job(item: dict, role: str) -> tuple[int, list[str], list[str], str]:
         risks.append("可能要求全英文/母语授课")
         score -= 8
 
+    if item.get("source") == "BOSS直聘":
+        score += 3  # BOSS 岗位经过企业实时活跃度筛选，作为轻微加权
     resume = "英语督导学管师" if role == "督导/学管" else "英语教师"
     return max(20, min(99, score)), plus[:4], risks, resume
 
@@ -204,12 +282,62 @@ def collect() -> tuple[list[dict], dict]:
                     "risks": risks,
                     "resume": resume,
                     "keyword": kw,
+                    "source": "智联招聘",
                     "first_seen": existing.get(jid, {}).get("first_seen", today),
                     "last_seen": today,
                     "live": True,
                 }
                 seen_today[jid] = rec
             time.sleep(0.35)
+
+    # BOSS 直聘（公开太原首页推荐位）
+    for bit in fetch_boss_city():
+        jid = bit["jobId"]
+        title = bit["name"]
+        role = "督导/学管" if ROLE_RULES[0][1].search(title) else (
+            "英语教师" if ROLE_RULES[1][1].search(title) else "教育相关"
+        )
+        if role == "教育相关":
+            continue
+        pseudo = {"name": title, "skillLabel": [{"value": t} for t in bit["tags"]],
+                  "salary60": bit["salary60"], "source": "BOSS直聘"}
+        score, plus, risks, resume = score_job(pseudo, role)
+        rec = {
+            "jobId": jid,
+            "title": title,
+            "company": bit["companyName"],
+            "salary": bit["salary60"] or "面议（详见平台）",
+            "district": "太原（地点详见平台）",
+            "education": "",
+            "experience": "",
+            "industry": "",
+            "companySize": "",
+            "tags": bit["tags"],
+            "publishTime": "",
+            "url": bit["url"],
+            "role": role,
+            "score": score,
+            "plus": plus,
+            "risks": risks,
+            "resume": resume,
+            "keyword": "BOSS太原首页",
+            "source": "BOSS直聘",
+            "first_seen": existing.get(jid, {}).get("first_seen", today),
+            "last_seen": today,
+            "live": True,
+        }
+        seen_today[jid] = rec
+
+    # 通勤评分（以太原理工大学长风校区为锚点）
+    for rec in seen_today.values():
+        pts, label, near = commute_eval(rec.get("district", ""), "", rec.get("tags", []))
+        rec["score"] = max(20, min(99, rec["score"] + pts))
+        rec["commute"] = label
+        rec["near"] = near
+        if pts >= 5:
+            rec["plus"] = [label] + rec["plus"][:3]
+        elif pts < 0:
+            rec["risks"] = rec["risks"] + [label]
 
     all_jobs = dict(existing)
     all_jobs.update(seen_today)
@@ -223,7 +351,13 @@ def collect() -> tuple[list[dict], dict]:
     meta = {
         "date": today,
         "generated_at": datetime.now(TZ).strftime("%Y-%m-%d %H:%M:%S"),
-        "source": "智联招聘移动端公开搜索（jl=576 太原）",
+        "source": "智联招聘移动端（太原全量关键词）+ BOSS直聘（太原公开推荐位）",
+        "home": HOME_ANCHOR,
+        "source_counts": {
+            "智联招聘": sum(1 for j in jobs if j.get("source") == "智联招聘"),
+            "BOSS直聘": sum(1 for j in jobs if j.get("source") == "BOSS直聘"),
+        },
+        "near_count": sum(1 for j in jobs if j.get("near")),
         "keywords": [k for k, _ in KEYWORDS],
         "today_count": len(jobs),
         "new_count": sum(1 for j in jobs if j["first_seen"] == today),
@@ -265,6 +399,10 @@ def render_html(jobs: list[dict], meta: dict) -> str:
         cls = "high" if j["score"] >= 85 else ("mid" if j["score"] >= 80 else "low")
         is_new = j["first_seen"] == meta["date"]
         chip = '<span class="chip new">NEW</span>' if is_new else ""
+        src = j.get("source") or "智联招聘"
+        src_chip = f'<span class="chip src {"boss" if src=="BOSS直聘" else "zhaopin"}">{esc(src)}</span>'
+        commute = j.get("commute") or ""
+        commute_txt = f'<div class="commute">📍 {esc(commute)}</div>' if commute else ""
         risk = (
             '<div class="risk">⚠ ' + esc("；".join(j["risks"])) + "</div>"
             if j["risks"] else ""
@@ -282,11 +420,12 @@ def render_html(jobs: list[dict], meta: dict) -> str:
         rows.append(
             f'<tr data-role="{esc(j["role"])}" data-score="{j["score"]}" '
             f'data-high="{1 if j["score"]>=85 else 0}" data-new="{1 if is_new else 0}" '
+            f'data-source="{esc(src)}" data-near="{1 if j.get("near") else 0}" '
             f'data-search="{esc((j["title"]+" "+j["company"]+" "+j["district"]+" "+" ".join(j["tags"])).lower())}">'
             f'<td class="num">{idx}</td>'
-            f'<td><div class="title">{esc(j["title"])} {chip}</div>'
+            f'<td><div class="title">{esc(j["title"])} {chip} {src_chip}</div>'
             f'<div class="meta-line">{esc(j["company"])} · {esc(j["district"])}</div>'
-            f'{plus}{risk}<div class="tags">{tags}</div></td>'
+            f'{commute_txt}{plus}{risk}<div class="tags">{tags}</div></td>'
             f'<td><span class="role {esc("sup" if j["role"]=="督导/学管" else "teacher")}">{esc(j["role"])}</span></td>'
             f'<td class="salary">{esc(j["salary"])}</td>'
             f'<td><span class="score {cls}">{j["score"]}</span><div class="resume">投：{esc(j["resume"])}版</div></td>'
@@ -349,6 +488,9 @@ tr:hover td{{background:#FAFDFD}}
 .pub{{font-size:11.5px;color:var(--muted);white-space:nowrap}}.req{{font-size:10.5px;color:#98A6AA;margin-top:2px}}
 .act a{{color:var(--accent);text-decoration:none;font-size:12.5px;white-space:nowrap;font-weight:600}}.act a:hover{{text-decoration:underline}}
 .chip.new{{background:#DC2626;color:#fff;font-size:9px;padding:1px 5px;border-radius:3px;vertical-align:middle;letter-spacing:.5px}}
+.chip.src{{color:#fff;font-size:9px;padding:1px 5px;border-radius:3px;vertical-align:middle}}
+.chip.src.boss{{background:#00BEBD}}.chip.src.zhaopin{{background:#5B7BA8}}
+.commute{{font-size:11px;color:#0F6E52;margin-top:3px}}
 .grid2{{display:grid;grid-template-columns:1.4fr 1fr;gap:16px;margin-top:22px}}
 .box{{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px 18px}}
 .box h2{{font-size:15px;color:var(--dark);margin:0 0 10px;border-bottom:2px solid var(--tint);padding-bottom:8px}}
@@ -367,13 +509,13 @@ footer{{margin-top:24px;color:var(--muted);font-size:11.5px;border-top:1px solid
 </style></head><body><div class="wrap">
 <header><div class="kicker">DAILY JOB BOARD / 太原 · 教育服务方向</div>
 <h1>英语教师 · 英语督导 / 学管师 每日职位看板</h1>
-<div class="sub">生成时间：{esc(meta['generated_at'])}（北京时间）　｜　数据来源：{esc(meta['source'])}　｜　覆盖关键词：{esc('、'.join(meta['keywords']))}</div></header>
+<div class="sub">生成时间：{esc(meta['generated_at'])}（北京时间）　｜　数据来源：{esc(meta['source'])}　｜　通勤锚点：{esc(meta['home'])}</div></header>
 <div class="kpis">
-{card('今日在招岗位', meta['today_count'], '已按太原+岗位相关性去重过滤')}
+{card('今日在招岗位', meta['today_count'], 'BOSS ' + str(meta['source_counts'].get('BOSS直聘',0)) + ' · 智联 ' + str(meta['source_counts'].get('智联招聘',0)))}
 {card('今日新增', meta['new_count'], '首次出现在看板中的职位')}
-{card('高匹配（≥85分）', len(high), '按证书/经验/职责逐项匹配')}
+{card('高匹配（≥85分）', len(high), '按证书/经验/职责/通勤匹配')}
+{card('近区通勤友好', meta['near_count'], '万柏林/晋源/小店，距长风校区近')}
 {card('督导 / 学管方向', len(sup), '适配度最高，主攻')}
-{card('英语教师方向', len(teacher), '次选')}
 </div>
 <div class="bar">
 <button class="active" onclick="f('all',this)">全部 {meta['today_count']}</button>
@@ -381,6 +523,9 @@ footer{{margin-top:24px;color:var(--muted);font-size:11.5px;border-top:1px solid
 <button onclick="f('督导/学管',this)">督导/学管</button>
 <button onclick="f('英语教师',this)">英语教师</button>
 <button onclick="f('new',this)">今日新增</button>
+<button onclick="f('near',this)">近区通勤</button>
+<button onclick="f('BOSS直聘',this)">BOSS直聘</button>
+<button onclick="f('智联招聘',this)">智联招聘</button>
 <input type="search" id="q" placeholder="搜索公司 / 岗位 / 关键词…" oninput="render()">
 </div>
 <div class="panel"><table><thead><tr><th>#</th><th>职位 / 公司 / 匹配依据</th><th>方向</th><th>薪资</th><th>匹配分</th><th>发布 / 要求</th><th>直达</th></tr></thead>
@@ -388,9 +533,9 @@ footer{{margin-top:24px;color:var(--muted);font-size:11.5px;border-top:1px solid
 <div class="grid2">
 <div class="box"><h2>今日优先看这 5 个</h2><ul class="top-list">{top_html}</ul></div>
 <div class="box"><h2>其他平台一键补查（需登录）</h2><div class="portals">{portal_html}</div>
-<p><b>数据说明</b>：BOSS直聘、51job、猎聘的职位列表需登录或前端动态渲染，无法稳定自动抓取；本看板自动抓取智联招聘公开移动端太原页面（jl=576），以上入口供你每天手动补查。匹配分为基于简历真实经历的辅助排序，不代表用人单位实际要求；投递前请点开原链接核对岗位职责、薪资与机构资质，凡涉及续费/销售 KPI 的岗位已标黄提醒。</p></div>
+<p><b>数据说明</b>：① 智联招聘——公开移动端太原关键词检索（jl=576），覆盖较全；② BOSS直聘——抓取太原公开城市页的推荐职位（约 3–5 个相关岗位，薪资与具体地点需点开原链接看），其关键词搜索/职位详情需登录并通过安全验证，未绕过反爬；③ 51job、猎聘——仍需登录，作手动补查入口。通勤分以「{esc(meta['home'])}」为锚点，万柏林区同区 +10、晋源/小店 +5、迎泽/杏花岭 +1、尖草坪 -3、远郊 -8。匹配分仅供排序参考，投递前请核实岗位详情与机构资质。</p></div>
 </div>
-<footer>张小林 · 太原求职看板 ｜ 匹配依据：初中教师资格证、TEM-4/CET-6、普通话二甲、计算机二级、初中英语1对1教学、英语督导（试听/督查/助教培训/打卡/回访/台账）、朗阁人事专员 ｜ 历史累计收录 {meta['history_count']} 个职位</footer>
+<footer>太原求职看板 ｜ 匹配依据：初中教师资格证、TEM-4/CET-6、普通话二甲、计算机二级、初中英语1对1教学、英语督导（试听/督查/助教培训/打卡/回访/台账）、朗阁人事专员 ｜ 历史累计收录 {meta['history_count']} 个职位</footer>
 </div>
 <script>
 let mode='all';
@@ -401,6 +546,8 @@ function render(){{
   let ok=true;
   if(mode==='high') ok=tr.dataset.high==='1';
   else if(mode==='new') ok=tr.dataset.new==='1';
+  else if(mode==='near') ok=tr.dataset.near==='1';
+  else if(mode==='BOSS直聘'||mode==='智联招聘') ok=tr.dataset.source===mode;
   else if(mode!=='all') ok=tr.dataset.role===mode;
   if(ok&&q) ok=(tr.dataset.search||'').includes(q);
   tr.style.display=ok?'':'none';
