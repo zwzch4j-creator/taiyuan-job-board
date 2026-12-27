@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "/home/runner/work/taiyuan-job-board/taiyuan-job-board/work/job_board.py", line 578, in <module>
+    main()
+  File "/home/runner/work/taiyuan-job-board/taiyuan-job-board/work/job_board.py", line 562, in main
+    BOARD_FILE.write_text(render_html(jobs, meta), encoding="utf-8")
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/pathlib.py", line 1047, in write_text
+    with self.open(mode='w', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/taiyuan-job-board/taiyuan-job-board/output/太原英语教师学管师-每日职位看板.html'
+EXIT=1
