@@ -1,13 +1,16 @@
 {
-  "date": "2026-12-27",
-  "generated_at": "2026-12-27 17:18:24",
-  "source": "智联招聘移动端（太原全量关键词）+ BOSS直聘（太原公开推荐位）",
-  "home": "太原理工大学长风校区（万柏林区长风西街街道新晋祠路45号）",
+  "date": "2026-12-28",
+  "generated_at": "2026-12-28 09:54:50",
+  "source": "智联招聘移动端（太原全量关键词）+ BOSS直聘（公开推荐位 + 浏览器登录态）",
+  "home": "太原理工大学长风住宅小区",
   "source_counts": {
     "智联招聘": 106,
-    "BOSS直聘": 4
+    "BOSS直聘": 45
   },
-  "near_count": 65,
+  "near_count": 93,
+  "manual_count": 0,
+  "browser_count": 42,
+  "advice_count": 42,
   "keywords": [
     "英语老师",
     "英语教师",
@@ -19,8 +22,8 @@
     "英语助教",
     "少儿英语"
   ],
-  "today_count": 110,
-  "new_count": 110,
-  "history_count": 118,
+  "today_count": 151,
+  "new_count": 45,
+  "history_count": 163,
   "fetch_errors": 0
 }
