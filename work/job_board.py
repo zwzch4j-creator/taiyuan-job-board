@@ -367,10 +367,30 @@ def load_browser_raw(today: str | None = None) -> list[dict]:
 
 
 def job_advice_hash(job: dict) -> str:
-    keys = ["title", "company", "salary", "district", "role", "score", "plus", "risks",
-            "commute", "tags", "education", "experience", "note"]
+    """Stable hash: only identity fields, so daily score/role/risk refreshes do not invalidate LLM advice."""
+    keys = ["title", "company", "district", "salary", "tags"]
     payload = {k: job.get(k) for k in keys}
     return hashlib.sha1(json.dumps(payload, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
+
+
+def rule_based_advice(job: dict) -> str:
+    """Deterministic fallback so the board never shows 'AI建议待生成' after a cloud refresh."""
+    score = int(job.get("score") or 0)
+    risks = list(job.get("risks") or [])
+    plus = list(job.get("plus") or [])
+    salary = str(job.get("salary") or "")
+    if score >= 85 and not risks:
+        verdict = "建议投递"
+    elif score >= 75 or (score >= 85 and not any("兼职|非全职|硕士|远郊" in r for r in risks)):
+        verdict = "可尝试"
+    else:
+        verdict = "谨慎"
+    match = plus[0] if plus else ("就近通勤" if job.get("near") else "岗位方向对口")
+    risk = risks[0] if risks else "需面试核实薪资、排课和销售KPI"
+    if "面议" in salary and "原链接" not in risk:
+        risk = "面议薪资需点开原链接确认；" + risk
+    resume = job.get("resume") or ("英语督导学管师" if job.get("role") == "督导/学管" else "英语教师")
+    return f"结论：{verdict}。匹配：{match}。风险：{risk}。投：{resume}。"
 
 
 def load_advice() -> dict:
@@ -385,12 +405,27 @@ def load_advice() -> dict:
 
 def attach_advice(jobs) -> None:
     advice_map = load_advice()
+    now = datetime.now(TZ).strftime("%Y-%m-%d %H:%M:%S")
     for job in jobs:
-        entry = advice_map.get(str(job.get("jobId") or ""))
-        if entry and entry.get("advice") and entry.get("hash") == job_advice_hash(job):
-            job["advice"] = entry["advice"]
-        else:
-            job.pop("advice", None)
+        jid = str(job.get("jobId") or "")
+        entry = advice_map.get(jid)
+        if entry and entry.get("advice"):
+            # 身份字段未变则复用 LLM 建议；变了也不留空，回退到规则建议
+            if not entry.get("hash") or entry.get("hash") == job_advice_hash(job):
+                job["advice"] = entry["advice"]
+                continue
+        job["advice"] = rule_based_advice(job)
+        job["advice_source"] = "rule"
+        advice_map[jid] = {
+            "advice": job["advice"],
+            "hash": job_advice_hash(job),
+            "model": "rule-fallback",
+            "generated_at": now,
+        }
+    if ADVICE_FILE.parent.exists():
+        ADVICE_FILE.write_text(
+            json.dumps(advice_map, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+        )
 
 
 def collect() -> tuple[list[dict], dict]:
