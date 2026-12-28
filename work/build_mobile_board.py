@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import html as htmllib
 import json
+import re
+from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -15,6 +17,57 @@ RESUMES = [
     ("英语督导学管师版", "督学 / 助教带训 / 学情台账", "supervisor"),
     ("人事专员版", "招聘 / 合同档案 / 考勤社保", "hr"),
     ("电商运营版", "用户跟进 / 打卡促活 / 数据台账", "ecommerce"),
+]
+HANDBOOK = ("职业定位与面试备考手册", "8 页 · 职业分析 / 话术逐字稿 / 7 天计划", "handbook")
+
+# BOSS 风格打招呼语：按投递简历版本切换，附带通勤信息
+GREET_TPL = {
+    "英语教师": "您好，我是张小林，商务英语本科，有初中教师资格证和英语专四，做过初中英语1对1教学，帮多名基础薄弱学生从二三十分提到及格线。看到贵司「{title}」很感兴趣，方便聊一下吗？",
+    "英语督导学管师": "您好，我是张小林，有初中英语教学和英语督导经验，做过试听授课、课堂督查、助教培训和学情台账。看到「{title}」很感兴趣，方便聊一下吗？",
+    "人事专员": "您好，我是张小林，在朗阁培训中心做过一年多人事专员，负责招聘、入转调离、合同档案、考勤社保和新员工培训。看到「{title}」很感兴趣，方便聊一下吗？",
+    "电商运营": "您好，我是张小林，做过学员回访、打卡督促和学情台账，沟通跟进和数据记录比较扎实。看到「{title}」很感兴趣，方便聊一下吗？",
+}
+
+# 简历关键词覆盖度：标签 -> (状态, 说明)
+TAG_STATUS = {
+    "教师资格证书": ("✓ 已具备", "初中教师资格证"),
+    "教师资格证": ("✓ 已具备", "初中教师资格证"),
+    "英语专业四级": ("✓ 已具备", "TEM-4"),
+    "本科": ("✓ 已具备", "本科学历"),
+    "普通话水平测试二级甲等证书": ("✓ 已具备", "普通话二甲"),
+    "一对一授课": ("✓ 已具备", "1对1 教学经验"),
+    "初中教育": ("✓ 已具备", "初中英语教学"),
+    "家校沟通": ("✓ 已具备", "家长回访 / 学情反馈"),
+    "学员服务": ("✓ 已具备", "学员回访与跟进"),
+    "助教": ("✓ 已具备", "单词助教培训"),
+    "英语": ("✓ 已具备", "商务英语本科"),
+    "线下授课": ("△ 部分具备", "1对1 为线上，线下班课需试讲证明"),
+    "集体授课": ("✗ 待补", "缺班课经验，可突出试听课与助教带训"),
+    "少儿英语": ("△ 部分具备", "有少儿英语教学经历"),
+    "小学教育": ("△ 部分具备", "有少儿英语教学经历"),
+    "教研": ("✗ 待补", "建议整理 1 份学情分析或单词带学 SOP"),
+    "英语专业八级": ("✗ 待补", "专八未考，优先投要求专四的岗位"),
+    "高中教育": ("✗ 待补", "需核实教资学段要求"),
+    "雅思": ("✗ 待补", "非主投方向，可暂缓"),
+    "托福": ("✗ 待补", "非主投方向，可暂缓"),
+    "KET": ("✗ 待补", "少儿方向可考虑"),
+    "PET": ("✗ 待补", "少儿方向可考虑"),
+    "销售": ("✗ 待补", "偏销售岗，谨慎投递"),
+    "课程顾问": ("✗ 待补", "偏销售岗，谨慎投递"),
+    "续费": ("✗ 待补", "需准备转化话术"),
+    "经验不限": ("✓ 已具备", "1-3 年教学 / 督导经验"),
+    "1-3年": ("✓ 已具备", "教学与督导经历符合"),
+    "3-5年": ("✗ 待补", "经验年限偏高，面试需说明稳定性"),
+}
+
+GAP_RULES = [
+    ("高中/高考岗位", r"高中|高考", "你只有初中教资，投前先问清是否接受初中教资；长期想拓宽可考虑增考高中教资"),
+    ("要求更高语言成绩", r"专八|英语专业八级|TEM-8|雅思|托福|KET|PET", "这类岗位占比不低，优先投要求专四的；若想进国际教育方向再评估雅思"),
+    ("可能含销售/续费 KPI", r"续费|转介绍|销售|业绩|课程顾问|邀约到店", "面试必问考核方式，准备 1 个你做学员留存/回访的具体案例"),
+    ("经验年限偏高", r"3-5年|5-10年|5年以上", "年限不足时用成果说话：提分案例、带训人数、流程沉淀"),
+    ("学历要求偏高", r"硕士|研究生", "可主动说明教学成果，优先投本科即可的岗位"),
+    ("兼职/非全职", r"兼职|实习|元/时|元/天|元/小时", "时薪普遍偏低，仅作过渡备选"),
+    ("远郊或外市", r"阳曲|清徐|娄烦|古交|榆次|晋中", "通勤成本高，建议先算清往返时间再决定"),
 ]
 
 
@@ -28,6 +81,42 @@ def build():
     new = sum(1 for j in today_jobs if j["first_seen"] == meta["date"])
     near = sum(1 for j in today_jobs if j.get("near"))
     boss = sum(1 for j in today_jobs if j.get("source") == "BOSS直聘")
+
+    # ---- 打招呼语（按简历版本 + 通勤）----
+    greet_map = {}
+    for j in today_jobs:
+        ver = j.get("resume") or ("英语督导学管师" if j.get("role") == "督导/学管" else "英语教师")
+        tpl = GREET_TPL.get(ver, GREET_TPL["英语教师"])
+        text = tpl.format(title=(j.get("title") or "该岗位").strip())
+        if j.get("near"):
+            text += "我住在长风住宅小区，通勤方便。"
+        greet_map[str(j.get("jobId") or "")] = text
+
+    # ---- 提升建议：按风险类别聚合 ----
+    gap_items = []
+    for name, pattern, action in GAP_RULES:
+        hit = [j for j in today_jobs
+               if re.search(pattern, " ".join([j.get("title") or "", " ".join(j.get("tags") or []),
+                                               " ".join(j.get("risks") or []), str(j.get("salary") or "")]))]
+        if hit:
+            gap_items.append((len(hit), name, action))
+    gap_items.sort(key=lambda x: -x[0])
+    gap_html = "".join(
+        f'<li><b>{cnt} 个岗位 · {esc(name)}</b><span>{esc(action)}</span></li>'
+        for cnt, name, action in gap_items[:6]
+    ) or '<li><b>暂无明显短板</b><span>当前在招岗位与你的资质基本匹配</span></li>'
+
+    # ---- 简历关键词覆盖度 ----
+    tag_counter = Counter()
+    for j in today_jobs:
+        for t in (j.get("tags") or []):
+            tag_counter[str(t).strip()] += 1
+    kw_html = ""
+    for tag, cnt in tag_counter.most_common(12):
+        status, note = TAG_STATUS.get(tag, ("△ 待核实", ""))
+        cls = "ok" if status.startswith("✓") else ("warn" if status.startswith("△") else "miss")
+        kw_html += (f'<div class="kw {cls}"><b>{esc(tag)}</b><i>{cnt} 个岗位</i>'
+                    f'<span>{esc(status)}{" · " + esc(note) if note else ""}</span></div>')
 
     cards = []
     for order, j in enumerate(today_jobs, 1):
@@ -52,13 +141,14 @@ def build():
         note_txt = f'<div class="mnote">📝 {esc(note)}</div>' if note else ""
         blob = " ".join([j.get("title", ""), j.get("company", ""), j.get("district", ""),
                          " ".join(j.get("tags") or []), note, advice]).lower()
+        jid = esc(str(j.get("jobId") or ""))
         cards.append(
-            f'<article class="card" data-role="{esc(j.get("role") or "")}" data-high="{1 if j["score"]>=85 else 0}" '
+            f'<article class="card" data-id="{jid}" data-role="{esc(j.get("role") or "")}" data-high="{1 if j["score"]>=85 else 0}" '
             f'data-new="{1 if is_new else 0}" data-near="{1 if j.get("near") else 0}" '
             f'data-source="{esc(src)}" data-s="{esc(blob)}">'
             f'<div class="card-top"><div class="ttl">{esc(j.get("title") or "")}'
             + ('<span class="new">NEW</span>' if is_new else '')
-            + f'</div><div class="sc {cls}">{j["score"]}<small>分</small></div></div>'
+            + f'<span class="st-badge" data-st></span></div><div class="sc {cls}">{j["score"]}<small>分</small></div></div>'
             f'<div class="sal-row"><span class="sal">{esc(j.get("salary") or "面议")}</span>'
             f'<span class="pill role">{esc(j.get("role") or "")}</span>{pill_src}{browser_pill}'
             f'<span class="pill resume">投 {esc(j.get("resume") or "")}版</span></div>'
@@ -67,6 +157,8 @@ def build():
             f'{advice_txt}{note_txt}{plus}{risk}'
             + (f'<div class="tags">{tags}</div>' if tags else "")
             + (f'<a class="go" href="{url}" target="_blank" rel="noopener">查看原职位 <span>↗</span></a>' if url else "")
+            + f'<div class="act-row"><button class="act-btn" onclick="copyGreet(\'{jid}\')">💬 复制打招呼语</button>'
+              f'<button class="act-btn mark" data-mk="{jid}" onclick="openSheet(\'{jid}\')">📌 标记投递</button></div>'
             + "</article>"
         )
 
@@ -77,7 +169,14 @@ def build():
         f'<a class="ghost" href="resumes/{slug}.docx" download>下载 Word</a></div></div></div>'
         for i, (name, desc, slug) in enumerate(RESUMES)
     )
+    drawer_items += (
+        f'<div class="dr-item"><div class="dr-ico">📘</div><div class="dr-main">'
+        f'<div class="dr-name">{esc(HANDBOOK[0])}</div><div class="dr-desc">{esc(HANDBOOK[1])}</div>'
+        f'<div class="dr-btns"><a href="resumes/{HANDBOOK[2]}.pdf" download>下载 PDF</a>'
+        f'<a class="ghost" href="resumes/{HANDBOOK[2]}.docx" download>下载 Word</a></div></div></div>'
+    )
 
+    greet_json = json.dumps(greet_map, ensure_ascii=False).replace("</", "<\\/")
     page = f"""<!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -153,7 +252,7 @@ input:focus{{border-color:var(--brand)}}
 .note{{font-size:11.5px;color:var(--muted);margin-top:10px}}
 footer{{text-align:center;font-size:11px;color:var(--muted);padding:0 16px 24px}}
 .empty{{text-align:center;color:var(--muted);padding:30px}}
-.tabbar{{position:fixed;bottom:0;left:0;right:0;z-index:10;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -2px 12px rgba(20,70,75,.04)}}
+.tabbar{{position:fixed;bottom:0;left:0;right:0;z-index:10;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -2px 12px rgba(20,70,75,.04)}}
 .tab{{border:0;background:none;padding:9px 0 7px;font-size:10.5px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}}
 .tab .ic{{font-size:19px;line-height:1}}
 .tab.on{{color:var(--brand-d);font-weight:700}}
@@ -176,6 +275,48 @@ footer{{text-align:center;font-size:11px;color:var(--muted);padding:0 16px 24px}
 .dr-btns a{{flex:1;text-align:center;background:var(--brand);color:#fff;text-decoration:none;border-radius:8px;padding:8px 4px;font-size:12px;font-weight:700;min-height:36px;line-height:20px}}
 .dr-btns a.ghost{{background:#fff;color:var(--brand-d);border:1px solid var(--brand)}}
 .dr-foot{{padding:12px 16px calc(16px + env(safe-area-inset-bottom));border-top:1px solid var(--line);font-size:11px;color:var(--muted);background:#FAFDFD}}
+.st-badge{{display:none;font-size:10px;font-weight:700;padding:2px 7px;border-radius:5px;margin-left:6px;vertical-align:2px}}
+.st-badge.on{{display:inline-block}}
+.st-applied{{background:#E6FAF9;color:#00857F}}
+.st-talked{{background:#EDF3FF;color:#2E5BA8}}
+.st-interview{{background:#FFF0E8;color:#D9480F}}
+.st-closed{{background:#F1F4F5;color:#7A8A90}}
+.card.done{{background:#FAFCFC}}
+.card.done .ttl{{color:#6B7E83}}
+.act-row{{display:flex;gap:8px;margin-top:9px}}
+.act-btn{{flex:1;border:1px solid var(--brand);background:#fff;color:var(--brand-d);border-radius:9px;padding:9px 6px;font-size:12.5px;font-weight:700;min-height:40px;cursor:pointer}}
+.act-btn:active{{background:var(--brand-l)}}
+.act-btn.mark{{border-color:var(--line);color:var(--body);background:#FAFDFD}}
+.act-btn.marked{{background:#E6FAF9;border-color:#B8EBE9;color:#00857F}}
+.funnel{{background:#fff;border:1px solid var(--line);border-radius:14px;margin:10px 12px 0;padding:13px 14px;box-shadow:var(--shadow)}}
+.fn-title{{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;font-weight:800;color:var(--ink)}}
+.fn-title span{{font-size:10.5px;color:var(--muted);font-weight:400}}
+.fn-grid{{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px;text-align:center}}
+.fn-grid b{{display:block;font-size:19px;font-weight:800;color:var(--brand-d);font-variant-numeric:tabular-nums}}
+.fn-grid i{{font-style:normal;font-size:10.5px;color:var(--muted)}}
+.fn-btns{{display:flex;gap:8px;margin-top:11px}}
+.fn-btns button{{flex:1;border:1px solid var(--line);background:#FAFDFD;color:var(--body);border-radius:8px;padding:8px;font-size:12px;font-weight:600;min-height:36px;cursor:pointer}}
+.gap-list{{list-style:none;padding:0;margin:0}}
+.gap-list li{{padding:9px 0;border-bottom:1px dashed var(--line)}}
+.gap-list li:last-child{{border-bottom:0}}
+.gap-list b{{display:block;font-size:13px;color:var(--ink)}}
+.gap-list span{{display:block;font-size:11.5px;color:var(--muted);margin-top:2px}}
+.kw{{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:12px}}
+.kw:last-child{{border-bottom:0}}
+.kw b{{color:var(--ink);font-weight:700}}
+.kw i{{font-style:normal;color:var(--muted);font-size:11px}}
+.kw span{{width:100%;font-size:11px;color:var(--muted)}}
+.kw.ok span{{color:#0F8A6E}}.kw.warn span{{color:#B45309}}.kw.miss span{{color:#C2410C}}
+.sheet{{position:fixed;left:0;right:0;bottom:0;z-index:31;background:#fff;border-radius:16px 16px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .26s cubic-bezier(.22,.8,.3,1);box-shadow:0 -8px 30px rgba(16,36,40,.2)}}
+.sheet.show{{transform:translateY(0)}}
+.sh-title{{font-size:14px;font-weight:800;color:var(--ink);margin-bottom:4px}}
+.sh-sub{{font-size:11.5px;color:var(--muted);margin-bottom:12px}}
+.sh-opt{{display:block;width:100%;text-align:left;border:1px solid var(--line);background:#fff;border-radius:10px;padding:12px 14px;font-size:13.5px;color:var(--body);margin-bottom:8px;cursor:pointer;font-weight:600}}
+.sh-opt.cur{{border-color:var(--brand);background:var(--brand-l);color:#00857F}}
+.sh-opt.danger{{color:#C2410C}}
+.sh-note{{width:100%;border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:13px;margin-bottom:10px;outline:none;font-family:inherit}}
+.toast{{position:fixed;left:50%;bottom:86px;transform:translateX(-50%) translateY(20px);z-index:40;background:rgba(26,43,48,.94);color:#fff;padding:10px 18px;border-radius:22px;font-size:13px;font-weight:600;opacity:0;pointer-events:none;transition:all .25s;max-width:86%;text-align:center}}
+.toast.show{{opacity:1;transform:translateX(-50%) translateY(0)}}
 </style></head><body>
 <div class="appbar">
 <div class="ab-row"><div class="brand"><div class="logo">职</div><div><div class="ab-title">太原职位看板</div><div class="ab-sub">ENGLISH TEACHING · TAIYUAN</div></div></div>
@@ -188,6 +329,16 @@ footer{{text-align:center;font-size:11px;color:var(--muted);padding:0 16px 24px}
 <div class="k"><div class="kv">{near}</div><div class="kl">近区通勤</div></div>
 <div class="k"><div class="kv">{boss}</div><div class="kl">BOSS岗位</div></div>
 </div>
+<div class="funnel" id="funnel">
+<div class="fn-title">我的投递 <span id="fnTip">记录保存在本机浏览器，换手机请先导出备份</span></div>
+<div class="fn-grid">
+<div><b id="fnApplied">0</b><i>已投递</i></div>
+<div><b id="fnTalked">0</b><i>已沟通</i></div>
+<div><b id="fnInterview">0</b><i>面试中</i></div>
+<div><b id="fnRate">–</b><i>回复率</i></div>
+</div>
+<div class="fn-btns"><button onclick="exportApply()">⬇ 导出备份</button><button onclick="document.getElementById('impFile').click()">⬆ 导入备份</button><input type="file" id="impFile" accept="application/json,.json" style="display:none" onchange="importApply(this)"></div>
+</div>
 <div class="sticky"><div class="chips">
 <button class="c on" onclick="set('all',this)">全部 {len(today_jobs)}</button>
 <button class="c" onclick="set('high',this)">高匹配</button>
@@ -197,10 +348,18 @@ footer{{text-align:center;font-size:11px;color:var(--muted);padding:0 16px 24px}
 <button class="c" onclick="set('near',this)">近区通勤</button>
 <button class="c" onclick="set('BOSS直聘',this)">BOSS直聘</button>
 <button class="c" onclick="set('智联招聘',this)">智联招聘</button>
+<button class="c" onclick="set('todo',this)">未投递 <b id="cntTodo">0</b></button>
+<button class="c" onclick="set('done',this)">已投递 <b id="cntDone">0</b></button>
 </div><div class="search-wrap"><input id="q" type="search" placeholder="搜公司 / 岗位 / 区域 / AI建议…" oninput="render()"></div></div>
 <div class="list" id="list">{''.join(cards)}</div>
 <div class="empty" id="empty" style="display:none">没有符合条件的职位</div>
-<div class="sec"><div class="box"><h2>其他平台一键补查（需登录）</h2>
+<div class="sec"><div class="box" style="margin-bottom:12px"><h2>本周提升建议（基于 {len(today_jobs)} 个在招岗位）</h2>
+<ul class="gap-list">{gap_html}</ul>
+<h2 style="margin-top:16px">简历关键词覆盖度</h2>
+<div class="kw-wrap">{kw_html}</div>
+<p class="note">✓ 已在简历中体现　△ 部分具备需补充说明　✗ 缺口，可评估学习或直接避开这类岗位</p>
+</div>
+<div class="box"><h2>其他平台一键补查（需登录）</h2>
 <div class="portals">
 <a class="pt" href="https://www.zhipin.com/web/geek/jobs?query=%E5%A4%AA%E5%8E%9F%20%E8%8B%B1%E8%AF%AD%E8%80%81%E5%B8%88" target="_blank" rel="noopener">BOSS直聘 ↗</a>
 <a class="pt" href="https://m.zhaopin.com/jobs/?jl=576&kw=%E8%8B%B1%E8%AF%AD%E8%80%81%E5%B8%88" target="_blank" rel="noopener">智联招聘 ↗</a>
@@ -212,6 +371,7 @@ footer{{text-align:center;font-size:11px;color:var(--muted);padding:0 16px 24px}
 <footer>建议投递：督导/学管师版 → 英语教师版 → 人事专员版<br>职位以招聘平台实时页面为准</footer>
 <div class="tabbar">
 <button class="tab on" id="tabJobs" onclick="window.scrollTo({{top:0,behavior:'smooth'}})"><span class="ic">💼</span>职位</button>
+<button class="tab" onclick="document.getElementById('funnel').scrollIntoView({{behavior:'smooth'}})"><span class="ic">📌</span>投递</button>
 <button class="tab" onclick="openDrawer()"><span class="ic">📄</span>简历</button>
 <button class="tab" onclick="document.querySelector('.sec').scrollIntoView({{behavior:'smooth'}})"><span class="ic">ℹ️</span>说明</button>
 <button class="tab" id="tabInstall" onclick="doInstall()"><span class="ic">⬇️</span>安装</button>
@@ -222,7 +382,97 @@ footer{{text-align:center;font-size:11px;color:var(--muted);padding:0 16px 24px}
 <div class="dr-body">{drawer_items}</div>
 <div class="dr-foot">⚠️ 简历含手机号、微信与邮箱，请勿公开转发。</div>
 </aside>
+<div class="sheet" id="sheet" aria-hidden="true">
+<div class="sh-title">标记投递状态</div>
+<div class="sh-sub" id="shJob"></div>
+<input class="sh-note" id="shNote" placeholder="备注（选填）：如已加微信、约了周三面试">
+<button class="sh-opt" data-opt="applied" onclick="setSt('applied')">✅ 已投递</button>
+<button class="sh-opt" data-opt="talked" onclick="setSt('talked')">💬 已沟通 / 已加微信</button>
+<button class="sh-opt" data-opt="interview" onclick="setSt('interview')">🎯 面试中</button>
+<button class="sh-opt" data-opt="closed" onclick="setSt('closed')">🚫 不合适 / 已结束</button>
+<button class="sh-opt danger" onclick="clearSt()">↩️ 取消标记</button>
+<button class="sh-opt" onclick="closeSheet()">关闭</button>
+</div>
+<div class="toast" id="toast"></div>
 <script>
+const GREET={greet_json};
+const KEY='ty_apply_v1';
+let APPLY={{}};
+try{{APPLY=JSON.parse(localStorage.getItem(KEY)||'{{}}')||{{}};}}catch(e){{APPLY={{}};}}
+function saveApply(){{try{{localStorage.setItem(KEY,JSON.stringify(APPLY));}}catch(e){{}}}}
+const ST={{applied:{{t:'已投递',c:'st-applied'}},talked:{{t:'已沟通',c:'st-talked'}},interview:{{t:'面试中',c:'st-interview'}},closed:{{t:'不合适',c:'st-closed'}}}};
+let curId=null;
+function toast(msg){{const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2200);}}
+function applyState(){{
+ let applied=0,talked=0,interview=0;
+ document.querySelectorAll('.card').forEach(c=>{{
+  const id=c.dataset.id,rec=APPLY[id],badge=c.querySelector('.st-badge'),btn=c.querySelector('.act-btn.mark');
+  if(rec&&ST[rec.status]){{
+   badge.textContent=ST[rec.status].t+(rec.at?' '+rec.at:'');badge.className='st-badge on '+ST[rec.status].c;
+   c.classList.add('done');btn.classList.add('marked');btn.textContent='✓ '+ST[rec.status].t;
+   applied++;if(rec.status==='talked'||rec.status==='interview')talked++;if(rec.status==='interview')interview++;
+  }}else{{
+   badge.className='st-badge';badge.textContent='';c.classList.remove('done');btn.classList.remove('marked');btn.textContent='📌 标记投递';
+  }}
+ }});
+ const total=document.querySelectorAll('.card').length;
+ document.getElementById('fnApplied').textContent=applied;
+ document.getElementById('fnTalked').textContent=talked;
+ document.getElementById('fnInterview').textContent=interview;
+ document.getElementById('fnRate').textContent=applied?Math.round(talked/applied*100)+'%':'–';
+ document.getElementById('cntDone').textContent=applied;
+ document.getElementById('cntTodo').textContent=total-applied;
+}}
+function openSheet(id){{
+ curId=id;const c=document.querySelector('.card[data-id="'+id+'"]');
+ document.getElementById('shJob').textContent=c?c.querySelector('.ttl').textContent.replace(/NEW$/,''):'';
+ const rec=APPLY[id]||{{}};
+ document.getElementById('shNote').value=rec.note||'';
+ document.querySelectorAll('.sh-opt[data-opt]').forEach(b=>b.classList.toggle('cur',b.dataset.opt===rec.status));
+ document.getElementById('sheet').classList.add('show');document.getElementById('overlay').classList.add('show');document.body.style.overflow='hidden';
+}}
+function closeSheet(){{document.getElementById('sheet').classList.remove('show');if(!document.getElementById('drawer').classList.contains('show'))document.getElementById('overlay').classList.remove('show');document.body.style.overflow='';curId=null;}}
+function setSt(st){{
+ if(!curId)return;
+ const note=document.getElementById('shNote').value.trim();
+ const d=new Date();const pad=n=>String(n).padStart(2,'0');
+ APPLY[curId]={{status:st,at:(d.getMonth()+1)+'-'+pad(d.getDate()),note:note}};
+ saveApply();applyState();render();closeSheet();toast('已标记为「'+ST[st].t+'」，刷新不会丢');
+}}
+function clearSt(){{if(!curId)return;delete APPLY[curId];saveApply();applyState();render();closeSheet();toast('已取消标记');}}
+function copyGreet(id){{
+ const text=GREET[id]||'';
+ if(!text){{toast('该岗位暂无打招呼语');return;}}
+ const done=()=>{{toast('已复制，去 BOSS / 智联粘贴发送');}};
+ if(navigator.clipboard&&window.isSecureContext){{navigator.clipboard.writeText(text).then(done,()=>fallbackCopy(text,done));}}
+ else fallbackCopy(text,done);
+}}
+function fallbackCopy(text,cb){{
+ const ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';
+ document.body.appendChild(ta);ta.select();try{{document.execCommand('copy');cb();}}catch(e){{toast('复制失败，请长按手动复制');}}
+ document.body.removeChild(ta);
+}}
+function exportApply(){{
+ const data=JSON.stringify({{version:1,exported_at:new Date().toISOString(),records:APPLY}},null,2);
+ const blob=new Blob([data],{{type:'application/json'}});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+ const d=new Date();a.download='投递记录-'+d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'.json';
+ document.body.appendChild(a);a.click();document.body.removeChild(a);toast('已导出备份文件');
+}}
+function importApply(input){{
+ const f=input.files&&input.files[0];if(!f)return;
+ const r=new FileReader();
+ r.onload=()=>{{
+  try{{
+   const obj=JSON.parse(r.result);const recs=obj.records||obj;
+   let n=0;
+   Object.keys(recs).forEach(k=>{{if(recs[k]&&ST[recs[k].status]){{APPLY[k]=recs[k];n++;}}}});
+   saveApply();applyState();render();toast('已导入 '+n+' 条投递记录');
+  }}catch(e){{toast('备份文件格式不对');}}
+  input.value='';
+ }};
+ r.readAsText(f);
+}}
 let mode='all';
 function set(m,b){{mode=m;document.querySelectorAll('.chips .c').forEach(x=>x.classList.remove('on'));b.classList.add('on');render();}}
 function render(){{
@@ -233,6 +483,8 @@ function render(){{
   if(mode==='high')ok=c.dataset.high==='1';
   else if(mode==='new')ok=c.dataset.new==='1';
   else if(mode==='near')ok=c.dataset.near==='1';
+  else if(mode==='todo')ok=!APPLY[c.dataset.id];
+  else if(mode==='done')ok=!!APPLY[c.dataset.id];
   else if(mode==='BOSS直聘'||mode==='智联招聘')ok=c.dataset.source===mode;
   else if(mode!=='all')ok=c.dataset.role===mode;
   if(ok&&q)ok=(c.dataset.s||'').includes(q);
@@ -240,6 +492,7 @@ function render(){{
  }});
  document.getElementById('empty').style.display=n?'none':'block';
 }}
+applyState();
 function openDrawer(){{document.getElementById('drawer').classList.add('show');document.getElementById('overlay').classList.add('show');document.getElementById('drawer').setAttribute('aria-hidden','false');document.body.style.overflow='hidden';}}
 function closeDrawer(){{document.getElementById('drawer').classList.remove('show');document.getElementById('overlay').classList.remove('show');document.getElementById('drawer').setAttribute('aria-hidden','true');document.body.style.overflow='';}}
 document.addEventListener('keydown',e=>{{if(e.key==='Escape')closeDrawer();}});
