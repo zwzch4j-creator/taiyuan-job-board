@@ -1,17 +1,17 @@
 {
   "meta": {
     "date": "2026-12-29",
-    "generated_at": "2026-12-29 10:23:37",
+    "generated_at": "2026-12-29 11:01:29",
     "source": "智联招聘移动端（太原全量关键词）+ BOSS直聘（公开推荐位 + 浏览器登录态）",
     "home": "太原理工大学长风住宅小区",
     "source_counts": {
-      "智联招聘": 106,
-      "BOSS直聘": 41
+      "智联招聘": 104,
+      "BOSS直聘": 42
     },
-    "near_count": 89,
+    "near_count": 92,
     "manual_count": 0,
     "browser_count": 39,
-    "advice_count": 147,
+    "advice_count": 146,
     "keywords": [
       "英语老师",
       "英语教师",
@@ -23,9 +23,9 @@
       "英语助教",
       "少儿英语"
     ],
-    "today_count": 147,
-    "new_count": 30,
-    "history_count": 159,
+    "today_count": 146,
+    "new_count": 36,
+    "history_count": 165,
     "fetch_errors": 0
   },
   "jobs": [
@@ -50,7 +50,7 @@
         "英语专业八级"
       ],
       "publishTime": "2026-12-18 16:54:21",
-      "url": "http://jobs.zhaopin.com/CCL1529372910J40941927512.htm",
+      "url": "https://www.zhaopin.com/jobdetail/CCL1529372910J40941927512.htm",
       "role": "督导/学管",
       "score": 86,
       "plus": [
@@ -67,7 +67,7 @@
       "keyword": "英语老师",
       "source": "智联招聘",
       "first_seen": "2026-12-27",
-      "last_seen": "2026-12-28",
+      "last_seen": "2026-12-29",
       "live": true,
       "commute": "邻近区·通勤较便",
       "near": true,
@@ -90,7 +90,7 @@
         "高中教育"
       ],
       "publishTime": "2026-12-25 10:55:21",
-      "url": "http://jobs.zhaopin.com/CCL1333959520J40871359607.htm",
+      "url": "https://www.zhaopin.com/jobdetail/CCL1333959520J40871359607.htm",
       "role": "督导/学管",
       "score": 85,
       "plus": [
@@ -105,7 +105,7 @@
       "keyword": "英语老师",
       "source": "智联招聘",
       "first_seen": "2026-12-27",
-      "last_seen": "2026-12-28",
+      "last_seen": "2026-12-29",
       "live": true,
       "commute": "邻近区·通勤较便",
       "near": true,
@@ -127,7 +127,7 @@
         "英语专业四级"
       ],
       "publishTime": "2026-12-11 00:45:21",
-      "url": "http://jobs.zhaopin.com/CC454043380J40736983311.htm",
+      "url": "https://www.zhaopin.com/jobdetail/CC454043380J40736983311.htm",
       "role": "督导/学管",
       "score": 84,
       "plus": [
@@ -139,7 +139,7 @@
       "keyword": "英语老师",
       "source": "智联招聘",
       "first_seen": "2026-12-27",
-      "last_seen": "2026-12-28",
+      "last_seen": "2026-12-29",
       "live": true,
       "commute": "跨区·市中心通勤",
       "near": false,
@@ -162,7 +162,7 @@
         "学员服务沟通"
       ],
       "publishTime": "2026-12-01 10:05:34",
-      "url": "http://jobs.zhaopin.com/CCL1276931740J40936838203.htm",
+      "url": "https://www.zhaopin.com/jobdetail/CCL1276931740J40936838203.htm",
       "role": "督导/学管",
       "score": 93,
       "plus": [
@@ -176,7 +176,7 @@
       "keyword": "英语老师",
       "source": "智联招聘",
       "first_seen": "2026-12-27",
-      "last_seen": "2026-12-28",
+      "last_seen": "2026-12-29",
       "live": true,
       "commute": "邻近区·通勤较便",
       "near": true,
@@ -196,8 +196,8 @@
         "全职",
         "教师资格证书"
       ],
-      "publishTime": "2026-12-27 09:18:59",
-      "url": "http://jobs.zhaopin.com/CC846459070J40580032211.htm",
+      "publishTime": "2026-12-29 10:41:21",
+      "url": "https://www.zhaopin.com/jobdetail/CC846459070J40580032211.htm",
       "role": "督导/学管",
       "score": 84,
       "plus": [
@@ -209,7 +209,7 @@
       "keyword": "少儿英语",
       "source": "智联招聘",
       "first_seen": "2026-12-27",
-      "last_seen": "2026-12-28",
+      "last_seen": "2026-12-29",
       "live": true,
       "commute": "邻近区·通勤较便",
       "near": true,
@@ -233,7 +233,7 @@
         "一对一授课"
       ],
       "publishTime": "2026-12-25 11:47:05",
-      "url": "http://jobs.zhaopin.com/CCL1281782800J40760843806.htm",
+      "url": "https://www.zhaopin.com/jobdetail/CCL1281782800J40760843806.htm",
       "role": "督导/学管",
       "score": 83,
       "plus": [
@@ -245,7 +245,7 @@
       "keyword": "英语老师",
       "source": "智联招聘",
       "first_seen": "2026-12-27",
-      "last_seen": "2026-12-28",
+      "last_seen": "2026-12-29",
       "live": true,
       "commute": "邻近区·通勤较便",
       "near": true,
@@ -271,7 +271,7 @@
         "英语专业四级"
       ],
       "publishTime": "2026-12-25 10:52:38",
-      "url": "http://jobs.zhaopin.com/CCL1333959520J40897183407.htm",
+      "url": "https://www.zhaopin.com/jobdetail/CCL1333959520J40897183407.htm",
       "role": "督导/学管",
       "score": 94,
       "plus": [
@@ -287,7 +287,7 @@
       "keyword": "初中英语",
       "source": "智联招聘",
       "first_seen": "2026-12-27",
-      "last_seen": "2026-12-28",
+      "last_seen": "2026-12-29",
       "live": true,
       "commute": "邻近区·通勤较便",
       "near": true,
@@ -310,7 +310,7 @@
         "学员服务沟通"
       ],
       "publishTime": "2026-12-01 10:05:35",
-      "url": "http://jobs.zhaopin.com/CCL1276931740J40936838303.htm",
+      "url": "https://www.zhaopin.com/jobdetail/CCL1276931740J40936838303.htm",
       "role": "督导/学管",
       "score": 89,
       "plus": [
@@ -323,7 +323,7 @@
       "keyword": "英语老师",
       "source": "智联招聘",
       "first_seen": "2026-12-27",
-      "last_seen": "2026-12-28",
+      "last_seen": "2026-12-29",
       "live": true,
       "commute": "跨区·市中心通勤",
       "near": false,
@@ -342,8 +342,8 @@
       "tags": [
         "教师"
       ],
-      "publishTime": "2026-12-27 09:19:56",
-      "url": "http://jobs.zhaopin.com/CC846459070J40494682911.htm",
+      "publishTime": "2026-12-29 10:41:08",
+      "url": "https://www.zhaopin.com/jobdetail/CC846459070J40494682911.htm",
       "role": "督导/学管",
       "score": 75,
       "plus": [],
@@ -352,7 +352,7 @@
       "keyword": "英语老师",
       "source": "智联招聘",
       "first_seen": "2026-12-27",
-      "last_seen": "2026-12-28",
+      "last_seen": "2026-12-29",
       "live": true,
       "commute": "跨区·市中心通勤",
       "near": false,
@@ -376,7 +376,7 @@
         "发音纯正，口语流利"
       ],
       "publishTime": "2026-11-10 00:00:00",
-      "url": "http://jobs.zhaopin.com/CC431476680J40494749104.htm",
+      "url": "https://www.zhaopin.com/jobdetail/CC431476680J40494749104.htm",
       "role": "督导/学管",
       "score": 71,
       "plus": [
@@ -390,7 +390,7 @@
       "keyword": "英语老师",
       "source": "智联招聘",
       "first_seen": "2026-12-27",
-      "last_seen": "2026-12-28",
+      "last_seen": "2026-12-29",
       "live": true,
       "commute": "邻近区·通勤较便",
       "near": true,
@@ -412,7 +412,7 @@
         "线下教育"
       ],
       "publishTime": "2026-06-01 09:52:24",
-      "url": "http://jobs.zhaopin.com/CC431476680J00211225413.htm",
+      "url": "https://www.zhaopin.com/jobdetail/CC431476680J00211225413.htm",
       "role": "督导/学管",
       "score": 79,
       "plus": [
@@ -423,7 +423,7 @@
       "keyword": "少儿英语",
       "source": "智联招聘",
       "first_seen": "2026-12-27",
-      "last_seen": "2026-12-28",
+      "last_seen": "2026-12-29",
       "live": true,
       "commute": "邻近区·通勤较便",
       "near": true,
@@ -450,7 +450,7 @@
         "英语专业八级"
       ],
       "publishTime": "2026-11-11 15:07:04",
-      "url": "http://jobs.zhaopin.com/CC431476680J40984188704.htm",
+      "url": "https://www.zhaopin.com/jobdetail/CC431476680J40984188704.htm",
       "role": "督导/学管",
       "score": 91,
       "plus": [
@@ -467,7 +467,7 @@
       "keyword": "英语老师",
       "source": "智联招聘",
       "first_seen": "2026-12-27",
-      "last_seen": "2026-12-28",
+      "last_seen": "2026-12-29",
       "live": true,
       "commute": "同区·通勤近（万柏林）",
       "near": true,
@@ -492,7 +492,7 @@
         "英语专业八级"
       ],
       "publishTime": "2026-10-08 16:56:50",
-      "url": "http://jobs.zhaopin.com/CC431476680J40511757304.htm",
+      "url": "https://www.zhaopin.com/jobdetail/CC431476680J40511757304.htm",
       "role": "督导/学管",
       "score": 80,
       "plus": [
@@ -508,7 +508,7 @@
       "keyword": "英语老师",
       "source": "智联招聘",
       "first_seen": "2026-12-27",
-      "last_seen": "2026-12-28",
+      "last_seen": "2026-12-29",
       "live": true,
       "commute": "邻近区·通勤较便",
       "near": true,
@@ -528,7 +528,7 @@
         "线下授课"
       ],
       "publishTime": "2026-12-24 14:58:52",
-      "url": "http://jobs.zhaopin.com/CC201844221J00433558407.htm",
+      "url": "https://www.zhaopin.com/jobdetail/CC201844221J00433558407.htm",
       "role": "英语教师",
       "score": 77,
       "plus": [
@@ -540,7 +540,7 @@
       "keyword": "英语助教",
       "source": "智联招聘",
       "first_seen": "2026-12-27",
-      "last_seen": "2026-12-28",
+      "last_seen": "2026-12-29",
       "live": true,
       "commute": "邻近区·通勤较便",
       "near": true,
@@ -563,7 +563,7 @@
         "小学教师"
       ],
       "publishTime": "2026-10-26 00:06:01",
-      "url": "http://jobs.zhaopin.com/CCL1369850920J40849015710.htm",
+      "url": "https://www.zhaopin.com/jobdetail/CCL1369850920J40849015710.htm",
       "role": "督导/学管",
       "score": 79,
       "plus": [
@@ -574,7 +574,7 @@
       "keyword": "英语老师",
       "source": "智联招聘",
       "first_seen": "2026-12-27",
-      "last_seen": "2026-12-28",
+      "last_seen": "2026-12-29",
       "live": true,
       "commute": "邻近区·通勤较便",
       "near": true,
@@ -604,7 +604,7 @@
         "IELTS雅思"
       ],
       "publishTime": "2026-03-08 09:22:05",
-      "url": "http://jobs.zhaopin.com/CCL1484640840J40695651516.htm",
+      "url": "https://www.zhaopin.com/jobdetail/CCL1484640840J40695651516.htm",
       "role": "督导/学管",
       "score": 81,
       "plus": [
@@ -620,7 +620,7 @@
       "keyword": "英语老师",
       "source": "智联招聘",
       "first_seen": "2026-12-27",
-      "last_seen": "2026-12-28",
+      "last_seen": "2026-12-29",
       "live": true,
       "commute": "邻近区·通勤较便",
       "near": true,
@@ -665,7 +665,7 @@
       "source": "智联招聘",
       "first_seen": "2026-12-27",
       "last_seen": "2026-12-28",
-      "live": true,
+      "live": false,
       "commute": "同区·通勤近（万柏林）",
       "near": true,
       "advice": "结论：建议投递。匹配：英语授课与1对1辅导可迁移，同区通勤近，持初中教资。风险：附加语言证书或成绩需核实。投：英语督导学管师。"
@@ -690,7 +690,7 @@
         "口语发音好"
       ],
       "publishTime": "2026-11-06 18:45:22",
-      "url": "http://jobs.zhaopin.com/CCL1344870590J40632822506.htm",
+      "url": "https://www.zhaopin.com/jobdetail/CCL1344870590J40632822506.htm",
       "role": "督导/学管",
       "score": 52,
       "plus": [
@@ -705,7 +705,7 @@
       "keyword": "少儿英语",
       "source": "智联招聘",
       "first_seen": "2026-12-27",
-      "last_seen": "2026-12-28",
+      "last_seen": "2026-12-29",
       "live": true,
       "commute": "跨区·市中心通勤",
       "near": false,
@@ -733,7 +733,7 @@
         "初中英语教师资格证"
       ],
       "publishTime": "2026-11-25 19:07:43",
-      "url": "http://jobs.zhaopin.com/CC120002360J40467548102.htm",
+      "url": "https://www.zhaopin.com/jobdetail/CC120002360J40467548102.htm",
       "role": "督导/学管",
       "score": 93,
       "plus": [
@@ -747,7 +747,7 @@
       "keyword": "初中英语",
       "source": "智联招聘",
       "first_seen": "2026-12-27",
-      "last_seen": "2026-12-28",
+      "last_seen": "2026-12-29",
       "live": true,
       "commute": "邻近区·通勤较便",
       "near": true,
@@ -772,7 +772,7 @@
         "学情诊断与个性化辅导"
       ],
       "publishTime": "2026-10-13 16:50:25",
-      "url": "http://jobs.zhaopin.com/CCL1475714730J41040249202.htm",
+      "url": "https://www.zhaopin.com/jobdetail/CCL1475714730J41040249202.htm",
       "role": "督导/学管",
       "score": 99,
       "plus": [
@@ -786,7 +786,7 @@
       "keyword": "初中英语",
       "source": "智联招聘",
       "first_seen": "2026-12-27",
-      "last_seen": "2026-12-28",
+      "last_seen": "2026-12-29",
       "live": true,
       "commute": "同区·通勤近（万柏林）",
       "near": true,
@@ -841,7 +841,7 @@
         "教师资格证书"
       ],
       "publishTime": "2026-08-14 16:07:40",
-      "url": "http://jobs.zhaopin.com/CCL1326322880J41005882302.htm",
+      "url": "https://www.zhaopin.com/jobdetail/CCL1326322880J41005882302.htm",
       "role": "督导/学管",
       "score": 67,
       "plus": [
@@ -856,7 +856,7 @@
       "keyword": "初中英语",
       "source": "智联招聘",
       "first_seen": "2026-12-27",
-      "last_seen": "2026-12-28",
+      "last_seen": "2026-12-29",
       "live": true,
       "commute": "同区·通勤近（万柏林）",
       "near": true,
@@ -880,7 +880,7 @@
         "英语专业八级"
       ],
       "publishTime": "2026-10-26 00:35:40",
-      "url": "http://jobs.zhaopin.com/CCL1369850920J40872398610.htm",
+      "url": "https://www.zhaopin.com/jobdetail/CCL1369850920J40872398610.htm",
       "role": "督导/学管",
       "score": 90,
       "plus": [
@@ -896,7 +896,7 @@
       "keyword": "初中英语",
       "source": "智联招聘",
       "first_seen": "2026-12-27",
-      "last_seen": "2026-12-28",
+      "last_seen": "2026-12-29",
       "live": true,
       "commute": "邻近区·通勤较便",
       "near": true,
@@ -919,9 +919,9 @@
         "教学效果评估优化"
       ],
       "publishTime": "2026-09-10 09:57:13",
-      "url": "http://jobs.zhaopin.com/CCL1466154420J40884700310.htm",
-      "role": "英语教师",
-      "score": 50,
+      "url": "https://www.zhaopin.com/jobdetail/CCL1466154420J40884700310.htm",
+      "role": "督导/学管",
+      "score": 56,
       "plus": [
         "邻近区·通勤较便",
         "要求教师资格证（已持有）"
@@ -929,16 +929,15 @@
       "risks": [
         "兼职/非全职，需核实"
       ],
-      "resume": "英语教师",
+      "resume": "英语督导学管师",
       "keyword": "英语老师",
       "source": "智联招聘",
       "first_seen": "2026-12-27",
-      "last_seen": "2026-12-27",
-      "live": false,
+      "last_seen": "2026-12-29",
+      "live": true,
       "commute": "邻近区·通勤较便",
       "near": true,
-      "advice": "结论：谨慎。匹配：邻近区·通勤较便。风险：兼职/非全职，需核实。投：英语教师。",
-      "advice_source": "rule"
+      "advice": "结论：谨慎。匹配：邻近区·通勤较便。风险：兼职/非全职，需核实。投：英语教师。"
     },
     {
       "jobId": "41048057004",
@@ -954,7 +953,7 @@
         "英语"
       ],
       "publishTime": "2026-12-26 01:11:32",
-      "url": "http://jobs.zhaopin.com/CC697380820J41048057004.htm",
+      "url": "https://www.zhaopin.com/jobdetail/CC697380820J41048057004.htm",
       "role": "督导/学管",
       "score": 79,
       "plus": [
@@ -965,7 +964,7 @@
       "keyword": "少儿英语",
       "source": "智联招聘",
       "first_seen": "2026-12-27",
-      "last_seen": "2026-12-28",
+      "last_seen": "2026-12-29",
       "live": true,
       "commute": "邻近区·通勤较便",
       "near": true,
@@ -985,8 +984,8 @@
         "初中教育",
         "高中教育"
       ],
-      "publishTime": "2026-12-26 01:02:42",
-      "url": "http://jobs.zhaopin.com/CC602273320J40896195201.htm",
+      "publishTime": "2026-12-29 01:02:39",
+      "url": "https://www.zhaopin.com/jobdetail/CC602273320J40896195201.htm",
       "role": "督导/学管",
       "score": 77,
       "plus": [
@@ -999,7 +998,7 @@
       "keyword": "英语教师",
       "source": "智联招聘",
       "first_seen": "2026-12-27",
-      "last_seen": "2026-12-28",
+      "last_seen": "2026-12-29",
       "live": true,
       "commute": "跨区·市中心通勤",
       "near": false,
@@ -1023,8 +1022,8 @@
         "英语专业四级",
         "英语专业八级"
       ],
-      "publishTime": "2026-12-28 00:09:41",
-      "url": "http://jobs.zhaopin.com/CCL1365956480J41005504404.htm",
+      "publishTime": "2026-12-29 00:35:41",
+      "url": "https://www.zhaopin.com/jobdetail/CCL1365956480J41005504404.htm",
       "role": "督导/学管",
       "score": 80,
       "plus": [
@@ -1040,7 +1039,7 @@
       "keyword": "少儿英语",
       "source": "智联招聘",
       "first_seen": "2026-12-27",
-      "last_seen": "2026-12-28",
+      "last_seen": "2026-12-29",
       "live": true,
       "commute": "邻近区·通勤较便",
       "near": true,
@@ -1060,8 +1059,8 @@
         "亲和力",
         "教师资格证书"
       ],
-      "publishTime": "2026-12-27 09:19:46",
-      "url": "http://jobs.zhaopin.com/CC846459070J40673333611.htm",
+      "publishTime": "2026-12-29 10:41:32",
+      "url": "https://www.zhaopin.com/jobdetail/CC846459070J40673333611.htm",
       "role": "督导/学管",
       "score": 80,
       "plus": [
@@ -1072,7 +1071,7 @@
       "keyword": "英语教师",
       "source": "智联招聘",
       "first_seen": "2026-12-27",
-      "last_seen": "2026-12-28",
+      "last_seen": "2026-12-29",
       "live": true,
       "commute": "跨区·市中心通勤",
       "near": false,
@@ -1092,7 +1091,7 @@
         "学前教育"
       ],
       "publishTime": "2026-12-09 00:00:20",
-      "url": "http://jobs.zhaopin.com/CC697380820J41048056004.htm",
+      "url": "https://www.zhaopin.com/jobdetail/CC697380820J41048056004.htm",
       "role": "督导/学管",
       "score": 75,
       "plus": [
@@ -1105,7 +1104,7 @@
       "keyword": "少儿英语",
       "source": "智联招聘",
       "first_seen": "2026-12-27",
-      "last_seen": "2026-12-28",
+      "last_seen": "2026-12-29",
       "live": true,
       "commute": "邻近区·通勤较便",
       "near": true,
@@ -1124,8 +1123,8 @@
       "tags": [
         "英语"
       ],
-      "publishTime": "2026-12-26 01:11:32",
-      "url": "http://jobs.zhaopin.com/CC697380820J41048057404.htm",
+      "publishTime": "2026-12-29 01:12:08",
+      "url": "https://www.zhaopin.com/jobdetail/CC697380820J41048057404.htm",
       "role": "督导/学管",
       "score": 79,
       "plus": [
@@ -1136,7 +1135,7 @@
       "keyword": "少儿英语",
       "source": "智联招聘",
       "first_seen": "2026-12-27",
-      "last_seen": "2026-12-28",
+      "last_seen": "2026-12-29",
       "live": true,
       "commute": "邻近区·通勤较便",
       "near": true,
@@ -1161,7 +1160,7 @@
         "英语专业四级"
       ],
       "publishTime": "2026-12-18 16:57:12",
-      "url": "http://jobs.zhaopin.com/CCL1529372910J40955815712.htm",
+      "url": "https://www.zhaopin.com/jobdetail/CCL1529372910J40955815712.htm",
       "role": "督导/学管",
       "score": 53,
       "plus": [
@@ -1176,7 +1175,7 @@
       "keyword": "英语教师",
       "source": "智联招聘",
       "first_seen": "2026-12-27",
-      "last_seen": "2026-12-28",
+      "last_seen": "2026-12-29",
       "live": true,
       "commute": "跨区·市中心通勤",
       "near": false,
@@ -1195,8 +1194,8 @@
       "tags": [
         "教师资格证书"
       ],
-      "publishTime": "2026-12-27 09:20:09",
-      "url": "http://jobs.zhaopin.com/CC846459070J40753329711.htm",
+      "publishTime": "2026-12-29 10:40:55",
+      "url": "https://www.zhaopin.com/jobdetail/CC846459070J40753329711.htm",
       "role": "督导/学管",
       "score": 80,
       "plus": [
@@ -1207,7 +1206,7 @@
       "keyword": "英语教师",
       "source": "智联招聘",
       "first_seen": "2026-12-27",
-      "last_seen": "2026-12-28",
+      "last_seen": "2026-12-29",
       "live": true,
       "commute": "跨区·市中心通勤",
       "near": false,
@@ -1233,7 +1232,7 @@
         "英语专业八级"
       ],
       "publishTime": "2026-12-23 00:25:40",
-      "url": "http://jobs.zhaopin.com/CCL1365956480J41005504004.htm",
+      "url": "https://www.zhaopin.com/jobdetail/CCL1365956480J41005504004.htm",
       "role": "督导/学管",
       "score": 76,
       "plus": [
@@ -1248,7 +1247,7 @@
       "keyword": "英语教师",
       "source": "智联招聘",
       "first_seen": "2026-12-27",
-      "last_seen": "2026-12-28",
+      "last_seen": "2026-12-29",
       "live": true,
       "commute": "跨区·市中心通勤",
       "near": false,
@@ -1267,8 +1266,8 @@
       "tags": [
         "英语"
       ],
-      "publishTime": "2026-12-26 01:11:32",
-      "url": "http://jobs.zhaopin.com/CC697380820J41048056704.htm",
+      "publishTime": "2026-12-29 01:12:08",
+      "url": "https://www.zhaopin.com/jobdetail/CC697380820J41048056704.htm",
       "role": "督导/学管",
       "score": 79,
       "plus": [
@@ -1279,7 +1278,7 @@
       "keyword": "少儿英语",
       "source": "智联招聘",
       "first_seen": "2026-12-27",
-      "last_seen": "2026-12-28",
+      "last_seen": "2026-12-29",
       "live": true,
       "commute": "邻近区·通勤较便",
       "near": true,
@@ -1299,7 +1298,7 @@
         "高中教育"
       ],
       "publishTime": "2026-12-07 14:15:14",
-      "url": "http://jobs.zhaopin.com/CC470413430J40774699113.htm",
+      "url": "https://www.zhaopin.com/jobdetail/CC470413430J40774699113.htm",
       "role": "督导/学管",
       "score": 75,
       "plus": [
@@ -1312,7 +1311,7 @@
       "keyword": "英语教师",
       "source": "智联招聘",
       "first_seen": "2026-12-27",
-      "last_seen": "2026-12-28",
+      "last_seen": "2026-12-29",
       "live": true,
       "commute": "邻近区·通勤较便",
       "near": true,
@@ -1332,7 +1331,7 @@
         "英语"
       ],
       "publishTime": "2026-12-26 01:11:32",
-      "url": "http://jobs.zhaopin.com/CC697380820J41048058104.htm",
+      "url": "https://www.zhaopin.com/jobdetail/CC697380820J41048058104.htm",
       "role": "督导/学管",
       "score": 79,
       "plus": [
@@ -1343,7 +1342,7 @@
       "keyword": "少儿英语",
       "source": "智联招聘",
       "first_seen": "2026-12-27",
-      "last_seen": "2026-12-28",
+      "last_seen": "2026-12-29",
       "live": true,
       "commute": "邻近区·通勤较便",
       "near": true,
@@ -1367,7 +1366,7 @@
         "线下授课"
       ],
       "publishTime": "2026-12-15 14:50:04",
-      "url": "http://jobs.zhaopin.com/CCL1259383240J40472899407.htm",
+      "url": "https://www.zhaopin.com/jobdetail/CCL1259383240J40472899407.htm",
       "role": "督导/学管",
       "score": 90,
       "plus": [
@@ -1382,7 +1381,7 @@
       "keyword": "英语教师",
       "source": "智联招聘",
       "first_seen": "2026-12-27",
-      "last_seen": "2026-12-28",
+      "last_seen": "2026-12-29",
       "live": true,
       "commute": "同区·通勤近（万柏林）",
       "near": true,
@@ -1407,8 +1406,8 @@
         "英语专业四级",
         "英语专业八级"
       ],
-      "publishTime": "2026-12-28 00:09:41",
-      "url": "http://jobs.zhaopin.com/CCL1365956480J41008164604.htm",
+      "publishTime": "2026-12-29 00:07:20",
+      "url": "https://www.zhaopin.com/jobdetail/CCL1365956480J41008164604.htm",
       "role": "督导/学管",
       "score": 76,
       "plus": [
@@ -1423,7 +1422,7 @@
       "keyword": "英语教师",
       "source": "智联招聘",
       "first_seen": "2026-12-27",
-      "last_seen": "2026-12-28",
+      "last_seen": "2026-12-29",
       "live": true,
       "commute": "跨区·市中心通勤",
       "near": false,
@@ -1452,7 +1451,7 @@
         "自主研发教材全英文授课"
       ],
       "publishTime": "2026-10-07 10:43:13",
-      "url": "http://jobs.zhaopin.com/CC431476680J40102741504.htm",
+      "url": "https://www.zhaopin.com/jobdetail/CC431476680J40102741504.htm",
       "role": "督导/学管",
       "score": 75,
       "plus": [
@@ -1466,7 +1465,7 @@
       "keyword": "英语教师",
       "source": "智联招聘",
       "first_seen": "2026-12-27",
-      "last_seen": "2026-12-28",
+      "last_seen": "2026-12-29",
       "live": true,
       "commute": "邻近区·通勤较便",
       "near": true,
@@ -1491,7 +1490,7 @@
         "高级中学教师资格证书"
       ],
       "publishTime": "2026-11-24 15:39:28",
-      "url": "http://jobs.zhaopin.com/CCL1505294370J40845164014.htm",
+      "url": "https://www.zhaopin.com/jobdetail/CCL1505294370J40845164014.htm",
       "role": "督导/学管",
       "score": 77,
       "plus": [
@@ -1505,7 +1504,7 @@
       "keyword": "初中英语",
       "source": "智联招聘",
       "first_seen": "2026-12-27",
-      "last_seen": "2026-12-28",
+      "last_seen": "2026-12-29",
       "live": true,
       "commute": "远郊/外市，通勤较久",
       "near": false,
@@ -1529,7 +1528,7 @@
         "英语专业八级"
       ],
       "publishTime": "2026-11-24 15:39:17",
-      "url": "http://jobs.zhaopin.com/CCL1505294370J40780644214.htm",
+      "url": "https://www.zhaopin.com/jobdetail/CCL1505294370J40780644214.htm",
       "role": "督导/学管",
       "score": 63,
       "plus": [
@@ -1544,7 +1543,7 @@
       "keyword": "英语教师",
       "source": "智联招聘",
       "first_seen": "2026-12-27",
-      "last_seen": "2026-12-28",
+      "last_seen": "2026-12-29",
       "live": true,
       "commute": "远郊/外市，通勤较久",
       "near": false,
@@ -1566,7 +1565,7 @@
         "线下授课"
       ],
       "publishTime": "2026-03-19 15:44:33",
-      "url": "http://jobs.zhaopin.com/CCL1273970410J40719538202.htm",
+      "url": "https://www.zhaopin.com/jobdetail/CCL1273970410J40719538202.htm",
       "role": "督导/学管",
       "score": 80,
       "plus": [
@@ -1579,7 +1578,7 @@
       "keyword": "少儿英语",
       "source": "智联招聘",
       "first_seen": "2026-12-27",
-      "last_seen": "2026-12-28",
+      "last_seen": "2026-12-29",
       "live": true,
       "commute": "同区·通勤近（万柏林）",
       "near": true,
@@ -1601,7 +1600,7 @@
         "教师资格证书"
       ],
       "publishTime": "2026-11-06 18:45:22",
-      "url": "http://jobs.zhaopin.com/CCL1344870590J40592869506.htm",
+      "url": "https://www.zhaopin.com/jobdetail/CCL1344870590J40592869506.htm",
       "role": "督导/学管",
       "score": 59,
       "plus": [
@@ -1615,7 +1614,7 @@
       "keyword": "英语教师",
       "source": "智联招聘",
       "first_seen": "2026-12-27",
-      "last_seen": "2026-12-28",
+      "last_seen": "2026-12-29",
       "live": true,
       "commute": "同区·通勤近（万柏林）",
       "near": true,
@@ -1635,7 +1634,7 @@
         "学前教育"
       ],
       "publishTime": "2026-11-20 11:12:02",
-      "url": "http://jobs.zhaopin.com/CC697380820J41019293404.htm",
+      "url": "https://www.zhaopin.com/jobdetail/CC697380820J41019293404.htm",
       "role": "督导/学管",
       "score": 71,
       "plus": [],
@@ -1643,10 +1642,10 @@
         "幼儿园岗位，需核实幼教资格"
       ],
       "resume": "英语督导学管师",
-      "keyword": "英语教师",
+      "keyword": "少儿英语",
       "source": "智联招聘",
       "first_seen": "2026-12-27",
-      "last_seen": "2026-12-28",
+      "last_seen": "2026-12-29",
       "live": true,
       "commute": "跨区·市中心通勤",
       "near": false,
@@ -1673,7 +1672,7 @@
         "英语专业八级"
       ],
       "publishTime": "2026-10-08 10:52:07",
-      "url": "http://jobs.zhaopin.com/CCL1528864670J40848441316.htm",
+      "url": "https://www.zhaopin.com/jobdetail/CCL1528864670J40848441316.htm",
       "role": "督导/学管",
       "score": 90,
       "plus": [
@@ -1689,7 +1688,7 @@
       "keyword": "英语教师",
       "source": "智联招聘",
       "first_seen": "2026-12-27",
-      "last_seen": "2026-12-28",
+      "last_seen": "2026-12-29",
       "live": true,
       "commute": "跨区·市中心通勤",
       "near": false,
@@ -1713,7 +1712,7 @@
         "教师资格证书"
       ],
       "publishTime": "2026-11-26 05:54:45",
-      "url": "http://jobs.zhaopin.com/CC813955000J40936023503.htm",
+      "url": "https://www.zhaopin.com/jobdetail/CC813955000J40936023503.htm",
       "role": "督导/学管",
       "score": 67,
       "plus": [
@@ -1727,7 +1726,7 @@
       "keyword": "英语教师",
       "source": "智联招聘",
       "first_seen": "2026-12-27",
-      "last_seen": "2026-12-28",
+      "last_seen": "2026-12-29",
       "live": true,
       "commute": "远郊/外市，通勤较久",
       "near": false,
@@ -1752,7 +1751,7 @@
         "家校沟通"
       ],
       "publishTime": "2026-11-24 14:19:27",
-      "url": "http://jobs.zhaopin.com/CC813955000J40927069003.htm",
+      "url": "https://www.zhaopin.com/jobdetail/CC813955000J40927069003.htm",
       "role": "督导/学管",
       "score": 91,
       "plus": [
@@ -1768,7 +1767,7 @@
       "keyword": "初中英语",
       "source": "智联招聘",
       "first_seen": "2026-12-27",
-      "last_seen": "2026-12-28",
+      "last_seen": "2026-12-29",
       "live": true,
       "commute": "跨区·距长风较远",
       "near": false,
@@ -1790,7 +1789,7 @@
         "线下授课"
       ],
       "publishTime": "2026-03-19 10:35:56",
-      "url": "http://jobs.zhaopin.com/CCL1273970410J40508833602.htm",
+      "url": "https://www.zhaopin.com/jobdetail/CCL1273970410J40508833602.htm",
       "role": "督导/学管",
       "score": 71,
       "plus": [],
@@ -1798,10 +1797,10 @@
         "幼儿园岗位，需核实幼教资格"
       ],
       "resume": "英语督导学管师",
-      "keyword": "少儿英语",
+      "keyword": "英语教师",
       "source": "智联招聘",
       "first_seen": "2026-12-27",
-      "last_seen": "2026-12-28",
+      "last_seen": "2026-12-29",
       "live": true,
       "commute": "跨区·市中心通勤",
       "near": false,
@@ -1823,9 +1822,9 @@
         "英语专业八级"
       ],
       "publishTime": "2026-08-10 17:42:23",
-      "url": "http://jobs.zhaopin.com/CCL1332290280J40600576302.htm",
-      "role": "英语教师",
-      "score": 48,
+      "url": "https://www.zhaopin.com/jobdetail/CCL1332290280J40600576302.htm",
+      "role": "督导/学管",
+      "score": 54,
       "plus": [
         "同区·通勤近（万柏林）",
         "要求专四（已持有）"
@@ -1834,16 +1833,15 @@
         "附加语言证书/成绩要求需核实",
         "兼职/非全职，需核实"
       ],
-      "resume": "英语教师",
+      "resume": "英语督导学管师",
       "keyword": "英语教师",
       "source": "智联招聘",
       "first_seen": "2026-12-27",
-      "last_seen": "2026-12-27",
-      "live": false,
+      "last_seen": "2026-12-29",
+      "live": true,
       "commute": "同区·通勤近（万柏林）",
       "near": true,
-      "advice": "结论：谨慎。匹配：同区·通勤近（万柏林）。风险：附加语言证书/成绩要求需核实。投：英语教师。",
-      "advice_source": "rule"
+      "advice": "结论：谨慎。匹配：同区·通勤近（万柏林）。风险：附加语言证书/成绩要求需核实。投：英语教师。"
     },
     {
       "jobId": "40851346514",
@@ -1861,24 +1859,23 @@
         "教师资格证书"
       ],
       "publishTime": "2026-03-26 16:12:49",
-      "url": "http://jobs.zhaopin.com/CCL1403214910J40851346514.htm",
-      "role": "英语教师",
-      "score": 81,
+      "url": "https://www.zhaopin.com/jobdetail/CCL1403214910J40851346514.htm",
+      "role": "督导/学管",
+      "score": 87,
       "plus": [
         "同区·通勤近（万柏林）",
         "要求教师资格证（已持有）"
       ],
       "risks": [],
-      "resume": "英语教师",
+      "resume": "英语督导学管师",
       "keyword": "英语教师",
       "source": "智联招聘",
       "first_seen": "2026-12-27",
-      "last_seen": "2026-12-27",
-      "live": false,
+      "last_seen": "2026-12-29",
+      "live": true,
       "commute": "同区·通勤近（万柏林）",
       "near": true,
-      "advice": "结论：可尝试。匹配：同区·通勤近（万柏林）。风险：需面试核实薪资、排课和销售KPI。投：英语教师。",
-      "advice_source": "rule"
+      "advice": "结论：可尝试。匹配：同区·通勤近（万柏林）。风险：需面试核实薪资、排课和销售KPI。投：英语教师。"
     },
     {
       "jobId": "40913162708",
@@ -1894,23 +1891,24 @@
         "线下授课"
       ],
       "publishTime": "2026-11-14 16:29:20",
-      "url": "http://jobs.zhaopin.com/CCL1411960530J40913162708.htm",
-      "role": "英语教师",
-      "score": 73,
+      "url": "https://www.zhaopin.com/jobdetail/CCL1411960530J40913162708.htm",
+      "role": "督导/学管",
+      "score": 75,
       "plus": [
         "邻近区·通勤较便"
       ],
-      "risks": [],
-      "resume": "英语教师",
+      "risks": [
+        "高中岗位，需核实教资学段要求"
+      ],
+      "resume": "英语督导学管师",
       "keyword": "英语教师",
       "source": "智联招聘",
       "first_seen": "2026-12-27",
-      "last_seen": "2026-12-27",
-      "live": false,
+      "last_seen": "2026-12-29",
+      "live": true,
       "commute": "邻近区·通勤较便",
       "near": true,
-      "advice": "结论：谨慎。匹配：邻近区·通勤较便。风险：需面试核实薪资、排课和销售KPI。投：英语教师。",
-      "advice_source": "rule"
+      "advice": "结论：谨慎。匹配：邻近区·通勤较便。风险：需面试核实薪资、排课和销售KPI。投：英语教师。"
     },
     {
       "jobId": "40935919803",
@@ -1932,7 +1930,7 @@
         "家校沟通"
       ],
       "publishTime": "2026-11-25 14:23:21",
-      "url": "http://jobs.zhaopin.com/CCL1315219160J40935919803.htm",
+      "url": "https://www.zhaopin.com/jobdetail/CCL1315219160J40935919803.htm",
       "role": "督导/学管",
       "score": 91,
       "plus": [
@@ -1945,7 +1943,7 @@
       "keyword": "初中英语",
       "source": "智联招聘",
       "first_seen": "2026-12-27",
-      "last_seen": "2026-12-28",
+      "last_seen": "2026-12-29",
       "live": true,
       "commute": "跨区·市中心通勤",
       "near": false,
@@ -1968,24 +1966,25 @@
         "教师资格证书"
       ],
       "publishTime": "2026-09-17 11:14:54",
-      "url": "http://jobs.zhaopin.com/CC427057920J40826577501.htm",
-      "role": "英语教师",
-      "score": 80,
+      "url": "https://www.zhaopin.com/jobdetail/CC427057920J40826577501.htm",
+      "role": "督导/学管",
+      "score": 82,
       "plus": [
         "要求教师资格证（已持有）",
         "初中英语教学经验对口"
       ],
-      "risks": [],
-      "resume": "英语教师",
+      "risks": [
+        "高中岗位，需核实教资学段要求"
+      ],
+      "resume": "英语督导学管师",
       "keyword": "英语教师",
       "source": "智联招聘",
       "first_seen": "2026-12-27",
-      "last_seen": "2026-12-27",
-      "live": false,
+      "last_seen": "2026-12-29",
+      "live": true,
       "commute": "跨区·市中心通勤",
       "near": false,
-      "advice": "结论：可尝试。匹配：要求教师资格证（已持有）。风险：需面试核实薪资、排课和销售KPI。投：英语教师。",
-      "advice_source": "rule"
+      "advice": "结论：可尝试。匹配：要求教师资格证（已持有）。风险：需面试核实薪资、排课和销售KPI。投：英语教师。"
     },
     {
       "jobId": "40181623904",
@@ -2015,7 +2014,7 @@
       "source": "智联招聘",
       "first_seen": "2026-12-27",
       "last_seen": "2026-12-28",
-      "live": true,
+      "live": false,
       "commute": "跨区·市中心通勤",
       "near": false,
       "advice": "结论：谨慎。匹配：试听授课与课堂督查经验对口，线下授课经验，可迁移小学英语教学。风险：幼儿园岗位需核实幼教资格。投：英语督导学管师。"
@@ -2038,7 +2037,7 @@
         "初中英语教师资格证"
       ],
       "publishTime": "2026-02-06 12:01:44",
-      "url": "http://jobs.zhaopin.com/CC867358880J40260015714.htm",
+      "url": "https://www.zhaopin.com/jobdetail/CC867358880J40260015714.htm",
       "role": "督导/学管",
       "score": 52,
       "plus": [
@@ -2051,7 +2050,7 @@
       "keyword": "初中英语",
       "source": "智联招聘",
       "first_seen": "2026-12-27",
-      "last_seen": "2026-12-28",
+      "last_seen": "2026-12-29",
       "live": true,
       "commute": "地点需在原链接核对",
       "near": false,
@@ -2072,7 +2071,7 @@
         "英语教师"
       ],
       "publishTime": "2026-05-14 17:08:29",
-      "url": "http://jobs.zhaopin.com/CC288951487J00295599611.htm",
+      "url": "https://www.zhaopin.com/jobdetail/CC288951487J00295599611.htm",
       "role": "督导/学管",
       "score": 89,
       "plus": [
@@ -2085,7 +2084,7 @@
       "keyword": "初中英语",
       "source": "智联招聘",
       "first_seen": "2026-12-27",
-      "last_seen": "2026-12-28",
+      "last_seen": "2026-12-29",
       "live": true,
       "commute": "邻近区·通勤较便",
       "near": true,
@@ -2108,7 +2107,7 @@
         "教师资格证书"
       ],
       "publishTime": "2026-10-28 13:50:18",
-      "url": "http://jobs.zhaopin.com/CC813955000J40930667503.htm",
+      "url": "https://www.zhaopin.com/jobdetail/CC813955000J40930667503.htm",
       "role": "督导/学管",
       "score": 82,
       "plus": [
@@ -2122,7 +2121,7 @@
       "keyword": "初中英语",
       "source": "智联招聘",
       "first_seen": "2026-12-27",
-      "last_seen": "2026-12-28",
+      "last_seen": "2026-12-29",
       "live": true,
       "commute": "跨区·距长风较远",
       "near": false,
@@ -2146,7 +2145,7 @@
         "口语流利"
       ],
       "publishTime": "2026-04-14 15:03:36",
-      "url": "http://jobs.zhaopin.com/CCL1403214910J40855729414.htm",
+      "url": "https://www.zhaopin.com/jobdetail/CCL1403214910J40855729414.htm",
       "role": "督导/学管",
       "score": 88,
       "plus": [
@@ -2158,7 +2157,7 @@
       "keyword": "初中英语",
       "source": "智联招聘",
       "first_seen": "2026-12-27",
-      "last_seen": "2026-12-28",
+      "last_seen": "2026-12-29",
       "live": true,
       "commute": "同区·通勤近（万柏林）",
       "near": true,
@@ -2179,7 +2178,7 @@
         "教师资格证书"
       ],
       "publishTime": "2026-11-25 15:00:24",
-      "url": "http://jobs.zhaopin.com/CCL1315219160J40935936103.htm",
+      "url": "https://www.zhaopin.com/jobdetail/CCL1315219160J40935936103.htm",
       "role": "督导/学管",
       "score": 90,
       "plus": [
@@ -2192,7 +2191,7 @@
       "keyword": "初中英语",
       "source": "智联招聘",
       "first_seen": "2026-12-27",
-      "last_seen": "2026-12-28",
+      "last_seen": "2026-12-29",
       "live": true,
       "commute": "邻近区·通勤较便",
       "near": true,
@@ -2220,7 +2219,7 @@
         "英语专业八级"
       ],
       "publishTime": "2026-02-26 00:00:06",
-      "url": "http://jobs.zhaopin.com/CCL1516401820J40818611401.htm",
+      "url": "https://www.zhaopin.com/jobdetail/CCL1516401820J40818611401.htm",
       "role": "督导/学管",
       "score": 86,
       "plus": [
@@ -2237,7 +2236,7 @@
       "keyword": "初中英语",
       "source": "智联招聘",
       "first_seen": "2026-12-27",
-      "last_seen": "2026-12-28",
+      "last_seen": "2026-12-29",
       "live": true,
       "commute": "邻近区·通勤较便",
       "near": true,
@@ -2257,7 +2256,7 @@
         "线下授课"
       ],
       "publishTime": "2026-10-27 16:14:11",
-      "url": "http://jobs.zhaopin.com/CC177199420J40624584815.htm",
+      "url": "https://www.zhaopin.com/jobdetail/CC177199420J40624584815.htm",
       "role": "英语教师",
       "score": 69,
       "plus": [],
@@ -2266,7 +2265,7 @@
       "keyword": "英语督导",
       "source": "智联招聘",
       "first_seen": "2026-12-27",
-      "last_seen": "2026-12-28",
+      "last_seen": "2026-12-29",
       "live": true,
       "commute": "跨区·市中心通勤",
       "near": false,
@@ -2290,7 +2289,7 @@
         "培训机构"
       ],
       "publishTime": "2026-10-08 10:46:24",
-      "url": "http://jobs.zhaopin.com/CCL1528864670J40846752016.htm",
+      "url": "https://www.zhaopin.com/jobdetail/CCL1528864670J40846752016.htm",
       "role": "英语教师",
       "score": 75,
       "plus": [
@@ -2305,7 +2304,7 @@
       "keyword": "学习管理师",
       "source": "智联招聘",
       "first_seen": "2026-12-27",
-      "last_seen": "2026-12-28",
+      "last_seen": "2026-12-29",
       "live": true,
       "commute": "邻近区·通勤较便",
       "near": true,
@@ -2327,7 +2326,7 @@
         "免费培训"
       ],
       "publishTime": "2026-12-25 00:13:41",
-      "url": "http://jobs.zhaopin.com/CCL1434726610J40816719706.htm",
+      "url": "https://www.zhaopin.com/jobdetail/CCL1434726610J40816719706.htm",
       "role": "英语教师",
       "score": 78,
       "plus": [
@@ -2342,7 +2341,7 @@
       "keyword": "教务管理",
       "source": "智联招聘",
       "first_seen": "2026-12-27",
-      "last_seen": "2026-12-28",
+      "last_seen": "2026-12-29",
       "live": true,
       "commute": "邻近区·通勤较便",
       "near": true,
@@ -2363,7 +2362,7 @@
         "初中"
       ],
       "publishTime": "2026-10-11 13:43:23",
-      "url": "http://jobs.zhaopin.com/CCL1333959520J40871359507.htm",
+      "url": "https://www.zhaopin.com/jobdetail/CCL1333959520J40871359507.htm",
       "role": "英语教师",
       "score": 73,
       "plus": [
@@ -2374,7 +2373,7 @@
       "keyword": "教务管理",
       "source": "智联招聘",
       "first_seen": "2026-12-27",
-      "last_seen": "2026-12-28",
+      "last_seen": "2026-12-29",
       "live": true,
       "commute": "邻近区·通勤较便",
       "near": true,
@@ -2395,7 +2394,7 @@
         "教务全流程管理"
       ],
       "publishTime": "2026-12-26 15:59:08",
-      "url": "http://jobs.zhaopin.com/CC372043030J40893038311.htm",
+      "url": "https://www.zhaopin.com/jobdetail/CC372043030J40893038311.htm",
       "role": "英语教师",
       "score": 73,
       "plus": [
@@ -2406,7 +2405,7 @@
       "keyword": "教务管理",
       "source": "智联招聘",
       "first_seen": "2026-12-27",
-      "last_seen": "2026-12-28",
+      "last_seen": "2026-12-29",
       "live": true,
       "commute": "邻近区·通勤较便",
       "near": true,
@@ -2429,7 +2428,7 @@
         "线下教育"
       ],
       "publishTime": "2026-12-03 09:37:39",
-      "url": "http://jobs.zhaopin.com/CCL1519284020J41040603304.htm",
+      "url": "https://www.zhaopin.com/jobdetail/CCL1519284020J41040603304.htm",
       "role": "英语教师",
       "score": 73,
       "plus": [
@@ -2443,7 +2442,7 @@
       "keyword": "教务管理",
       "source": "智联招聘",
       "first_seen": "2026-12-27",
-      "last_seen": "2026-12-28",
+      "last_seen": "2026-12-29",
       "live": true,
       "commute": "邻近区·通勤较便",
       "near": true,
@@ -2464,7 +2463,7 @@
         "线下教育"
       ],
       "publishTime": "2026-12-22 16:34:35",
-      "url": "http://jobs.zhaopin.com/CCL1475714730J40606411502.htm",
+      "url": "https://www.zhaopin.com/jobdetail/CCL1475714730J40606411502.htm",
       "role": "英语教师",
       "score": 82,
       "plus": [
@@ -2476,7 +2475,7 @@
       "keyword": "教务管理",
       "source": "智联招聘",
       "first_seen": "2026-12-27",
-      "last_seen": "2026-12-28",
+      "last_seen": "2026-12-29",
       "live": true,
       "commute": "同区·通勤近（万柏林）",
       "near": true,
@@ -2499,7 +2498,7 @@
         "运营数据复盘与流程优化"
       ],
       "publishTime": "2026-12-17 11:48:59",
-      "url": "http://jobs.zhaopin.com/CCL1519284020J41051800204.htm",
+      "url": "https://www.zhaopin.com/jobdetail/CCL1519284020J41051800204.htm",
       "role": "英语教师",
       "score": 78,
       "plus": [
@@ -2511,7 +2510,7 @@
       "keyword": "教务管理",
       "source": "智联招聘",
       "first_seen": "2026-12-27",
-      "last_seen": "2026-12-28",
+      "last_seen": "2026-12-29",
       "live": true,
       "commute": "跨区·市中心通勤",
       "near": false,
@@ -2537,7 +2536,7 @@
         "长期兼职"
       ],
       "publishTime": "2026-12-25 15:10:53",
-      "url": "http://jobs.zhaopin.com/CC135432940J40973897408.htm",
+      "url": "https://www.zhaopin.com/jobdetail/CC135432940J40973897408.htm",
       "role": "英语教师",
       "score": 45,
       "plus": [
@@ -2550,7 +2549,7 @@
       "keyword": "教务管理",
       "source": "智联招聘",
       "first_seen": "2026-12-27",
-      "last_seen": "2026-12-28",
+      "last_seen": "2026-12-29",
       "live": true,
       "commute": "跨区·市中心通勤",
       "near": false,
@@ -2573,7 +2572,7 @@
         "线下教育"
       ],
       "publishTime": "2026-12-10 17:57:34",
-      "url": "http://jobs.zhaopin.com/CCL1475714730J40742584802.htm",
+      "url": "https://www.zhaopin.com/jobdetail/CCL1475714730J40742584802.htm",
       "role": "英语教师",
       "score": 74,
       "plus": [
@@ -2586,7 +2585,7 @@
       "keyword": "教务管理",
       "source": "智联招聘",
       "first_seen": "2026-12-27",
-      "last_seen": "2026-12-28",
+      "last_seen": "2026-12-29",
       "live": true,
       "commute": "同区·通勤近（万柏林）",
       "near": true,
@@ -2608,7 +2607,7 @@
         "教务管理"
       ],
       "publishTime": "2026-12-19 16:00:49",
-      "url": "http://jobs.zhaopin.com/CCL1519284020J41042085704.htm",
+      "url": "https://www.zhaopin.com/jobdetail/CCL1519284020J41042085704.htm",
       "role": "英语教师",
       "score": 73,
       "plus": [
@@ -2619,7 +2618,7 @@
       "keyword": "教务管理",
       "source": "智联招聘",
       "first_seen": "2026-12-27",
-      "last_seen": "2026-12-28",
+      "last_seen": "2026-12-29",
       "live": true,
       "commute": "跨区·市中心通勤",
       "near": false,
@@ -2640,8 +2639,8 @@
         "五险一金",
         "线下教育"
       ],
-      "publishTime": "2026-12-28 01:02:50",
-      "url": "http://jobs.zhaopin.com/CC602273320J40896801101.htm",
+      "publishTime": "2026-12-28 11:53:10",
+      "url": "https://www.zhaopin.com/jobdetail/CC602273320J40896801101.htm",
       "role": "英语教师",
       "score": 73,
       "plus": [
@@ -2652,7 +2651,7 @@
       "keyword": "教务管理",
       "source": "智联招聘",
       "first_seen": "2026-12-27",
-      "last_seen": "2026-12-28",
+      "last_seen": "2026-12-29",
       "live": true,
       "commute": "跨区·市中心通勤",
       "near": false,
@@ -2675,7 +2674,7 @@
         "线下教育"
       ],
       "publishTime": "2026-04-09 10:21:29",
-      "url": "http://jobs.zhaopin.com/CC402126610J40626743214.htm",
+      "url": "https://www.zhaopin.com/jobdetail/CC402126610J40626743214.htm",
       "role": "英语教师",
       "score": 76,
       "plus": [
@@ -2689,7 +2688,7 @@
       "keyword": "教务管理",
       "source": "智联招聘",
       "first_seen": "2026-12-27",
-      "last_seen": "2026-12-28",
+      "last_seen": "2026-12-29",
       "live": true,
       "commute": "同区·通勤近（万柏林）",
       "near": true,
@@ -2712,7 +2711,7 @@
         "线下教育"
       ],
       "publishTime": "2026-02-09 19:53:34",
-      "url": "http://jobs.zhaopin.com/CCL1519284020J40984125904.htm",
+      "url": "https://www.zhaopin.com/jobdetail/CCL1519284020J40984125904.htm",
       "role": "英语教师",
       "score": 65,
       "plus": [],
@@ -2723,7 +2722,7 @@
       "keyword": "教务管理",
       "source": "智联招聘",
       "first_seen": "2026-12-27",
-      "last_seen": "2026-12-28",
+      "last_seen": "2026-12-29",
       "live": true,
       "commute": "跨区·市中心通勤",
       "near": false,
@@ -2744,7 +2743,7 @@
         "线下教育"
       ],
       "publishTime": "2026-11-26 16:59:32",
-      "url": "http://jobs.zhaopin.com/CC402126610J40900180214.htm",
+      "url": "https://www.zhaopin.com/jobdetail/CC402126610J40900180214.htm",
       "role": "英语教师",
       "score": 73,
       "plus": [
@@ -2755,7 +2754,7 @@
       "keyword": "教务管理",
       "source": "智联招聘",
       "first_seen": "2026-12-27",
-      "last_seen": "2026-12-28",
+      "last_seen": "2026-12-29",
       "live": true,
       "commute": "跨区·市中心通勤",
       "near": false,
@@ -2776,7 +2775,7 @@
         "线下教育"
       ],
       "publishTime": "2026-10-13 10:36:10",
-      "url": "http://jobs.zhaopin.com/CCL1527665200J40877557701.htm",
+      "url": "https://www.zhaopin.com/jobdetail/CCL1527665200J40877557701.htm",
       "role": "英语教师",
       "score": 69,
       "plus": [],
@@ -2785,7 +2784,7 @@
       "keyword": "教务管理",
       "source": "智联招聘",
       "first_seen": "2026-12-27",
-      "last_seen": "2026-12-28",
+      "last_seen": "2026-12-29",
       "live": true,
       "commute": "跨区·市中心通勤",
       "near": false,
@@ -2805,7 +2804,7 @@
         "线下教育"
       ],
       "publishTime": "2026-02-26 11:30:00",
-      "url": "http://jobs.zhaopin.com/CCL1484640840J40685104816.htm",
+      "url": "https://www.zhaopin.com/jobdetail/CCL1484640840J40685104816.htm",
       "role": "英语教师",
       "score": 73,
       "plus": [
@@ -2816,7 +2815,7 @@
       "keyword": "教务管理",
       "source": "智联招聘",
       "first_seen": "2026-12-27",
-      "last_seen": "2026-12-28",
+      "last_seen": "2026-12-29",
       "live": true,
       "commute": "邻近区·通勤较便",
       "near": true,
@@ -2838,7 +2837,7 @@
         "线下教育"
       ],
       "publishTime": "2026-02-26 11:30:00",
-      "url": "http://jobs.zhaopin.com/CCL1484640840J40696979516.htm",
+      "url": "https://www.zhaopin.com/jobdetail/CCL1484640840J40696979516.htm",
       "role": "英语教师",
       "score": 73,
       "plus": [
@@ -2849,7 +2848,7 @@
       "keyword": "教务管理",
       "source": "智联招聘",
       "first_seen": "2026-12-27",
-      "last_seen": "2026-12-28",
+      "last_seen": "2026-12-29",
       "live": true,
       "commute": "邻近区·通勤较便",
       "near": true,
@@ -2874,7 +2873,7 @@
         "节日福利"
       ],
       "publishTime": "2026-05-21 14:14:19",
-      "url": "http://jobs.zhaopin.com/CCL1495919610J40943226115.htm",
+      "url": "https://www.zhaopin.com/jobdetail/CCL1495919610J40943226115.htm",
       "role": "英语教师",
       "score": 69,
       "plus": [
@@ -2888,7 +2887,7 @@
       "keyword": "教务管理",
       "source": "智联招聘",
       "first_seen": "2026-12-27",
-      "last_seen": "2026-12-28",
+      "last_seen": "2026-12-29",
       "live": true,
       "commute": "邻近区·通勤较便",
       "near": true,
@@ -2910,7 +2909,7 @@
         "善于沟通"
       ],
       "publishTime": "2026-09-24 00:28:01",
-      "url": "http://jobs.zhaopin.com/CC454043380J40758790911.htm",
+      "url": "https://www.zhaopin.com/jobdetail/CC454043380J40758790911.htm",
       "role": "英语教师",
       "score": 69,
       "plus": [],
@@ -2919,7 +2918,7 @@
       "keyword": "教务管理",
       "source": "智联招聘",
       "first_seen": "2026-12-27",
-      "last_seen": "2026-12-28",
+      "last_seen": "2026-12-29",
       "live": true,
       "commute": "跨区·市中心通勤",
       "near": false,
@@ -2956,7 +2955,7 @@
       "source": "智联招聘",
       "first_seen": "2026-12-27",
       "last_seen": "2026-12-28",
-      "live": true,
+      "live": false,
       "commute": "跨区·市中心通勤",
       "near": false,
       "advice": "结论：谨慎。匹配：人事档案考勤与学情台账可迁移，助教带训对口，线下授课经验。风险：高中岗位需核实教资学段。投：英语教师。"
@@ -2978,7 +2977,7 @@
         "线下教育"
       ],
       "publishTime": "2026-02-08 16:52:12",
-      "url": "http://jobs.zhaopin.com/CCL1519284020J40984197504.htm",
+      "url": "https://www.zhaopin.com/jobdetail/CCL1519284020J40984197504.htm",
       "role": "英语教师",
       "score": 69,
       "plus": [
@@ -2991,7 +2990,7 @@
       "keyword": "教务管理",
       "source": "智联招聘",
       "first_seen": "2026-12-27",
-      "last_seen": "2026-12-28",
+      "last_seen": "2026-12-29",
       "live": true,
       "commute": "跨区·市中心通勤",
       "near": false,
@@ -3028,7 +3027,7 @@
       "source": "智联招聘",
       "first_seen": "2026-12-27",
       "last_seen": "2026-12-28",
-      "live": true,
+      "live": false,
       "commute": "同区·通勤近（万柏林）",
       "near": true,
       "advice": "结论：建议投递。匹配：人事档案考勤与学情台账可迁移，同区通勤近，家校回访对口。风险：需面试核实薪资、排课和销售KPI。投：英语教师。"
@@ -3054,7 +3053,7 @@
         "高中"
       ],
       "publishTime": "2026-08-18 10:09:46",
-      "url": "http://jobs.zhaopin.com/CCL1259383240J40472915207.htm",
+      "url": "https://www.zhaopin.com/jobdetail/CCL1259383240J40472915207.htm",
       "role": "英语教师",
       "score": 69,
       "plus": [
@@ -3067,7 +3066,7 @@
       "keyword": "教务管理",
       "source": "智联招聘",
       "first_seen": "2026-12-27",
-      "last_seen": "2026-12-28",
+      "last_seen": "2026-12-29",
       "live": true,
       "commute": "邻近区·通勤较便",
       "near": true,
@@ -3088,7 +3087,7 @@
         "线下教育"
       ],
       "publishTime": "2026-08-14 16:08:51",
-      "url": "http://jobs.zhaopin.com/CCL1326322880J41014815302.htm",
+      "url": "https://www.zhaopin.com/jobdetail/CCL1326322880J41014815302.htm",
       "role": "英语教师",
       "score": 78,
       "plus": [
@@ -3099,7 +3098,7 @@
       "keyword": "教务管理",
       "source": "智联招聘",
       "first_seen": "2026-12-27",
-      "last_seen": "2026-12-28",
+      "last_seen": "2026-12-29",
       "live": true,
       "commute": "同区·通勤近（万柏林）",
       "near": true,
@@ -3120,7 +3119,7 @@
         "线下教育"
       ],
       "publishTime": "2026-10-08 09:29:20",
-      "url": "http://jobs.zhaopin.com/CCL1495270660J40774578106.htm",
+      "url": "https://www.zhaopin.com/jobdetail/CCL1495270660J40774578106.htm",
       "role": "英语教师",
       "score": 73,
       "plus": [
@@ -3131,7 +3130,7 @@
       "keyword": "教务管理",
       "source": "智联招聘",
       "first_seen": "2026-12-27",
-      "last_seen": "2026-12-28",
+      "last_seen": "2026-12-29",
       "live": true,
       "commute": "跨区·市中心通勤",
       "near": false,
@@ -3154,7 +3153,7 @@
         "家长运营"
       ],
       "publishTime": "2026-05-12 19:08:39",
-      "url": "http://jobs.zhaopin.com/CC846670350J40441991914.htm",
+      "url": "https://www.zhaopin.com/jobdetail/CC846670350J40441991914.htm",
       "role": "英语教师",
       "score": 82,
       "plus": [
@@ -3167,7 +3166,7 @@
       "keyword": "教务管理",
       "source": "智联招聘",
       "first_seen": "2026-12-27",
-      "last_seen": "2026-12-28",
+      "last_seen": "2026-12-29",
       "live": true,
       "commute": "邻近区·通勤较便",
       "near": true,
@@ -3188,7 +3187,7 @@
         "英语"
       ],
       "publishTime": "2026-03-11 10:31:41",
-      "url": "http://jobs.zhaopin.com/CC402126610J40706610514.htm",
+      "url": "https://www.zhaopin.com/jobdetail/CC402126610J40706610514.htm",
       "role": "英语教师",
       "score": 49,
       "plus": [
@@ -3202,7 +3201,7 @@
       "keyword": "英语助教",
       "source": "智联招聘",
       "first_seen": "2026-12-27",
-      "last_seen": "2026-12-28",
+      "last_seen": "2026-12-29",
       "live": true,
       "commute": "邻近区·通勤较便",
       "near": true,
@@ -3227,7 +3226,7 @@
         "学校"
       ],
       "publishTime": "2026-02-27 11:10:20",
-      "url": "http://jobs.zhaopin.com/CCL1491857300J40694125601.htm",
+      "url": "https://www.zhaopin.com/jobdetail/CCL1491857300J40694125601.htm",
       "role": "英语教师",
       "score": 73,
       "plus": [
@@ -3241,7 +3240,7 @@
       "keyword": "英语助教",
       "source": "智联招聘",
       "first_seen": "2026-12-27",
-      "last_seen": "2026-12-28",
+      "last_seen": "2026-12-29",
       "live": true,
       "commute": "邻近区·通勤较便",
       "near": true,
@@ -3265,7 +3264,7 @@
         "学前教育"
       ],
       "publishTime": "2026-10-30 10:15:36",
-      "url": "http://jobs.zhaopin.com/CCL1478473170J40551604209.htm",
+      "url": "https://www.zhaopin.com/jobdetail/CCL1478473170J40551604209.htm",
       "role": "英语教师",
       "score": 75,
       "plus": [
@@ -3279,7 +3278,7 @@
       "keyword": "英语助教",
       "source": "智联招聘",
       "first_seen": "2026-12-27",
-      "last_seen": "2026-12-28",
+      "last_seen": "2026-12-29",
       "live": true,
       "commute": "跨区·市中心通勤",
       "near": false,
@@ -3300,7 +3299,7 @@
         "教育类"
       ],
       "publishTime": "2026-02-27 11:08:50",
-      "url": "http://jobs.zhaopin.com/CCL1491857300J40819555901.htm",
+      "url": "https://www.zhaopin.com/jobdetail/CCL1491857300J40819555901.htm",
       "role": "英语教师",
       "score": 77,
       "plus": [
@@ -3312,7 +3311,7 @@
       "keyword": "英语助教",
       "source": "智联招聘",
       "first_seen": "2026-12-27",
-      "last_seen": "2026-12-28",
+      "last_seen": "2026-12-29",
       "live": true,
       "commute": "邻近区·通勤较便",
       "near": true,
@@ -3333,7 +3332,7 @@
         "英语"
       ],
       "publishTime": "2026-02-27 10:47:59",
-      "url": "http://jobs.zhaopin.com/CCL1491857300J40696083901.htm",
+      "url": "https://www.zhaopin.com/jobdetail/CCL1491857300J40696083901.htm",
       "role": "英语教师",
       "score": 78,
       "plus": [
@@ -3347,7 +3346,7 @@
       "keyword": "英语助教",
       "source": "智联招聘",
       "first_seen": "2026-12-27",
-      "last_seen": "2026-12-28",
+      "last_seen": "2026-12-29",
       "live": true,
       "commute": "同区·通勤近（万柏林）",
       "near": true,
@@ -3369,7 +3368,7 @@
         "线下授课"
       ],
       "publishTime": "2026-09-27 17:53:32",
-      "url": "http://jobs.zhaopin.com/CC454043380J40871552211.htm",
+      "url": "https://www.zhaopin.com/jobdetail/CC454043380J40871552211.htm",
       "role": "英语教师",
       "score": 73,
       "plus": [
@@ -3380,7 +3379,7 @@
       "keyword": "英语助教",
       "source": "智联招聘",
       "first_seen": "2026-12-27",
-      "last_seen": "2026-12-28",
+      "last_seen": "2026-12-29",
       "live": true,
       "commute": "跨区·市中心通勤",
       "near": false,
@@ -3404,7 +3403,7 @@
         "培训机构"
       ],
       "publishTime": "2026-01-16 09:26:56",
-      "url": "http://jobs.zhaopin.com/CC201844220J40925143704.htm",
+      "url": "https://www.zhaopin.com/jobdetail/CC201844220J40925143704.htm",
       "role": "英语教师",
       "score": 69,
       "plus": [
@@ -3417,7 +3416,7 @@
       "keyword": "英语助教",
       "source": "智联招聘",
       "first_seen": "2026-12-27",
-      "last_seen": "2026-12-28",
+      "last_seen": "2026-12-29",
       "live": true,
       "commute": "跨区·市中心通勤",
       "near": false,
@@ -3441,7 +3440,7 @@
         "英语专业四级"
       ],
       "publishTime": "2026-10-21 13:45:23",
-      "url": "http://jobs.zhaopin.com/CC443616930J40851537916.htm",
+      "url": "https://www.zhaopin.com/jobdetail/CC443616930J40851537916.htm",
       "role": "英语教师",
       "score": 81,
       "plus": [
@@ -3454,7 +3453,7 @@
       "keyword": "英语助教",
       "source": "智联招聘",
       "first_seen": "2026-12-27",
-      "last_seen": "2026-12-28",
+      "last_seen": "2026-12-29",
       "live": true,
       "commute": "邻近区·通勤较便",
       "near": true,
@@ -3480,7 +3479,7 @@
         "语文"
       ],
       "publishTime": "2026-02-26 11:30:00",
-      "url": "http://jobs.zhaopin.com/CCL1484640840J40685827516.htm",
+      "url": "https://www.zhaopin.com/jobdetail/CCL1484640840J40685827516.htm",
       "role": "英语教师",
       "score": 73,
       "plus": [
@@ -3494,7 +3493,7 @@
       "keyword": "英语助教",
       "source": "智联招聘",
       "first_seen": "2026-12-27",
-      "last_seen": "2026-12-28",
+      "last_seen": "2026-12-29",
       "live": true,
       "commute": "邻近区·通勤较便",
       "near": true,
@@ -3520,7 +3519,7 @@
         "作业跟进"
       ],
       "publishTime": "2026-04-23 14:17:01",
-      "url": "http://jobs.zhaopin.com/CC644103326J00175008509.htm",
+      "url": "https://www.zhaopin.com/jobdetail/CC644103326J00175008509.htm",
       "role": "英语教师",
       "score": 82,
       "plus": [
@@ -3532,7 +3531,7 @@
       "keyword": "英语助教",
       "source": "智联招聘",
       "first_seen": "2026-12-27",
-      "last_seen": "2026-12-28",
+      "last_seen": "2026-12-29",
       "live": true,
       "commute": "同区·通勤近（万柏林）",
       "near": true,
@@ -3556,26 +3555,26 @@
         "培训机构"
       ],
       "publishTime": "2026-12-08 11:56:49",
-      "url": "http://jobs.zhaopin.com/CC454043380J40812443811.htm",
-      "role": "督导/学管",
-      "score": 57,
+      "url": "https://www.zhaopin.com/jobdetail/CC454043380J40812443811.htm",
+      "role": "英语教师",
+      "score": 47,
       "plus": [
         "初中英语教学经验对口",
         "助教带训经验对口"
       ],
       "risks": [
+        "幼儿园岗位，需核实幼教资格",
         "兼职/非全职，需核实"
       ],
-      "resume": "英语督导学管师",
+      "resume": "英语教师",
       "keyword": "英语助教",
       "source": "智联招聘",
       "first_seen": "2026-12-27",
-      "last_seen": "2026-12-27",
-      "live": false,
+      "last_seen": "2026-12-29",
+      "live": true,
       "commute": "跨区·市中心通勤",
       "near": false,
-      "advice": "结论：谨慎。匹配：初中英语教学经验对口。风险：兼职/非全职，需核实。投：英语督导学管师。",
-      "advice_source": "rule"
+      "advice": "结论：谨慎。匹配：初中英语教学经验对口。风险：兼职/非全职，需核实。投：英语督导学管师。"
     },
     {
       "jobId": "40934010603",
@@ -3589,7 +3588,7 @@
       "companySize": "100-299人",
       "tags": [],
       "publishTime": "2026-11-26 11:57:08",
-      "url": "http://jobs.zhaopin.com/CCL1276931740J40934010603.htm",
+      "url": "https://www.zhaopin.com/jobdetail/CCL1276931740J40934010603.htm",
       "role": "督导/学管",
       "score": 79,
       "plus": [
@@ -3600,7 +3599,7 @@
       "keyword": "少儿英语",
       "source": "智联招聘",
       "first_seen": "2026-12-27",
-      "last_seen": "2026-12-28",
+      "last_seen": "2026-12-29",
       "live": true,
       "commute": "邻近区·通勤较便",
       "near": true,
@@ -3621,23 +3620,22 @@
         "少儿英语"
       ],
       "publishTime": "2026-11-12 15:13:39",
-      "url": "http://jobs.zhaopin.com/CCL1518714080J40889993810.htm",
-      "role": "英语教师",
-      "score": 73,
+      "url": "https://www.zhaopin.com/jobdetail/CCL1518714080J40889993810.htm",
+      "role": "督导/学管",
+      "score": 79,
       "plus": [
         "邻近区·通勤较便"
       ],
       "risks": [],
-      "resume": "英语教师",
+      "resume": "英语督导学管师",
       "keyword": "少儿英语",
       "source": "智联招聘",
       "first_seen": "2026-12-27",
-      "last_seen": "2026-12-27",
-      "live": false,
+      "last_seen": "2026-12-29",
+      "live": true,
       "commute": "邻近区·通勤较便",
       "near": true,
-      "advice": "结论：谨慎。匹配：邻近区·通勤较便。风险：需面试核实薪资、排课和销售KPI。投：英语教师。",
-      "advice_source": "rule"
+      "advice": "结论：谨慎。匹配：邻近区·通勤较便。风险：需面试核实薪资、排课和销售KPI。投：英语教师。"
     },
     {
       "jobId": "40031967108",
@@ -3668,7 +3666,7 @@
       "source": "智联招聘",
       "first_seen": "2026-12-27",
       "last_seen": "2026-12-28",
-      "live": true,
+      "live": false,
       "commute": "同区·通勤近（万柏林）",
       "near": true,
       "advice": "结论：建议投递。匹配：试听授课与课堂督查经验对口，同区通勤近，已持专四。风险：需面试核实薪资、排课和销售KPI。投：英语督导学管师。"
@@ -3812,7 +3810,7 @@
       "keyword": "BOSS太原首页",
       "source": "BOSS直聘",
       "first_seen": "2026-12-27",
-      "last_seen": "2026-12-28",
+      "last_seen": "2026-12-29",
       "live": true,
       "commute": "邻近区·通勤较便",
       "near": true,
@@ -3841,26 +3839,27 @@
         "一对一授课"
       ],
       "publishTime": "2026-11-26 11:16:39",
-      "url": "http://jobs.zhaopin.com/CC120002360J40467581102.htm",
-      "role": "英语教师",
-      "score": 87,
+      "url": "https://www.zhaopin.com/jobdetail/CC120002360J40467581102.htm",
+      "role": "督导/学管",
+      "score": 89,
       "plus": [
         "邻近区·通勤较便",
         "初中英语教学经验对口",
         "1对1教学经验对口",
         "助教带训经验对口"
       ],
-      "risks": [],
-      "resume": "英语教师",
+      "risks": [
+        "高中岗位，需核实教资学段要求"
+      ],
+      "resume": "英语督导学管师",
       "keyword": "英语老师",
       "source": "智联招聘",
       "first_seen": "2026-12-27",
-      "last_seen": "2026-12-27",
-      "live": false,
+      "last_seen": "2026-12-29",
+      "live": true,
       "commute": "邻近区·通勤较便",
       "near": true,
-      "advice": "结论：建议投递。匹配：邻近区·通勤较便。风险：需面试核实薪资、排课和销售KPI。投：英语教师。",
-      "advice_source": "rule"
+      "advice": "结论：建议投递。匹配：邻近区·通勤较便。风险：需面试核实薪资、排课和销售KPI。投：英语教师。"
     },
     {
       "jobId": "40704812802",
@@ -3879,23 +3878,24 @@
         "线下授课"
       ],
       "publishTime": "2026-09-28 11:24:47",
-      "url": "http://jobs.zhaopin.com/CC120002360J40704812802.htm",
-      "role": "英语教师",
-      "score": 73,
+      "url": "https://www.zhaopin.com/jobdetail/CC120002360J40704812802.htm",
+      "role": "督导/学管",
+      "score": 75,
       "plus": [
         "邻近区·通勤较便"
       ],
-      "risks": [],
-      "resume": "英语教师",
+      "risks": [
+        "高中岗位，需核实教资学段要求"
+      ],
+      "resume": "英语督导学管师",
       "keyword": "英语老师",
       "source": "智联招聘",
       "first_seen": "2026-12-27",
-      "last_seen": "2026-12-27",
-      "live": false,
+      "last_seen": "2026-12-29",
+      "live": true,
       "commute": "邻近区·通勤较便",
       "near": true,
-      "advice": "结论：谨慎。匹配：邻近区·通勤较便。风险：需面试核实薪资、排课和销售KPI。投：英语教师。",
-      "advice_source": "rule"
+      "advice": "结论：谨慎。匹配：邻近区·通勤较便。风险：需面试核实薪资、排课和销售KPI。投：英语教师。"
     },
     {
       "jobId": "40714917411",
@@ -3912,7 +3912,7 @@
         "线下授课"
       ],
       "publishTime": "2026-08-13 15:05:45",
-      "url": "http://jobs.zhaopin.com/CC818507100J40714917411.htm",
+      "url": "https://www.zhaopin.com/jobdetail/CC818507100J40714917411.htm",
       "role": "督导/学管",
       "score": 75,
       "plus": [],
@@ -3921,7 +3921,7 @@
       "keyword": "英语老师",
       "source": "智联招聘",
       "first_seen": "2026-12-27",
-      "last_seen": "2026-12-28",
+      "last_seen": "2026-12-29",
       "live": true,
       "commute": "跨区·市中心通勤",
       "near": false,
@@ -3961,7 +3961,7 @@
       "source": "智联招聘",
       "first_seen": "2026-12-27",
       "last_seen": "2026-12-28",
-      "live": true,
+      "live": false,
       "commute": "远郊/外市，通勤较久",
       "near": false,
       "advice": "结论：谨慎。匹配：试听授课与课堂督查经验对口，持初中教资，线下授课经验，集体授课经验。风险：远郊通勤较久。投：英语督导学管师。"
@@ -3996,7 +3996,7 @@
       "source": "智联招聘",
       "first_seen": "2026-12-27",
       "last_seen": "2026-12-28",
-      "live": true,
+      "live": false,
       "commute": "同区·通勤近（万柏林）",
       "near": true,
       "advice": "结论：可尝试。匹配：英语教学与督学经验可迁移，同区通勤近，可迁移高中英语辅导。风险：高中岗位需核实教资学段。投：英语督导学管师。"
@@ -4029,7 +4029,7 @@
       "source": "智联招聘",
       "first_seen": "2026-12-27",
       "last_seen": "2026-12-28",
-      "live": true,
+      "live": false,
       "commute": "跨区·市中心通勤",
       "near": false,
       "advice": "结论：谨慎。匹配：试听授课与课堂督查经验对口，线下授课经验，可迁移小学英语教学。风险：幼儿园岗位需核实幼教资格。投：英语督导学管师。"
@@ -4067,7 +4067,7 @@
       "source": "智联招聘",
       "first_seen": "2026-12-27",
       "last_seen": "2026-12-28",
-      "live": true,
+      "live": false,
       "commute": "远郊/外市，通勤较久",
       "near": false,
       "advice": "结论：谨慎。匹配：英语教学与督学经验可迁移，持初中教资，线下授课经验。风险：高中岗位需核实教资学段。投：英语督导学管师。"
@@ -4110,7 +4110,7 @@
       "source": "智联招聘",
       "first_seen": "2026-12-27",
       "last_seen": "2026-12-28",
-      "live": true,
+      "live": false,
       "commute": "邻近区·通勤较便",
       "near": true,
       "advice": "结论：建议投递。匹配：初中英语1对1提分经历对口，邻近区通勤较便，持初中教资。风险：附加语言证书或成绩需核实。投：英语督导学管师。"
@@ -4142,7 +4142,7 @@
       "source": "智联招聘",
       "first_seen": "2026-12-27",
       "last_seen": "2026-12-28",
-      "live": true,
+      "live": false,
       "commute": "跨区·市中心通勤",
       "near": false,
       "advice": "结论：谨慎。匹配：人事档案考勤与学情台账可迁移，助教带训对口，线下授课经验。风险：需面试核实薪资、排课和销售KPI。投：英语教师。"
@@ -4163,7 +4163,7 @@
         "线下教育"
       ],
       "publishTime": "2026-10-20 15:19:53",
-      "url": "http://jobs.zhaopin.com/CCL1518375500J40859536307.htm",
+      "url": "https://www.zhaopin.com/jobdetail/CCL1518375500J40859536307.htm",
       "role": "英语教师",
       "score": 65,
       "plus": [],
@@ -4174,7 +4174,7 @@
       "keyword": "教务管理",
       "source": "智联招聘",
       "first_seen": "2026-12-27",
-      "last_seen": "2026-12-28",
+      "last_seen": "2026-12-29",
       "live": true,
       "commute": "跨区·市中心通勤",
       "near": false,
@@ -4207,7 +4207,7 @@
       "source": "智联招聘",
       "first_seen": "2026-12-27",
       "last_seen": "2026-12-28",
-      "live": true,
+      "live": false,
       "commute": "跨区·市中心通勤",
       "near": false,
       "advice": "结论：谨慎。匹配：学情台账、家长回访与课堂督查对口，助教带训对口，线下授课经验。风险：需面试核实薪资、排课和销售KPI。投：英语教师。"
@@ -4247,7 +4247,7 @@
       "source": "智联招聘",
       "first_seen": "2026-12-27",
       "last_seen": "2026-12-28",
-      "live": true,
+      "live": false,
       "commute": "邻近区·通勤较便",
       "near": true,
       "advice": "结论：可尝试。匹配：试听授课与课堂督查经验对口，邻近区通勤较便，持初中教资。风险：幼儿园岗位需核实幼教资格。投：英语督导学管师。"
@@ -4520,7 +4520,7 @@
         "教师资格证书"
       ],
       "publishTime": "2026-02-27 10:47:34",
-      "url": "http://jobs.zhaopin.com/CCL1491857300J40696083201.htm",
+      "url": "https://www.zhaopin.com/jobdetail/CCL1491857300J40696083201.htm",
       "role": "督导/学管",
       "score": 85,
       "plus": [
@@ -4531,10 +4531,10 @@
         "幼儿园岗位，需核实幼教资格"
       ],
       "resume": "英语督导学管师",
-      "keyword": "英语老师",
+      "keyword": "少儿英语",
       "source": "智联招聘",
       "first_seen": "2026-12-28",
-      "last_seen": "2026-12-28",
+      "last_seen": "2026-12-29",
       "live": true,
       "commute": "同区·通勤近（万柏林）",
       "near": true,
@@ -4577,7 +4577,7 @@
       "source": "智联招聘",
       "first_seen": "2026-12-28",
       "last_seen": "2026-12-28",
-      "live": true,
+      "live": false,
       "commute": "跨区·市中心通勤",
       "near": false,
       "advice": "结论：可尝试。匹配：初中英语1对1提分经历对口，已持专四，初中英语教学对口。风险：附加语言证书或成绩需核实。投：英语督导学管师。"
@@ -4618,7 +4618,7 @@
       "source": "智联招聘",
       "first_seen": "2026-12-28",
       "last_seen": "2026-12-28",
-      "live": true,
+      "live": false,
       "commute": "同区·通勤近（万柏林）",
       "near": true,
       "advice": "结论：建议投递。匹配：试听授课与课堂督查经验对口，同区通勤近，持初中教资。风险：附加语言证书或成绩需核实。投：英语督导学管师。"
@@ -4655,7 +4655,7 @@
       "source": "BOSS直聘",
       "first_seen": "2026-12-28",
       "last_seen": "2026-12-28",
-      "live": true,
+      "live": false,
       "commute": "地点需在原链接核对",
       "near": false,
       "advice": "结论：可尝试。匹配：人事档案考勤与学情台账可迁移，本科匹配。风险：薪资面议需点开原链接确认，并问清排课与销售KPI。投：英语教师。"
@@ -4692,8 +4692,7 @@
       "commute": "跨区·市中心通勤",
       "near": false,
       "browser": true,
-      "advice": "结论：可尝试。匹配：本科匹配。风险：面议薪资需点开原链接确认；需面试核实薪资、排课和销售KPI。投：英语教师。",
-      "advice_source": "rule"
+      "advice": "结论：可尝试。匹配：本科匹配。风险：面议薪资需点开原链接确认；需面试核实薪资、排课和销售KPI。投：英语教师。"
     },
     {
       "jobId": "BOSS-3a45e9cb69e3",
@@ -4729,8 +4728,7 @@
       "commute": "邻近区·通勤较便",
       "near": true,
       "browser": true,
-      "advice": "结论：可尝试。匹配：邻近区·通勤较便。风险：面议薪资需点开原链接确认；需面试核实薪资、排课和销售KPI。投：英语教师。",
-      "advice_source": "rule"
+      "advice": "结论：可尝试。匹配：邻近区·通勤较便。风险：面议薪资需点开原链接确认；需面试核实薪资、排课和销售KPI。投：英语教师。"
     },
     {
       "jobId": "BOSS-8e53ccb7a292",
@@ -4768,8 +4766,7 @@
       "commute": "同区·通勤近（万柏林）",
       "near": true,
       "browser": true,
-      "advice": "结论：谨慎。匹配：同区·通勤近（万柏林）。风险：面议薪资需点开原链接确认；高中岗位，需核实教资学段要求。投：英语教师。",
-      "advice_source": "rule"
+      "advice": "结论：谨慎。匹配：同区·通勤近（万柏林）。风险：面议薪资需点开原链接确认；高中岗位，需核实教资学段要求。投：英语教师。"
     },
     {
       "jobId": "BOSS-af950c2d0d5f",
@@ -4804,8 +4801,7 @@
       "commute": "跨区·市中心通勤",
       "near": false,
       "browser": true,
-      "advice": "结论：谨慎。匹配：经验年限匹配。风险：面议薪资需点开原链接确认；兼职/非全职，需核实。投：英语教师。",
-      "advice_source": "rule"
+      "advice": "结论：谨慎。匹配：经验年限匹配。风险：面议薪资需点开原链接确认；兼职/非全职，需核实。投：英语教师。"
     },
     {
       "jobId": "BOSS-f79d5e849d9f",
@@ -4842,8 +4838,7 @@
       "commute": "邻近区·通勤较便",
       "near": true,
       "browser": true,
-      "advice": "结论：可尝试。匹配：邻近区·通勤较便。风险：面议薪资需点开原链接确认；高中岗位，需核实教资学段要求。投：英语教师。",
-      "advice_source": "rule"
+      "advice": "结论：可尝试。匹配：邻近区·通勤较便。风险：面议薪资需点开原链接确认；高中岗位，需核实教资学段要求。投：英语教师。"
     },
     {
       "jobId": "BOSS-7ba9b503ac21",
@@ -4878,8 +4873,7 @@
       "commute": "邻近区·通勤较便",
       "near": true,
       "browser": true,
-      "advice": "结论：可尝试。匹配：邻近区·通勤较便。风险：面议薪资需点开原链接确认；需面试核实薪资、排课和销售KPI。投：英语教师。",
-      "advice_source": "rule"
+      "advice": "结论：可尝试。匹配：邻近区·通勤较便。风险：面议薪资需点开原链接确认；需面试核实薪资、排课和销售KPI。投：英语教师。"
     },
     {
       "jobId": "BOSS-0d6dedc12db8",
@@ -4915,8 +4909,7 @@
       "commute": "邻近区·通勤较便",
       "near": true,
       "browser": true,
-      "advice": "结论：可尝试。匹配：邻近区·通勤较便。风险：面议薪资需点开原链接确认；需面试核实薪资、排课和销售KPI。投：英语教师。",
-      "advice_source": "rule"
+      "advice": "结论：可尝试。匹配：邻近区·通勤较便。风险：面议薪资需点开原链接确认；需面试核实薪资、排课和销售KPI。投：英语教师。"
     },
     {
       "jobId": "BOSS-97c376159744",
@@ -4953,8 +4946,7 @@
       "commute": "地点需在原链接核对",
       "near": false,
       "browser": true,
-      "advice": "结论：谨慎。匹配：初中英语教学经验对口。风险：面议薪资需点开原链接确认；经验年限要求偏高。投：英语教师。",
-      "advice_source": "rule"
+      "advice": "结论：谨慎。匹配：初中英语教学经验对口。风险：面议薪资需点开原链接确认；经验年限要求偏高。投：英语教师。"
     },
     {
       "jobId": "BOSS-29cee1f8e028",
@@ -4990,8 +4982,7 @@
       "commute": "邻近区·通勤较便",
       "near": true,
       "browser": true,
-      "advice": "结论：建议投递。匹配：邻近区·通勤较便。风险：面议薪资需点开原链接确认；需面试核实薪资、排课和销售KPI。投：英语教师。",
-      "advice_source": "rule"
+      "advice": "结论：建议投递。匹配：邻近区·通勤较便。风险：面议薪资需点开原链接确认；需面试核实薪资、排课和销售KPI。投：英语教师。"
     },
     {
       "jobId": "BOSS-1b928cc3b78d",
@@ -5026,8 +5017,7 @@
       "commute": "邻近区·通勤较便",
       "near": true,
       "browser": true,
-      "advice": "结论：可尝试。匹配：邻近区·通勤较便。风险：面议薪资需点开原链接确认；需面试核实薪资、排课和销售KPI。投：英语教师。",
-      "advice_source": "rule"
+      "advice": "结论：可尝试。匹配：邻近区·通勤较便。风险：面议薪资需点开原链接确认；需面试核实薪资、排课和销售KPI。投：英语教师。"
     },
     {
       "jobId": "BOSS-00715a6031bb",
@@ -5061,8 +5051,7 @@
       "commute": "邻近区·通勤较便",
       "near": true,
       "browser": true,
-      "advice": "结论：可尝试。匹配：邻近区·通勤较便。风险：面议薪资需点开原链接确认；需面试核实薪资、排课和销售KPI。投：英语教师。",
-      "advice_source": "rule"
+      "advice": "结论：可尝试。匹配：邻近区·通勤较便。风险：面议薪资需点开原链接确认；需面试核实薪资、排课和销售KPI。投：英语教师。"
     },
     {
       "jobId": "BOSS-58ddeac2fd5d",
@@ -5099,8 +5088,7 @@
       "commute": "邻近区·通勤较便",
       "near": true,
       "browser": true,
-      "advice": "结论：可尝试。匹配：邻近区·通勤较便。风险：面议薪资需点开原链接确认；经验年限要求偏高。投：英语教师。",
-      "advice_source": "rule"
+      "advice": "结论：可尝试。匹配：邻近区·通勤较便。风险：面议薪资需点开原链接确认；经验年限要求偏高。投：英语教师。"
     },
     {
       "jobId": "BOSS-11ea76a4c19d",
@@ -5136,8 +5124,7 @@
       "commute": "地点需在原链接核对",
       "near": false,
       "browser": true,
-      "advice": "结论：谨慎。匹配：本科匹配。风险：面议薪资需点开原链接确认；经验年限要求偏高。投：英语教师。",
-      "advice_source": "rule"
+      "advice": "结论：谨慎。匹配：本科匹配。风险：面议薪资需点开原链接确认；经验年限要求偏高。投：英语教师。"
     },
     {
       "jobId": "BOSS-b833631e3c8b",
@@ -5172,8 +5159,7 @@
       "commute": "邻近区·通勤较便",
       "near": true,
       "browser": true,
-      "advice": "结论：建议投递。匹配：邻近区·通勤较便。风险：面议薪资需点开原链接确认；需面试核实薪资、排课和销售KPI。投：英语督导学管师。",
-      "advice_source": "rule"
+      "advice": "结论：建议投递。匹配：邻近区·通勤较便。风险：面议薪资需点开原链接确认；需面试核实薪资、排课和销售KPI。投：英语督导学管师。"
     },
     {
       "jobId": "BOSS-5ad51ee94b09",
@@ -5208,8 +5194,7 @@
       "commute": "邻近区·通勤较便",
       "near": true,
       "browser": true,
-      "advice": "结论：建议投递。匹配：邻近区·通勤较便。风险：面议薪资需点开原链接确认；需面试核实薪资、排课和销售KPI。投：英语督导学管师。",
-      "advice_source": "rule"
+      "advice": "结论：建议投递。匹配：邻近区·通勤较便。风险：面议薪资需点开原链接确认；需面试核实薪资、排课和销售KPI。投：英语督导学管师。"
     },
     {
       "jobId": "BOSS-c148510b8442",
@@ -5244,8 +5229,7 @@
       "commute": "邻近区·通勤较便",
       "near": true,
       "browser": true,
-      "advice": "结论：建议投递。匹配：邻近区·通勤较便。风险：面议薪资需点开原链接确认；需面试核实薪资、排课和销售KPI。投：英语督导学管师。",
-      "advice_source": "rule"
+      "advice": "结论：建议投递。匹配：邻近区·通勤较便。风险：面议薪资需点开原链接确认；需面试核实薪资、排课和销售KPI。投：英语督导学管师。"
     },
     {
       "jobId": "BOSS-058eaf73dde1",
@@ -5279,8 +5263,7 @@
       "commute": "邻近区·通勤较便",
       "near": true,
       "browser": true,
-      "advice": "结论：可尝试。匹配：邻近区·通勤较便。风险：面议薪资需点开原链接确认；需面试核实薪资、排课和销售KPI。投：英语督导学管师。",
-      "advice_source": "rule"
+      "advice": "结论：可尝试。匹配：邻近区·通勤较便。风险：面议薪资需点开原链接确认；需面试核实薪资、排课和销售KPI。投：英语督导学管师。"
     },
     {
       "jobId": "BOSS-6abc2efbc719",
@@ -5313,8 +5296,7 @@
       "commute": "跨区·市中心通勤",
       "near": false,
       "browser": true,
-      "advice": "结论：可尝试。匹配：经验年限匹配。风险：面议薪资需点开原链接确认；需面试核实薪资、排课和销售KPI。投：英语督导学管师。",
-      "advice_source": "rule"
+      "advice": "结论：可尝试。匹配：经验年限匹配。风险：面议薪资需点开原链接确认；需面试核实薪资、排课和销售KPI。投：英语督导学管师。"
     },
     {
       "jobId": "BOSS-e219fbe7a887",
@@ -5348,8 +5330,7 @@
       "commute": "跨区·市中心通勤",
       "near": false,
       "browser": true,
-      "advice": "结论：可尝试。匹配：本科匹配。风险：面议薪资需点开原链接确认；需面试核实薪资、排课和销售KPI。投：英语督导学管师。",
-      "advice_source": "rule"
+      "advice": "结论：可尝试。匹配：本科匹配。风险：面议薪资需点开原链接确认；需面试核实薪资、排课和销售KPI。投：英语督导学管师。"
     },
     {
       "jobId": "BOSS-ce29cd4b7e18",
@@ -5383,8 +5364,7 @@
       "commute": "邻近区·通勤较便",
       "near": true,
       "browser": true,
-      "advice": "结论：可尝试。匹配：邻近区·通勤较便。风险：面议薪资需点开原链接确认；需面试核实薪资、排课和销售KPI。投：英语督导学管师。",
-      "advice_source": "rule"
+      "advice": "结论：可尝试。匹配：邻近区·通勤较便。风险：面议薪资需点开原链接确认；需面试核实薪资、排课和销售KPI。投：英语督导学管师。"
     },
     {
       "jobId": "BOSS-acbbea798c97",
@@ -5421,8 +5401,7 @@
       "commute": "邻近区·通勤较便",
       "near": true,
       "browser": true,
-      "advice": "结论：可尝试。匹配：邻近区·通勤较便。风险：面议薪资需点开原链接确认；可能附销售/续费KPI，面试须问清。投：英语督导学管师。",
-      "advice_source": "rule"
+      "advice": "结论：可尝试。匹配：邻近区·通勤较便。风险：面议薪资需点开原链接确认；可能附销售/续费KPI，面试须问清。投：英语督导学管师。"
     },
     {
       "jobId": "BOSS-2faee5014722",
@@ -5455,8 +5434,7 @@
       "commute": "跨区·市中心通勤",
       "near": false,
       "browser": true,
-      "advice": "结论：可尝试。匹配：经验年限匹配。风险：面议薪资需点开原链接确认；需面试核实薪资、排课和销售KPI。投：英语督导学管师。",
-      "advice_source": "rule"
+      "advice": "结论：可尝试。匹配：经验年限匹配。风险：面议薪资需点开原链接确认；需面试核实薪资、排课和销售KPI。投：英语督导学管师。"
     },
     {
       "jobId": "BOSS-ea0fe97ea9b4",
@@ -5490,8 +5468,7 @@
       "commute": "邻近区·通勤较便",
       "near": true,
       "browser": true,
-      "advice": "结论：可尝试。匹配：邻近区·通勤较便。风险：面议薪资需点开原链接确认；需面试核实薪资、排课和销售KPI。投：英语督导学管师。",
-      "advice_source": "rule"
+      "advice": "结论：可尝试。匹配：邻近区·通勤较便。风险：面议薪资需点开原链接确认；需面试核实薪资、排课和销售KPI。投：英语督导学管师。"
     },
     {
       "jobId": "BOSS-cd955f95d613",
@@ -5525,8 +5502,7 @@
       "commute": "跨区·市中心通勤",
       "near": false,
       "browser": true,
-      "advice": "结论：可尝试。匹配：本科匹配。风险：面议薪资需点开原链接确认；需面试核实薪资、排课和销售KPI。投：英语督导学管师。",
-      "advice_source": "rule"
+      "advice": "结论：可尝试。匹配：本科匹配。风险：面议薪资需点开原链接确认；需面试核实薪资、排课和销售KPI。投：英语督导学管师。"
     },
     {
       "jobId": "BOSS-117bb81af659",
@@ -5561,8 +5537,7 @@
       "commute": "邻近区·通勤较便",
       "near": true,
       "browser": true,
-      "advice": "结论：建议投递。匹配：邻近区·通勤较便。风险：面议薪资需点开原链接确认；需面试核实薪资、排课和销售KPI。投：英语督导学管师。",
-      "advice_source": "rule"
+      "advice": "结论：建议投递。匹配：邻近区·通勤较便。风险：面议薪资需点开原链接确认；需面试核实薪资、排课和销售KPI。投：英语督导学管师。"
     },
     {
       "jobId": "BOSS-7c0466de5b85",
@@ -5597,8 +5572,7 @@
       "commute": "同区·通勤近（万柏林）",
       "near": true,
       "browser": true,
-      "advice": "结论：建议投递。匹配：同区·通勤近（万柏林）。风险：面议薪资需点开原链接确认；需面试核实薪资、排课和销售KPI。投：英语督导学管师。",
-      "advice_source": "rule"
+      "advice": "结论：建议投递。匹配：同区·通勤近（万柏林）。风险：面议薪资需点开原链接确认；需面试核实薪资、排课和销售KPI。投：英语督导学管师。"
     },
     {
       "jobId": "BOSS-f36d93b09389",
@@ -5633,8 +5607,7 @@
       "commute": "同区·通勤近（万柏林）",
       "near": true,
       "browser": true,
-      "advice": "结论：建议投递。匹配：同区·通勤近（万柏林）。风险：面议薪资需点开原链接确认；需面试核实薪资、排课和销售KPI。投：英语督导学管师。",
-      "advice_source": "rule"
+      "advice": "结论：建议投递。匹配：同区·通勤近（万柏林）。风险：面议薪资需点开原链接确认；需面试核实薪资、排课和销售KPI。投：英语督导学管师。"
     },
     {
       "jobId": "BOSS-d12c78f53291",
@@ -5668,8 +5641,7 @@
       "commute": "同区·通勤近（万柏林）",
       "near": true,
       "browser": true,
-      "advice": "结论：建议投递。匹配：同区·通勤近（万柏林）。风险：面议薪资需点开原链接确认；需面试核实薪资、排课和销售KPI。投：英语督导学管师。",
-      "advice_source": "rule"
+      "advice": "结论：建议投递。匹配：同区·通勤近（万柏林）。风险：面议薪资需点开原链接确认；需面试核实薪资、排课和销售KPI。投：英语督导学管师。"
     },
     {
       "jobId": "BOSS-52f94df7f32b",
@@ -5703,8 +5675,7 @@
       "commute": "跨区·市中心通勤",
       "near": false,
       "browser": true,
-      "advice": "结论：可尝试。匹配：本科匹配。风险：面议薪资需点开原链接确认；需面试核实薪资、排课和销售KPI。投：英语督导学管师。",
-      "advice_source": "rule"
+      "advice": "结论：可尝试。匹配：本科匹配。风险：面议薪资需点开原链接确认；需面试核实薪资、排课和销售KPI。投：英语督导学管师。"
     },
     {
       "jobId": "BOSS-b5a72783ec6a",
@@ -5739,8 +5710,7 @@
       "commute": "邻近区·通勤较便",
       "near": true,
       "browser": true,
-      "advice": "结论：建议投递。匹配：邻近区·通勤较便。风险：面议薪资需点开原链接确认；需面试核实薪资、排课和销售KPI。投：英语督导学管师。",
-      "advice_source": "rule"
+      "advice": "结论：建议投递。匹配：邻近区·通勤较便。风险：面议薪资需点开原链接确认；需面试核实薪资、排课和销售KPI。投：英语督导学管师。"
     },
     {
       "jobId": "BOSS-fc0597fcc6f9",
@@ -5774,7 +5744,225 @@
       "commute": "跨区·市中心通勤",
       "near": false,
       "browser": true,
-      "advice": "结论：可尝试。匹配：本科匹配。风险：面议薪资需点开原链接确认；需面试核实薪资、排课和销售KPI。投：英语督导学管师。",
+      "advice": "结论：可尝试。匹配：本科匹配。风险：面议薪资需点开原链接确认；需面试核实薪资、排课和销售KPI。投：英语督导学管师。"
+    },
+    {
+      "jobId": "40865303815",
+      "title": "幼儿园项目英语老师",
+      "company": "太原牧羊人教育科技有限公司",
+      "salary": "8000-10000元",
+      "district": "万柏林 长风西街",
+      "education": "本科",
+      "experience": "1-3年",
+      "industry": "课外培训与资格考试",
+      "companySize": "20人以下",
+      "tags": [
+        "线下授课",
+        "学前教育"
+      ],
+      "publishTime": "2026-12-28 19:53:12",
+      "url": "https://www.zhaopin.com/jobdetail/CC705951420J40865303815.htm",
+      "role": "督导/学管",
+      "score": 80,
+      "plus": [
+        "同区·通勤近（万柏林）"
+      ],
+      "risks": [
+        "幼儿园岗位，需核实幼教资格"
+      ],
+      "resume": "英语督导学管师",
+      "keyword": "英语老师",
+      "source": "智联招聘",
+      "first_seen": "2026-12-29",
+      "last_seen": "2026-12-29",
+      "live": true,
+      "commute": "同区·通勤近（万柏林）",
+      "near": true,
+      "advice": "结论：可尝试。匹配：同区·通勤近（万柏林）。风险：幼儿园岗位，需核实幼教资格。投：英语督导学管师。",
+      "advice_source": "rule"
+    },
+    {
+      "jobId": "421512607",
+      "title": "展演课英语老师（高薪资+五险一金+含餐培训）",
+      "company": "太原市杏花岭区美鸥教育培训学校",
+      "salary": "7000-10000元",
+      "district": "杏花岭 三桥",
+      "education": "本科",
+      "experience": "经验不限",
+      "industry": "课外培训与资格考试",
+      "companySize": "20-99人",
+      "tags": [
+        "学前教育",
+        "小学教育",
+        "线下授课"
+      ],
+      "publishTime": "2026-06-26 16:03:03",
+      "url": "https://www.zhaopin.com/jobdetail/CC201844221J00421512607.htm",
+      "role": "督导/学管",
+      "score": 75,
+      "plus": [
+        "助教带训经验对口"
+      ],
+      "risks": [
+        "幼儿园岗位，需核实幼教资格"
+      ],
+      "resume": "英语督导学管师",
+      "keyword": "英语老师",
+      "source": "智联招聘",
+      "first_seen": "2026-12-29",
+      "last_seen": "2026-12-29",
+      "live": true,
+      "commute": "跨区·市中心通勤",
+      "near": false,
+      "advice": "结论：可尝试。匹配：助教带训经验对口。风险：幼儿园岗位，需核实幼教资格。投：英语督导学管师。",
+      "advice_source": "rule"
+    },
+    {
+      "jobId": "40950764315",
+      "title": "英语教师(雅思托福/考研/基础/KET/PET)",
+      "company": "太原市新航道培训学校有限公司",
+      "salary": "6000-12000元",
+      "district": "小店 平阳路",
+      "education": "硕士",
+      "experience": "1-3年",
+      "industry": "课外培训与资格考试",
+      "companySize": "10000人以上",
+      "tags": [
+        "雅思",
+        "托福",
+        "线下授课",
+        "英语专业八级",
+        "IELTS雅思",
+        "TOEFL托福"
+      ],
+      "publishTime": "2026-06-22 17:44:30",
+      "url": "https://www.zhaopin.com/jobdetail/CC841727630J40950764315.htm",
+      "role": "督导/学管",
+      "score": 75,
+      "plus": [
+        "邻近区·通勤较便"
+      ],
+      "risks": [
+        "附加语言证书/成绩要求需核实"
+      ],
+      "resume": "英语督导学管师",
+      "keyword": "英语教师",
+      "source": "智联招聘",
+      "first_seen": "2026-12-29",
+      "last_seen": "2026-12-29",
+      "live": true,
+      "commute": "邻近区·通勤较便",
+      "near": true,
+      "advice": "结论：可尝试。匹配：邻近区·通勤较便。风险：附加语言证书/成绩要求需核实。投：英语督导学管师。",
+      "advice_source": "rule"
+    },
+    {
+      "jobId": "40770224706",
+      "title": "教学教务主管",
+      "company": "山西蜗牛学府教育科技有限公司",
+      "salary": "8000-15000元",
+      "district": "小店 平阳路",
+      "education": "本科",
+      "experience": "5-10年",
+      "industry": "课外培训与资格考试",
+      "companySize": "100-299人",
+      "tags": [
+        "教务管理",
+        "课程安排",
+        "学籍管理"
+      ],
+      "publishTime": "2026-12-29 10:55:15",
+      "url": "https://www.zhaopin.com/jobdetail/CCL1281782800J40770224706.htm",
+      "role": "英语教师",
+      "score": 73,
+      "plus": [
+        "邻近区·通勤较便"
+      ],
+      "risks": [],
+      "resume": "英语教师",
+      "keyword": "教务管理",
+      "source": "智联招聘",
+      "first_seen": "2026-12-29",
+      "last_seen": "2026-12-29",
+      "live": true,
+      "commute": "邻近区·通勤较便",
+      "near": true,
+      "advice": "结论：谨慎。匹配：邻近区·通勤较便。风险：需面试核实薪资、排课和销售KPI。投：英语教师。",
+      "advice_source": "rule"
+    },
+    {
+      "jobId": "BOSS-c60579a88ae1",
+      "title": "教学主管",
+      "company": "小达尔文",
+      "salary": "面议（详见平台）",
+      "district": "太原（地点详见平台）",
+      "education": "",
+      "experience": "",
+      "industry": "",
+      "companySize": "",
+      "tags": [
+        "太原",
+        "1-3年",
+        "大专",
+        "培训机构",
+        "团队管理经验"
+      ],
+      "publishTime": "",
+      "url": "https://www.zhipin.com/job_detail/e61bdaa3da2da8140nRz3tm7FldV.html",
+      "role": "英语教师",
+      "score": 77,
+      "plus": [
+        "助教带训经验对口",
+        "经验年限匹配"
+      ],
+      "risks": [],
+      "resume": "英语教师",
+      "keyword": "BOSS太原首页",
+      "source": "BOSS直聘",
+      "first_seen": "2026-12-29",
+      "last_seen": "2026-12-29",
+      "live": true,
+      "commute": "地点需在原链接核对",
+      "near": false,
+      "advice": "结论：可尝试。匹配：助教带训经验对口。风险：面议薪资需点开原链接确认；需面试核实薪资、排课和销售KPI。投：英语教师。",
+      "advice_source": "rule"
+    },
+    {
+      "jobId": "BOSS-911c4012c942",
+      "title": "学科班主任",
+      "company": "学能教育",
+      "salary": "面议（详见平台）",
+      "district": "太原（地点详见平台）",
+      "education": "",
+      "experience": "",
+      "industry": "",
+      "companySize": "",
+      "tags": [
+        "太原",
+        "1-3年",
+        "本科",
+        "培训机构",
+        "线下教育"
+      ],
+      "publishTime": "",
+      "url": "https://www.zhipin.com/job_detail/94a15bc4465e30e003R40tS-EVVS.html",
+      "role": "英语教师",
+      "score": 79,
+      "plus": [
+        "本科匹配",
+        "助教带训经验对口",
+        "经验年限匹配"
+      ],
+      "risks": [],
+      "resume": "英语教师",
+      "keyword": "BOSS太原首页",
+      "source": "BOSS直聘",
+      "first_seen": "2026-12-29",
+      "last_seen": "2026-12-29",
+      "live": true,
+      "commute": "地点需在原链接核对",
+      "near": false,
+      "advice": "结论：可尝试。匹配：本科匹配。风险：面议薪资需点开原链接确认；需面试核实薪资、排课和销售KPI。投：英语教师。",
       "advice_source": "rule"
     }
   ]
