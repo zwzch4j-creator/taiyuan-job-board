@@ -1,16 +1,16 @@
 {
-  "date": "2026-12-29",
-  "generated_at": "2026-12-29 11:01:29",
+  "date": "2026-12-30",
+  "generated_at": "2026-12-30 09:50:05",
   "source": "智联招聘移动端（太原全量关键词）+ BOSS直聘（公开推荐位 + 浏览器登录态）",
   "home": "太原理工大学长风住宅小区",
   "source_counts": {
-    "智联招聘": 104,
-    "BOSS直聘": 42
+    "智联招聘": 106,
+    "BOSS直聘": 5
   },
-  "near_count": 92,
+  "near_count": 65,
   "manual_count": 0,
-  "browser_count": 39,
-  "advice_count": 146,
+  "browser_count": 0,
+  "advice_count": 111,
   "keywords": [
     "英语老师",
     "英语教师",
@@ -22,8 +22,8 @@
     "英语助教",
     "少儿英语"
   ],
-  "today_count": 146,
-  "new_count": 36,
-  "history_count": 165,
+  "today_count": 111,
+  "new_count": 13,
+  "history_count": 178,
   "fetch_errors": 0
 }
