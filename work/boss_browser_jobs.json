@@ -1,14 +1,14 @@
 {
-  "scraped_at": "2026-12-29 10:23:33",
+  "scraped_at": "2026-12-30 16:55:22",
   "source": "BOSS直聘（浏览器登录态）",
   "city": "太原",
   "cityCode": "101100100",
   "keywords": [
-    "英语老师",
-    "英语教师",
-    "初中英语",
-    "学习管理师",
-    "学管师"
+    "英语督导",
+    "教务管理",
+    "英语助教",
+    "少儿英语",
+    "英语老师"
   ],
   "pages": 1,
   "jobs": [
@@ -22,7 +22,31 @@
       "company": "山西云欣欣留学服务",
       "district": "太原·小店区·北营",
       "salary": "面议（详见BOSS）",
-      "keyword": "英语教师"
+      "keyword": "英语督导"
+    },
+    {
+      "title": "线上兼职英语翻译（口语）",
+      "url": "https://www.zhipin.com/job_detail/4901cbdfccf878390n1939-_F1dU.html",
+      "tags": [
+        "经验不限",
+        "大专"
+      ],
+      "company": "北京京辰市场咨询",
+      "district": "太原·万柏林区·千峰",
+      "salary": "面议（详见BOSS）",
+      "keyword": "英语督导"
+    },
+    {
+      "title": "兼职线上英语单词陪练（居家办公灵活排课）",
+      "url": "https://www.zhipin.com/job_detail/bca3400765af705e0n1y3t26EFBW.html",
+      "tags": [
+        "经验不限",
+        "本科"
+      ],
+      "company": "高顿教育集团",
+      "district": "太原·迎泽区·老军营",
+      "salary": "面议（详见BOSS）",
+      "keyword": "英语督导"
     },
     {
       "title": "小学英语老师",
@@ -34,31 +58,127 @@
       "company": "华英教育培训学校",
       "district": "太原·杏花岭区·解放路",
       "salary": "面议（详见BOSS）",
-      "keyword": "英语教师"
+      "keyword": "英语督导"
     },
     {
-      "title": "一对一托管英语教师（初中方向）(J57161)",
-      "url": "https://www.zhipin.com/job_detail/86663b62507768b903x-2d-_GVJQ.html",
+      "title": "学习机英语教师（初中方向）(J51845)",
+      "url": "https://www.zhipin.com/job_detail/f62907b282e40fca0nR43tS-EFpW.html",
       "tags": [
-        "1-3年",
+        "经验不限",
         "本科"
       ],
       "company": "新东方",
       "district": "太原·小店区·亲贤北街",
       "salary": "面议（详见BOSS）",
-      "keyword": "英语教师"
+      "keyword": "英语督导"
     },
     {
-      "title": "教师+六险一金+无经验可培养+双休",
-      "url": "https://www.zhipin.com/job_detail/89f48d1a936b861c0n142dS4E1JT.html",
+      "title": "飞行督导（太原）",
+      "url": "https://www.zhipin.com/job_detail/992346a439d375fd0nJ_2di9GVtQ.html",
+      "tags": [
+        "3-5年",
+        "学历不限"
+      ],
+      "company": "开仁信息",
+      "district": "太原·小店区·学府街",
+      "salary": "面议（详见BOSS）",
+      "keyword": "英语督导"
+    },
+    {
+      "title": "巡店督导（晋中 吕梁 大同 忻州市场）",
+      "url": "https://www.zhipin.com/job_detail/f50db253d4e58f730nN93dm_GFdS.html",
+      "tags": [
+        "1-3年",
+        "大专"
+      ],
+      "company": "鸣鸣很忙集团",
+      "district": "太原·万柏林区·下元",
+      "salary": "面议（详见BOSS）",
+      "keyword": "英语督导"
+    },
+    {
+      "title": "山西营运督导",
+      "url": "https://www.zhipin.com/job_detail/f090ed788d60b14d0n1y3d-0GVZQ.html",
+      "tags": [
+        "3-5年",
+        "大专"
+      ],
+      "company": "野人先生",
+      "district": "太原·小店区·亲贤北街",
+      "salary": "面议（详见BOSS）",
+      "keyword": "英语督导"
+    },
+    {
+      "title": "tiktok英语带货主播",
+      "url": "https://www.zhipin.com/job_detail/0d3f74e56940d6fc0n1y39u9GFZV.html",
+      "tags": [
+        "经验不限",
+        "学历不限"
+      ],
+      "company": "太原市娜诺珠宝",
+      "district": "太原·万柏林区·漪汾街",
+      "salary": "面议（详见BOSS）",
+      "keyword": "英语督导"
+    },
+    {
+      "title": "英/语教/师",
+      "url": "https://www.zhipin.com/job_detail/eceabc915886f2450n1y0ti-FVBS.html",
+      "tags": [
+        "在校/应届",
+        "大专"
+      ],
+      "company": "太原博渊",
+      "district": "太原·迎泽区·青年路",
+      "salary": "面议（详见BOSS）",
+      "keyword": "英语督导"
+    },
+    {
+      "title": "【时薪优厚｜居家办公】线上英语口语老师",
+      "url": "https://www.zhipin.com/job_detail/db72fd08fcfbe53103x93NW9F1ZS.html",
       "tags": [
         "经验不限",
         "本科"
       ],
-      "company": "高途",
-      "district": "太原·万柏林区·下元",
+      "company": "久趣教育科技",
+      "district": "太原·杏花岭区·北大街",
       "salary": "面议（详见BOSS）",
-      "keyword": "英语教师"
+      "keyword": "英语督导"
+    },
+    {
+      "title": "督导/巡店（山西）",
+      "url": "https://www.zhipin.com/job_detail/07bf89302374fb010nB63Ni5FFNZ.html",
+      "tags": [
+        "1-3年",
+        "大专"
+      ],
+      "company": "万辰集团",
+      "district": "太原·小店区·坞城路",
+      "salary": "面议（详见BOSS）",
+      "keyword": "英语督导"
+    },
+    {
+      "title": "医务督导部经理",
+      "url": "https://www.zhipin.com/job_detail/6bedf2c38fa833640n1y3Nu-GVdZ.html",
+      "tags": [
+        "5-10年",
+        "大专"
+      ],
+      "company": "鸣岐医疗",
+      "district": "太原",
+      "salary": "面议（详见BOSS）",
+      "keyword": "英语督导"
+    },
+    {
+      "title": "英语老师",
+      "url": "https://www.zhipin.com/job_detail/96540ecb2afad5d90nN_2dm5E1pS.html",
+      "tags": [
+        "1-3年",
+        "本科"
+      ],
+      "company": "励步",
+      "district": "太原·小店区·体育路",
+      "salary": "面议（详见BOSS）",
+      "keyword": "英语督导"
     },
     {
       "title": "【急聘】高中英语老师",
@@ -70,247 +190,7 @@
       "company": "山西晋润教育集团",
       "district": "太原·小店区·昌盛西街",
       "salary": "面议（详见BOSS）",
-      "keyword": "英语教师"
-    },
-    {
-      "title": "高中英语兼职教师",
-      "url": "https://www.zhipin.com/job_detail/c97baeb7fd4011110nx_3dm8ElJT.html",
-      "tags": [
-        "经验不限",
-        "本科"
-      ],
-      "company": "山西数题高科技",
-      "district": "太原·万柏林区·下元",
-      "salary": "面议（详见BOSS）",
-      "keyword": "英语教师"
-    },
-    {
-      "title": "线上兼职英语老师",
-      "url": "https://www.zhipin.com/job_detail/540dfe191979c5211HJ62Nu1EFZR.html",
-      "tags": [
-        "经验不限",
-        "大专"
-      ],
-      "company": "冠攻略",
-      "district": "太原·杏花岭区·胜利街",
-      "salary": "面议（详见BOSS）",
-      "keyword": "英语教师"
-    },
-    {
-      "title": "迎泽区兼职各科课后服务教师--有课件教案",
-      "url": "https://www.zhipin.com/job_detail/a0d42e649cee3e890nJ40924GFJW.html",
-      "tags": [
-        "1-3年",
-        "大专"
-      ],
-      "company": "好多素教",
-      "district": "太原·迎泽区·老军营",
-      "salary": "面议（详见BOSS）",
-      "keyword": "英语教师"
-    },
-    {
-      "title": "英语老师（接受无经验）",
-      "url": "https://www.zhipin.com/job_detail/95775cb10d370c7d0n153tW0FlZV.html",
-      "tags": [
-        "经验不限",
-        "本科"
-      ],
-      "company": "太原市纽伯瑞培训",
-      "district": "太原·小店区·长风街",
-      "salary": "面议（详见BOSS）",
-      "keyword": "英语教师"
-    },
-    {
-      "title": "初高中英语老师",
-      "url": "https://www.zhipin.com/job_detail/616d5bc231a473591XFz3ti1E1JQ.html",
-      "tags": [
-        "经验不限",
-        "本科"
-      ],
-      "company": "龙文教育",
-      "district": "太原·小店区·并州路",
-      "salary": "面议（详见BOSS）",
-      "keyword": "英语教师"
-    },
-    {
-      "title": "3~6岁英文老师",
-      "url": "https://www.zhipin.com/job_detail/2d4bbeeb769533960nd-3967GFJU.html",
-      "tags": [
-        "1-3年",
-        "本科"
-      ],
-      "company": "太原斐然成章教育咨询",
-      "district": "太原·小店区·亲贤北街",
-      "salary": "面议（详见BOSS）",
-      "keyword": "英语教师"
-    },
-    {
-      "title": "Foreign English teacher",
-      "url": "https://www.zhipin.com/job_detail/760780ee6527ccdf0n1909W1EldV.html",
-      "tags": [
-        "1-3年",
-        "本科"
-      ],
-      "company": "中提朝阳教育",
-      "district": "太原·小店区·亲贤北街",
-      "salary": "面议（详见BOSS）",
-      "keyword": "英语教师"
-    },
-    {
-      "title": "英语教师",
-      "url": "https://www.zhipin.com/job_detail/c5a864ffcba4aeec3nN52t29EVA~.html",
-      "tags": [
-        "经验不限",
-        "本科"
-      ],
-      "company": "景华学校",
-      "district": "太原",
-      "salary": "面议（详见BOSS）",
-      "keyword": "英语教师"
-    },
-    {
-      "title": "小学英语老师",
-      "url": "https://www.zhipin.com/job_detail/70b86cc3abb471220nxz3ty6GFNV.html",
-      "tags": [
-        "1-3年",
-        "本科"
-      ],
-      "company": "太原比邻科技有限公司",
-      "district": "太原·小店区·亲贤北街",
-      "salary": "面议（详见BOSS）",
-      "keyword": "英语教师"
-    },
-    {
-      "title": "少儿 英语教师（可接受应届毕业生）",
-      "url": "https://www.zhipin.com/job_detail/0007607178b7397203V929u4FVdS.html",
-      "tags": [
-        "经验不限",
-        "本科"
-      ],
-      "company": "心瑞校区",
-      "district": "太原·迎泽区·双塔",
-      "salary": "面议（详见BOSS）",
-      "keyword": "英语教师"
-    },
-    {
-      "title": "小学 初中 英语老师/助教",
-      "url": "https://www.zhipin.com/job_detail/932cf40f9e66eac60nx52dm7FVFV.html",
-      "tags": [
-        "经验不限",
-        "大专"
-      ],
-      "company": "太原市小店区乐学...",
-      "district": "太原·小店区·北营",
-      "salary": "面议（详见BOSS）",
-      "keyword": "初中英语"
-    },
-    {
-      "title": "一对一英语教师（初中方向）",
-      "url": "https://www.zhipin.com/job_detail/2e5853d09280b83003x_3tq-EFJV.html",
-      "tags": [
-        "经验不限",
-        "本科"
-      ],
-      "company": "新东方",
-      "district": "太原·小店区·亲贤北街",
-      "salary": "面议（详见BOSS）",
-      "keyword": "初中英语"
-    },
-    {
-      "title": "兼职初中数学老师",
-      "url": "https://www.zhipin.com/job_detail/65d8ea51ffdb646f0n1_0t24ElRT.html",
-      "tags": [
-        "经验不限",
-        "学历不限"
-      ],
-      "company": "山西青年人才服务",
-      "district": "太原·小店区·北营",
-      "salary": "面议（详见BOSS）",
-      "keyword": "初中英语"
-    },
-    {
-      "title": "兼职初中英语老师",
-      "url": "https://www.zhipin.com/job_detail/52654f91a06bd24b0n1y3Ni4EVBQ.html",
-      "tags": [
-        "5-10年",
-        "硕士"
-      ],
-      "company": "太原华若鑫教育",
-      "district": "太原",
-      "salary": "面议（详见BOSS）",
-      "keyword": "初中英语"
-    },
-    {
-      "title": "初中英语全职教师",
-      "url": "https://www.zhipin.com/job_detail/9adca8f5afa3006d1Hd73d65FVdU.html",
-      "tags": [
-        "1-3年",
-        "本科"
-      ],
-      "company": "博铭成长中心",
-      "district": "太原·小店区·真武路",
-      "salary": "面议（详见BOSS）",
-      "keyword": "初中英语"
-    },
-    {
-      "title": "兼职初中数学老师",
-      "url": "https://www.zhipin.com/job_detail/6330c224f647d7f50n1-3Nu4FlZW.html",
-      "tags": [
-        "1-3年",
-        "本科"
-      ],
-      "company": "鼎岸考研",
-      "district": "太原·小店区·学府街",
-      "salary": "面议（详见BOSS）",
-      "keyword": "初中英语"
-    },
-    {
-      "title": "初中英语老师",
-      "url": "https://www.zhipin.com/job_detail/c46f9f7ac5c09fda0n143du0FVpR.html",
-      "tags": [
-        "经验不限",
-        "初中及以下"
-      ],
-      "company": "华师教育",
-      "district": "太原·晋源区·金胜",
-      "salary": "面议（详见BOSS）",
-      "keyword": "初中英语"
-    },
-    {
-      "title": "初中班课老师（语文、数学、英语、物理）",
-      "url": "https://www.zhipin.com/job_detail/edf65c764ea71ecb0nx92Nu9EVBV.html",
-      "tags": [
-        "1年以内",
-        "本科"
-      ],
-      "company": "康大教育",
-      "district": "太原·小店区·北营",
-      "salary": "面议（详见BOSS）",
-      "keyword": "初中英语"
-    },
-    {
-      "title": "初中英语教师(双休五险)",
-      "url": "https://www.zhipin.com/job_detail/5d914632936dc7ba03N-3di4ElRV.html",
-      "tags": [
-        "5-10年",
-        "本科"
-      ],
-      "company": "华清教育",
-      "district": "太原·小店区·坞城路",
-      "salary": "面议（详见BOSS）",
-      "keyword": "初中英语"
-    },
-    {
-      "title": "初中英语老师",
-      "url": "https://www.zhipin.com/job_detail/63e67216ecbd95ff0nN-3ty-GVFQ.html",
-      "tags": [
-        "3-5年",
-        "本科"
-      ],
-      "company": "扬帆职高",
-      "district": "太原",
-      "salary": "面议（详见BOSS）",
-      "keyword": "初中英语"
+      "keyword": "英语督导"
     },
     {
       "title": "学习管理师",
@@ -322,259 +202,151 @@
       "company": "清大锐思教育科技",
       "district": "太原·小店区·亲贤北街",
       "salary": "面议（详见BOSS）",
-      "keyword": "学习管理师"
+      "keyword": "教务管理"
     },
     {
-      "title": "班主任(学习管理师)",
-      "url": "https://www.zhipin.com/job_detail/18b4b09422f9a57603R-2dy9FFZU.html",
+      "title": "教务班主任",
+      "url": "https://www.zhipin.com/job_detail/89b2f9bba828e47303x83d--EVpU.html",
       "tags": [
         "1-3年",
         "本科"
+      ],
+      "company": "华英教育培训学校",
+      "district": "太原·小店区·坞城路",
+      "salary": "面议（详见BOSS）",
+      "keyword": "教务管理"
+    },
+    {
+      "title": "学而思教务专员（双休五险一金）",
+      "url": "https://www.zhipin.com/job_detail/f37696bc0169bbd30nF82t60F1dY.html",
+      "tags": [
+        "在校/应届",
+        "本科"
+      ],
+      "company": "好未来",
+      "district": "太原·小店区·学府街",
+      "salary": "面议（详见BOSS）",
+      "keyword": "教务管理"
+    },
+    {
+      "title": "教务老师",
+      "url": "https://www.zhipin.com/job_detail/0f3f1883963202850nFy29--GFRZ.html",
+      "tags": [
+        "1-3年",
+        "本科"
+      ],
+      "company": "华晋教育",
+      "district": "太原·迎泽区·双塔",
+      "salary": "面议（详见BOSS）",
+      "keyword": "教务管理"
+    },
+    {
+      "title": "教务管理",
+      "url": "https://www.zhipin.com/job_detail/f9b9c85d2316c2a30n173Nu0ElBS.html",
+      "tags": [
+        "1-3年",
+        "大专"
+      ],
+      "company": "太原市博睿启航教...",
+      "district": "太原·万柏林区·下元",
+      "salary": "面议（详见BOSS）",
+      "keyword": "教务管理"
+    },
+    {
+      "title": "设备管理员（包住宿+六险）",
+      "url": "https://www.zhipin.com/job_detail/bb1651fdf6b3d0a403By2tW4F1FY.html",
+      "tags": [
+        "经验不限",
+        "中专/中技"
+      ],
+      "company": "山西云创商融科技",
+      "district": "太原·小店区·亲贤北街",
+      "salary": "面议（详见BOSS）",
+      "keyword": "教务管理"
+    },
+    {
+      "title": "教务管理专员+社保+双休",
+      "url": "https://www.zhipin.com/job_detail/27f66e625f188cd60n1y2Nq5EVJY.html",
+      "tags": [
+        "经验不限",
+        "大专"
+      ],
+      "company": "黄河爵士鼓教育",
+      "district": "太原·小店区·坞城路",
+      "salary": "面议（详见BOSS）",
+      "keyword": "教务管理"
+    },
+    {
+      "title": "学习管理师(J18531)",
+      "url": "https://www.zhipin.com/job_detail/212973a2a8425e9b1X1z29u7FFBS.html",
+      "tags": [
+        "1-3年",
+        "大专"
       ],
       "company": "新东方",
       "district": "太原·小店区·坞城路",
       "salary": "面议（详见BOSS）",
-      "keyword": "学习管理师"
+      "keyword": "教务管理"
     },
     {
-      "title": "学习管理师/班主任+六险一金",
-      "url": "https://www.zhipin.com/job_detail/b5e019630b6b08f00n1y3929FlRQ.html",
-      "tags": [
-        "经验不限",
-        "本科"
-      ],
-      "company": "高途",
-      "district": "太原·小店区·学府街",
-      "salary": "面议（详见BOSS）",
-      "keyword": "学习管理师"
-    },
-    {
-      "title": "学管师(班主任)",
-      "url": "https://www.zhipin.com/job_detail/2b402d8806b890fe0n1_0ti7F1tQ.html",
+      "title": "教务管理",
+      "url": "https://www.zhipin.com/job_detail/138f1c90490a84c203Bz3Ny4E1FY.html",
       "tags": [
         "1-3年",
         "本科"
       ],
-      "company": "锐思中环科技有限公司",
-      "district": "太原·小店区·学府街",
-      "salary": "面议（详见BOSS）",
-      "keyword": "学习管理师"
-    },
-    {
-      "title": "学习管理师",
-      "url": "https://www.zhipin.com/job_detail/0c652d808de3d4f51XF40tS9EVJY.html",
-      "tags": [
-        "1-3年",
-        "大专"
-      ],
-      "company": "新展教育科技集团...",
-      "district": "太原·小店区·平阳",
-      "salary": "面议（详见BOSS）",
-      "keyword": "学习管理师"
-    },
-    {
-      "title": "学习管理师",
-      "url": "https://www.zhipin.com/job_detail/331817b721b106f90n1y3dm1FVVQ.html",
-      "tags": [
-        "1-3年",
-        "大专"
-      ],
-      "company": "康大教育",
-      "district": "太原·迎泽区·双塔",
-      "salary": "面议（详见BOSS）",
-      "keyword": "学习管理师"
-    },
-    {
-      "title": "学管师/学管主任",
-      "url": "https://www.zhipin.com/job_detail/c0bba882d1860f571HN-2tm_GFNV.html",
-      "tags": [
-        "经验不限",
-        "本科"
-      ],
-      "company": "太原锐思新世纪科技",
-      "district": "太原·杏花岭区·北大街",
-      "salary": "面议（详见BOSS）",
-      "keyword": "学习管理师"
-    },
-    {
-      "title": "学习管理师",
-      "url": "https://www.zhipin.com/job_detail/215d76a37a35c08003B70ti_EVBS.html",
-      "tags": [
-        "经验不限",
-        "大专"
-      ],
-      "company": "乂邦教育",
-      "district": "太原·小店区·亲贤北街",
-      "salary": "面议（详见BOSS）",
-      "keyword": "学习管理师"
-    },
-    {
-      "title": "健康管理师营养师",
-      "url": "https://www.zhipin.com/job_detail/ae3d372574032c4003F63du6GVRX.html",
-      "tags": [
-        "1-3年",
-        "大专"
-      ],
-      "company": "陕西天赖之乐健康管理",
-      "district": "太原·小店区·学府街",
-      "salary": "面议（详见BOSS）",
-      "keyword": "学习管理师"
-    },
-    {
-      "title": "学而思学习顾问（双休，六险一金）",
-      "url": "https://www.zhipin.com/job_detail/617e1742448ca80c0nN40t65E1VQ.html",
-      "tags": [
-        "经验不限",
-        "本科"
-      ],
-      "company": "好未来",
-      "district": "太原·迎泽区·老军营",
-      "salary": "面议（详见BOSS）",
-      "keyword": "学习管理师"
-    },
-    {
-      "title": "学管师/教务/班主任 （五险一金+就近分配）",
-      "url": "https://www.zhipin.com/job_detail/d8dfc77e143aabfb0nF909y6FVZU.html",
-      "tags": [
-        "1-3年",
-        "本科"
-      ],
-      "company": "太原创程教育",
-      "district": "太原·小店区·亲贤北街",
-      "salary": "面议（详见BOSS）",
-      "keyword": "学习管理师"
-    },
-    {
-      "title": "学习管理师（入职社保/续费岗/双休/就近）",
-      "url": "https://www.zhipin.com/job_detail/272458638e4179450nB829q_EVRX.html",
-      "tags": [
-        "经验不限",
-        "本科"
-      ],
-      "company": "福布斯教育",
-      "district": "太原·小店区·学府街",
-      "salary": "面议（详见BOSS）",
-      "keyword": "学习管理师"
-    },
-    {
-      "title": "学管师",
-      "url": "https://www.zhipin.com/job_detail/5801e89fc46573a90n1529i7ElFT.html",
-      "tags": [
-        "1-3年",
-        "大专"
-      ],
-      "company": "龙文教育",
-      "district": "太原·杏花岭区·北大街",
-      "salary": "面议（详见BOSS）",
-      "keyword": "学习管理师"
-    },
-    {
-      "title": "学管师",
-      "url": "https://www.zhipin.com/job_detail/446825f1452db0b903B42Nq1GVBQ.html",
-      "tags": [
-        "1年以内",
-        "本科"
-      ],
-      "company": "太原始终如一教育咨询",
-      "district": "太原·小店区·亲贤北街",
-      "salary": "面议（详见BOSS）",
-      "keyword": "学习管理师"
-    },
-    {
-      "title": "学习管理师-五险一金、就近安排 (MJ001298)",
-      "url": "https://www.zhipin.com/job_detail/7116973724c68aa10nN60967EFVQ.html",
-      "tags": [
-        "1-3年",
-        "本科"
-      ],
-      "company": "太原学大教育",
-      "district": "太原·迎泽区·双塔",
-      "salary": "面议（详见BOSS）",
-      "keyword": "学习管理师"
-    },
-    {
-      "title": "班主任/学管老师+六险一金+无责3500-4000",
-      "url": "https://www.zhipin.com/job_detail/92f35a8c1b5797a80n163dy4EVRV.html",
-      "tags": [
-        "经验不限",
-        "本科"
-      ],
-      "company": "高途",
-      "district": "太原·小店区·学府街",
-      "salary": "面议（详见BOSS）",
-      "keyword": "学管师"
-    },
-    {
-      "title": "班主任/学管师",
-      "url": "https://www.zhipin.com/job_detail/41d63b66969e6f600nN639i5E1VV.html",
-      "tags": [
-        "经验不限",
-        "本科"
-      ],
-      "company": "盖伦培训学校",
-      "district": "太原·万柏林区·兴华街",
-      "salary": "面议（详见BOSS）",
-      "keyword": "学管师"
-    },
-    {
-      "title": "班主任/学管师（住校/管食宿）",
-      "url": "https://www.zhipin.com/job_detail/ecc93c0db8a1f0b80nx629-8EFFY.html",
-      "tags": [
-        "经验不限",
-        "本科"
-      ],
-      "company": "山西得壹教育咨询",
-      "district": "太原·万柏林区·下元",
-      "salary": "面议（详见BOSS）",
-      "keyword": "学管师"
-    },
-    {
-      "title": "英语学管师",
-      "url": "https://www.zhipin.com/job_detail/3cfb12e65116f17e0nN43NW7E1NW.html",
-      "tags": [
-        "经验不限",
-        "大专"
-      ],
-      "company": "太原智霖教育科技",
-      "district": "太原·万柏林区·下元",
-      "salary": "面议（详见BOSS）",
-      "keyword": "学管师"
-    },
-    {
-      "title": "学管",
-      "url": "https://www.zhipin.com/job_detail/c5d3e173282ded8d1HBz39m_E1NW.html",
-      "tags": [
-        "1-3年",
-        "本科"
-      ],
-      "company": "倍学优培训学校",
-      "district": "太原·迎泽区·青年路",
-      "salary": "面议（详见BOSS）",
-      "keyword": "学管师"
-    },
-    {
-      "title": "学管师/班主任 (MJ000252)",
-      "url": "https://www.zhipin.com/job_detail/8872e86478dc75bd0nV_3Nm-EVJV.html",
-      "tags": [
-        "1-3年",
-        "本科"
-      ],
-      "company": "太原学大教育",
+      "company": "跃小兔少儿舞蹈",
       "district": "太原·小店区·坞城路",
       "salary": "面议（详见BOSS）",
-      "keyword": "学管师"
+      "keyword": "教务管理"
     },
     {
-      "title": "英语学管师",
-      "url": "https://www.zhipin.com/job_detail/ef4f11088e472d150n1y3Nu7E1ZX.html",
+      "title": "(可线上面试)5险1金双休文职—旅居酒店管理",
+      "url": "https://www.zhipin.com/job_detail/032541e06c4a049f0n1929i4FVpX.html",
+      "tags": [
+        "经验不限",
+        "大专"
+      ],
+      "company": "北京鸿联九五",
+      "district": "太原·杏花岭区·三桥",
+      "salary": "面议（详见BOSS）",
+      "keyword": "教务管理"
+    },
+    {
+      "title": "教务班主任",
+      "url": "https://www.zhipin.com/job_detail/b927f16af0c15dcc1HZ53Nu8FFdU.html",
       "tags": [
         "1-3年",
         "本科"
       ],
-      "company": "太原优红本科技",
-      "district": "太原·迎泽区·老军营",
+      "company": "山西鼎岸教育科技",
+      "district": "太原",
       "salary": "面议（详见BOSS）",
-      "keyword": "学管师"
+      "keyword": "教务管理"
+    },
+    {
+      "title": "教务管理",
+      "url": "https://www.zhipin.com/job_detail/911c59b5f8e60f560nx72dW1F1tR.html",
+      "tags": [
+        "1-3年",
+        "大专"
+      ],
+      "company": "太原铭睿教育",
+      "district": "太原·杏花岭区·胜利街",
+      "salary": "面议（详见BOSS）",
+      "keyword": "教务管理"
+    },
+    {
+      "title": "公考督学教务老师",
+      "url": "https://www.zhipin.com/job_detail/bf407842283e56510nN93Nu9GVZQ.html",
+      "tags": [
+        "经验不限",
+        "学历不限"
+      ],
+      "company": "志达教育",
+      "district": "太原·小店区·亲贤北街",
+      "salary": "面议（详见BOSS）",
+      "keyword": "教务管理"
     },
     {
       "title": "学管师(教务班主任)",
@@ -586,7 +358,369 @@
       "company": "太原市迎泽区智南...",
       "district": "太原",
       "salary": "面议（详见BOSS）",
-      "keyword": "学管师"
+      "keyword": "教务管理"
+    },
+    {
+      "title": "物业管理居家兼职",
+      "url": "https://www.zhipin.com/job_detail/cfae3041e10c460e0n1y2d65FVNW.html",
+      "tags": [
+        "经验不限",
+        "高中"
+      ],
+      "company": "山西全帮养老服务",
+      "district": "太原",
+      "salary": "面议（详见BOSS）",
+      "keyword": "教务管理"
+    },
+    {
+      "title": "封闭营雅思助教（提供食宿）",
+      "url": "https://www.zhipin.com/job_detail/612d7f93dc55da8403x90ty-GFRQ.html",
+      "tags": [
+        "5天/周",
+        "1个月",
+        "本科"
+      ],
+      "company": "新东方",
+      "district": "太原·小店区·北营",
+      "salary": "面议（详见BOSS）",
+      "keyword": "英语助教"
+    },
+    {
+      "title": "英语助教老师",
+      "url": "https://www.zhipin.com/job_detail/5555d0e3ed5c4a2e03153N2-GFRT.html",
+      "tags": [
+        "经验不限",
+        "大专"
+      ],
+      "company": "太原蓝熊教育咨询",
+      "district": "太原·小店区·亲贤北街",
+      "salary": "面议（详见BOSS）",
+      "keyword": "英语助教"
+    },
+    {
+      "title": "英语助教",
+      "url": "https://www.zhipin.com/job_detail/95315b07b845d9960n1729y-FVFW.html",
+      "tags": [
+        "经验不限",
+        "本科"
+      ],
+      "company": "太原锐思长风科技",
+      "district": "太原·小店区·长风街",
+      "salary": "面议（详见BOSS）",
+      "keyword": "英语助教"
+    },
+    {
+      "title": "实习生（英语助教）",
+      "url": "https://www.zhipin.com/job_detail/32943b3ce830b2f51XF43N--GVVQ.html",
+      "tags": [
+        "经验不限",
+        "本科"
+      ],
+      "company": "新展教育科技集团...",
+      "district": "太原·小店区·平阳",
+      "salary": "面议（详见BOSS）",
+      "keyword": "英语助教"
+    },
+    {
+      "title": "小学 初中 英语老师/助教",
+      "url": "https://www.zhipin.com/job_detail/932cf40f9e66eac60nx52dm7FVFV.html",
+      "tags": [
+        "经验不限",
+        "大专"
+      ],
+      "company": "太原市小店区乐学...",
+      "district": "太原·小店区·北营",
+      "salary": "面议（详见BOSS）",
+      "keyword": "英语助教"
+    },
+    {
+      "title": "英语助教",
+      "url": "https://www.zhipin.com/job_detail/e452b4adf7dc5e990nN72NS8EFFU.html",
+      "tags": [
+        "经验不限",
+        "本科"
+      ],
+      "company": "山西舟寻文化传播",
+      "district": "太原·小店区·平阳",
+      "salary": "面议（详见BOSS）",
+      "keyword": "英语助教"
+    },
+    {
+      "title": "英语老师（接受无经验）",
+      "url": "https://www.zhipin.com/job_detail/95775cb10d370c7d0n153tW0FlZV.html",
+      "tags": [
+        "经验不限",
+        "本科"
+      ],
+      "company": "太原市纽伯瑞培训",
+      "district": "太原·小店区·长风街",
+      "salary": "面议（详见BOSS）",
+      "keyword": "英语助教"
+    },
+    {
+      "title": "英语助教/单词速记助教",
+      "url": "https://www.zhipin.com/job_detail/096d8d1bd401ad851nV439W0GFNQ.html",
+      "tags": [
+        "经验不限",
+        "本科"
+      ],
+      "company": "清大锐思教育科技",
+      "district": "太原·迎泽区·双塔",
+      "salary": "面议（详见BOSS）",
+      "keyword": "英语助教"
+    },
+    {
+      "title": "英语助教老师",
+      "url": "https://www.zhipin.com/job_detail/4a0c973fbae6920f0nN42NW8FVBT.html",
+      "tags": [
+        "1-3年",
+        "本科"
+      ],
+      "company": "太原致远嘉和教育科技",
+      "district": "太原·小店区·学府街",
+      "salary": "面议（详见BOSS）",
+      "keyword": "英语助教"
+    },
+    {
+      "title": "英语助教",
+      "url": "https://www.zhipin.com/job_detail/08918d6a194738f00n150tq5E1RV.html",
+      "tags": [
+        "经验不限",
+        "本科"
+      ],
+      "company": "太原锐思智博教育咨询",
+      "district": "太原·杏花岭区·胜利街",
+      "salary": "面议（详见BOSS）",
+      "keyword": "英语助教"
+    },
+    {
+      "title": "英.语.伴.学（包食宿）",
+      "url": "https://www.zhipin.com/job_detail/b088eaeab84a59db0n1y0tu8F1tZ.html",
+      "tags": [
+        "5天/周",
+        "1个月",
+        "本科"
+      ],
+      "company": "景途文化",
+      "district": "太原·小店区·亲贤北街",
+      "salary": "面议（详见BOSS）",
+      "keyword": "英语助教"
+    },
+    {
+      "title": "少儿英语启蒙老师",
+      "url": "https://www.zhipin.com/job_detail/fd68cca10b1d700b0nxz2dq6EFNU.html",
+      "tags": [
+        "经验不限",
+        "大专"
+      ],
+      "company": "山下",
+      "district": "太原·万柏林区·下元",
+      "salary": "面议（详见BOSS）",
+      "keyword": "少儿英语"
+    },
+    {
+      "title": "幼儿园英语专职教师（双休+食宿）",
+      "url": "https://www.zhipin.com/job_detail/c9147f31caf27d360nN809m9EFdV.html",
+      "tags": [
+        "经验不限",
+        "大专"
+      ],
+      "company": "新东大",
+      "district": "太原·小店区·坞城路",
+      "salary": "面议（详见BOSS）",
+      "keyword": "少儿英语"
+    },
+    {
+      "title": "少儿英语老师",
+      "url": "https://www.zhipin.com/job_detail/7712eb97ba2e59be0nB60t29ElJW.html",
+      "tags": [
+        "1-3年",
+        "本科"
+      ],
+      "company": "有沃",
+      "district": "太原·小店区·北营",
+      "salary": "面议（详见BOSS）",
+      "keyword": "少儿英语"
+    },
+    {
+      "title": "一对一托管英语教师（初中方向）(J57161)",
+      "url": "https://www.zhipin.com/job_detail/86663b62507768b903x-2d-_GVJQ.html",
+      "tags": [
+        "1-3年",
+        "本科"
+      ],
+      "company": "新东方",
+      "district": "太原·小店区·亲贤北街",
+      "salary": "面议（详见BOSS）",
+      "keyword": "少儿英语"
+    },
+    {
+      "title": "少儿 英语教师（可接受应届毕业生）",
+      "url": "https://www.zhipin.com/job_detail/0007607178b7397203V929u4FVdS.html",
+      "tags": [
+        "经验不限",
+        "本科"
+      ],
+      "company": "心瑞校区",
+      "district": "太原·迎泽区·双塔",
+      "salary": "面议（详见BOSS）",
+      "keyword": "少儿英语"
+    },
+    {
+      "title": "英语教师/英语教师主管（学术主管i）",
+      "url": "https://www.zhipin.com/job_detail/0128003fa7aaee760nNz29W8EVRV.html",
+      "tags": [
+        "经验不限",
+        "学历不限"
+      ],
+      "company": "东山教育集团",
+      "district": "太原·万柏林区·千峰",
+      "salary": "面议（详见BOSS）",
+      "keyword": "少儿英语"
+    },
+    {
+      "title": "少儿英语老师",
+      "url": "https://www.zhipin.com/job_detail/63006e80d28e108e03F-3tW-GFRU.html",
+      "tags": [
+        "1-3年",
+        "本科"
+      ],
+      "company": "环球教育",
+      "district": "太原·小店区·坞城路",
+      "salary": "面议（详见BOSS）",
+      "keyword": "少儿英语"
+    },
+    {
+      "title": "少儿英语老师+下元商圈",
+      "url": "https://www.zhipin.com/job_detail/e7fd5de9e512976b03Z709S-ElpY.html",
+      "tags": [
+        "经验不限",
+        "本科"
+      ],
+      "company": "励步儿童成长中心",
+      "district": "太原·万柏林区·下元",
+      "salary": "面议（详见BOSS）",
+      "keyword": "少儿英语"
+    },
+    {
+      "title": "少儿英语老师",
+      "url": "https://www.zhipin.com/job_detail/e38a434fc48cf6720nBy09m0FlZY.html",
+      "tags": [
+        "1-3年",
+        "本科"
+      ],
+      "company": "太原绿洲教育科技",
+      "district": "太原·万柏林区·漪汾街",
+      "salary": "面议（详见BOSS）",
+      "keyword": "少儿英语"
+    },
+    {
+      "title": "少儿英语老师",
+      "url": "https://www.zhipin.com/job_detail/ca7698d5315016ad0nJy3tq1EFpS.html",
+      "tags": [
+        "经验不限",
+        "本科"
+      ],
+      "company": "盖伦培训学校",
+      "district": "太原·杏花岭区·三桥",
+      "salary": "面议（详见BOSS）",
+      "keyword": "少儿英语"
+    },
+    {
+      "title": "教师+六险一金+无经验可培养+双休",
+      "url": "https://www.zhipin.com/job_detail/89f48d1a936b861c0n142dS4E1JT.html",
+      "tags": [
+        "经验不限",
+        "本科"
+      ],
+      "company": "高途",
+      "district": "太原·万柏林区·下元",
+      "salary": "面议（详见BOSS）",
+      "keyword": "英语老师"
+    },
+    {
+      "title": "初高中英语老师",
+      "url": "https://www.zhipin.com/job_detail/616d5bc231a473591XFz3ti1E1JQ.html",
+      "tags": [
+        "经验不限",
+        "本科"
+      ],
+      "company": "龙文教育",
+      "district": "太原·小店区·并州路",
+      "salary": "面议（详见BOSS）",
+      "keyword": "英语老师"
+    },
+    {
+      "title": "线上兼职英语老师",
+      "url": "https://www.zhipin.com/job_detail/540dfe191979c5211HJ62Nu1EFZR.html",
+      "tags": [
+        "经验不限",
+        "大专"
+      ],
+      "company": "冠攻略",
+      "district": "太原·杏花岭区·胜利街",
+      "salary": "面议（详见BOSS）",
+      "keyword": "英语老师"
+    },
+    {
+      "title": "高中英语兼职教师",
+      "url": "https://www.zhipin.com/job_detail/c97baeb7fd4011110nx_3dm8ElJT.html",
+      "tags": [
+        "经验不限",
+        "本科"
+      ],
+      "company": "山西数题高科技",
+      "district": "太原·万柏林区·下元",
+      "salary": "面议（详见BOSS）",
+      "keyword": "英语老师"
+    },
+    {
+      "title": "英语老师",
+      "url": "https://www.zhipin.com/job_detail/f40b9426dac8d9cb0n1y2tq9ElVX.html",
+      "tags": [
+        "经验不限",
+        "本科"
+      ],
+      "company": "太原北大阳光教育咨询",
+      "district": "太原·尖草坪区·大同路",
+      "salary": "面议（详见BOSS）",
+      "keyword": "英语老师"
+    },
+    {
+      "title": "英语老师",
+      "url": "https://www.zhipin.com/job_detail/d14ad612f116b2ca1HB829i4F1ZW.html",
+      "tags": [
+        "经验不限",
+        "本科"
+      ],
+      "company": "福布斯教育",
+      "district": "太原·小店区·长风街",
+      "salary": "面议（详见BOSS）",
+      "keyword": "英语老师"
+    },
+    {
+      "title": "初中英语全职教师",
+      "url": "https://www.zhipin.com/job_detail/9adca8f5afa3006d1Hd73d65FVdU.html",
+      "tags": [
+        "1-3年",
+        "本科"
+      ],
+      "company": "博铭成长中心",
+      "district": "太原·小店区·真武路",
+      "salary": "面议（详见BOSS）",
+      "keyword": "英语老师"
+    },
+    {
+      "title": "迎泽区兼职各科课后服务教师--有课件教案",
+      "url": "https://www.zhipin.com/job_detail/a0d42e649cee3e890nJ40924GFJW.html",
+      "tags": [
+        "1-3年",
+        "大专"
+      ],
+      "company": "好多素教",
+      "district": "太原·迎泽区·老军营",
+      "salary": "面议（详见BOSS）",
+      "keyword": "英语老师"
     }
   ]
 }
