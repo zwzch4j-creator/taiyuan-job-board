@@ -1414,5 +1414,257 @@
     "hash": "48109a24207b4ec5220b92d8bc3451b4516fb6ee",
     "model": "rule-fallback",
     "generated_at": "2026-12-31 09:46:38"
+  },
+  "BOSS-e012c64581b8": {
+    "advice": "结论：可尝试。匹配：邻近区·通勤较便。风险：面议薪资需点开原链接确认；需面试核实薪资、排课和销售KPI。投：英语教师。",
+    "hash": "78609baebcf9bd8e25a7b6f8b362f53dd8f5ec93",
+    "model": "rule-fallback",
+    "generated_at": "2026-12-31 11:57:21"
+  },
+  "BOSS-234c29f664b9": {
+    "advice": "结论：可尝试。匹配：本科匹配。风险：面议薪资需点开原链接确认；需面试核实薪资、排课和销售KPI。投：英语教师。",
+    "hash": "85215da1054e373ee14464567904293e01d20065",
+    "model": "rule-fallback",
+    "generated_at": "2026-12-31 11:57:21"
+  },
+  "BOSS-03daa91a125a": {
+    "advice": "结论：可尝试。匹配：本科匹配。风险：面议薪资需点开原链接确认；需面试核实薪资、排课和销售KPI。投：英语教师。",
+    "hash": "904dddcf121dbbbcccc334b42b34915887cfb86c",
+    "model": "rule-fallback",
+    "generated_at": "2026-12-31 11:57:21"
+  },
+  "BOSS-8cfc604476b1": {
+    "advice": "结论：可尝试。匹配：邻近区·通勤较便。风险：面议薪资需点开原链接确认；需面试核实薪资、排课和销售KPI。投：英语教师。",
+    "hash": "1f3c739699dacc49e998ebd86dd01e4698a44ab2",
+    "model": "rule-fallback",
+    "generated_at": "2026-12-31 11:57:21"
+  },
+  "BOSS-9536b360bd4c": {
+    "advice": "结论：可尝试。匹配：邻近区·通勤较便。风险：面议薪资需点开原链接确认；需面试核实薪资、排课和销售KPI。投：英语教师。",
+    "hash": "8aa4fa386646d33f34d9ea92f5363397c207bb48",
+    "model": "rule-fallback",
+    "generated_at": "2026-12-31 11:57:21"
+  },
+  "BOSS-230f1628bea4": {
+    "advice": "结论：可尝试。匹配：本科匹配。风险：面议薪资需点开原链接确认；需面试核实薪资、排课和销售KPI。投：英语教师。",
+    "hash": "f535fe0c91ac58140c70333c14096d6dd46b1a75",
+    "model": "rule-fallback",
+    "generated_at": "2026-12-31 11:57:21"
+  },
+  "BOSS-6b1be730b69e": {
+    "advice": "结论：建议投递。匹配：同区·通勤近（万柏林）。风险：面议薪资需点开原链接确认；需面试核实薪资、排课和销售KPI。投：英语教师。",
+    "hash": "a741e5e2cefed4ed8707dca85d6b325ead9ba6e6",
+    "model": "rule-fallback",
+    "generated_at": "2026-12-31 11:57:21"
+  },
+  "BOSS-da0c5f0d5c78": {
+    "advice": "结论：谨慎。匹配：本科匹配。风险：面议薪资需点开原链接确认；经验年限要求偏高。投：英语教师。",
+    "hash": "ff8b805e63a89d81d089979ca1be8101d2b5c57d",
+    "model": "rule-fallback",
+    "generated_at": "2026-12-31 11:57:21"
+  },
+  "BOSS-84687fbc0e52": {
+    "advice": "结论：谨慎。匹配：邻近区·通勤较便。风险：面议薪资需点开原链接确认；经验年限要求偏高。投：英语教师。",
+    "hash": "5c167b0aad78a3ca0973ce844a185073ed8f81f2",
+    "model": "rule-fallback",
+    "generated_at": "2026-12-31 11:57:21"
+  },
+  "BOSS-1b2d5ef1c4b6": {
+    "advice": "结论：建议投递。匹配：同区·通勤近（万柏林）。风险：面议薪资需点开原链接确认；需面试核实薪资、排课和销售KPI。投：英语教师。",
+    "hash": "65467b8b73fd21428642cb4072029c6ca4e24f03",
+    "model": "rule-fallback",
+    "generated_at": "2026-12-31 11:57:21"
+  },
+  "BOSS-a1010c6f224f": {
+    "advice": "结论：谨慎。匹配：经验年限匹配。风险：面议薪资需点开原链接确认；需面试核实薪资、排课和销售KPI。投：英语教师。",
+    "hash": "493d0a29fe324370246e1f260d98c00b0ca73a07",
+    "model": "rule-fallback",
+    "generated_at": "2026-12-31 11:57:21"
+  },
+  "BOSS-4b6bccccda1f": {
+    "advice": "结论：可尝试。匹配：同区·通勤近（万柏林）。风险：面议薪资需点开原链接确认；经验年限要求偏高。投：英语教师。",
+    "hash": "47c2a29beb367c1c716adeca0efac48cf6c90732",
+    "model": "rule-fallback",
+    "generated_at": "2026-12-31 11:57:21"
+  },
+  "BOSS-af1d8252e71e": {
+    "advice": "结论：可尝试。匹配：邻近区·通勤较便。风险：面议薪资需点开原链接确认；高中岗位，需核实教资学段要求。投：英语教师。",
+    "hash": "f4390257cd9dfe952f5e2df3c802ae5dc2b19086",
+    "model": "rule-fallback",
+    "generated_at": "2026-12-31 11:57:21"
+  },
+  "BOSS-98d4709d85e2": {
+    "advice": "结论：可尝试。匹配：邻近区·通勤较便。风险：面议薪资需点开原链接确认；需面试核实薪资、排课和销售KPI。投：英语教师。",
+    "hash": "db26e4c8a73bd1d3b876defb785a6e654ff13660",
+    "model": "rule-fallback",
+    "generated_at": "2026-12-31 11:57:21"
+  },
+  "BOSS-5c38d7f1a62e": {
+    "advice": "结论：可尝试。匹配：本科匹配。风险：面议薪资需点开原链接确认；需面试核实薪资、排课和销售KPI。投：英语教师。",
+    "hash": "da3ab9d4c1fb605519690bd4d04976818dc28382",
+    "model": "rule-fallback",
+    "generated_at": "2026-12-31 11:57:21"
+  },
+  "BOSS-b17fb7db3f99": {
+    "advice": "结论：谨慎。匹配：本科匹配。风险：面议薪资需点开原链接确认；跨区·距长风较远。投：英语教师。",
+    "hash": "44d90343da0fd1c4141f0bcc71a89bb5c7444722",
+    "model": "rule-fallback",
+    "generated_at": "2026-12-31 11:57:21"
+  },
+  "BOSS-385d4831d097": {
+    "advice": "结论：可尝试。匹配：邻近区·通勤较便。风险：面议薪资需点开原链接确认；需面试核实薪资、排课和销售KPI。投：英语教师。",
+    "hash": "bcfe81b1e9623182b336831e6ea6f68f6f69a4c4",
+    "model": "rule-fallback",
+    "generated_at": "2026-12-31 11:57:21"
+  },
+  "BOSS-967d5fdde808": {
+    "advice": "结论：可尝试。匹配：本科匹配。风险：面议薪资需点开原链接确认；需面试核实薪资、排课和销售KPI。投：英语教师。",
+    "hash": "7e23ee05452dc41333a027bce2d8eea7842df132",
+    "model": "rule-fallback",
+    "generated_at": "2026-12-31 11:57:21"
+  },
+  "BOSS-9d0b9d38f210": {
+    "advice": "结论：谨慎。匹配：本科匹配。风险：面议薪资需点开原链接确认；附加语言证书/成绩要求需核实。投：英语教师。",
+    "hash": "4e4e981e056e55fd43276d8901ba590039eb41b6",
+    "model": "rule-fallback",
+    "generated_at": "2026-12-31 11:57:21"
+  },
+  "BOSS-2384b2949436": {
+    "advice": "结论：可尝试。匹配：本科匹配。风险：面议薪资需点开原链接确认；需面试核实薪资、排课和销售KPI。投：英语教师。",
+    "hash": "aebeb1813ed57889f0bb0106c8994013dbe98893",
+    "model": "rule-fallback",
+    "generated_at": "2026-12-31 11:57:21"
+  },
+  "BOSS-d61bf8c665c2": {
+    "advice": "结论：谨慎。匹配：本科匹配。风险：面议薪资需点开原链接确认；经验年限要求偏高。投：英语教师。",
+    "hash": "ffd5562641d19c224f86c38bd1648fb9743b2c63",
+    "model": "rule-fallback",
+    "generated_at": "2026-12-31 11:57:21"
+  },
+  "BOSS-e6bac1b65f60": {
+    "advice": "结论：可尝试。匹配：同区·通勤近（万柏林）。风险：面议薪资需点开原链接确认；经验年限要求偏高。投：英语教师。",
+    "hash": "1c97341c41e7c103e8720987ebfc76cec1619264",
+    "model": "rule-fallback",
+    "generated_at": "2026-12-31 11:57:21"
+  },
+  "BOSS-b85b6e69d487": {
+    "advice": "结论：可尝试。匹配：本科匹配。风险：面议薪资需点开原链接确认；需面试核实薪资、排课和销售KPI。投：英语教师。",
+    "hash": "378b405f2ea1e233e780db0df86b613f79a97058",
+    "model": "rule-fallback",
+    "generated_at": "2026-12-31 11:57:21"
+  },
+  "BOSS-bc4ef4a9578c": {
+    "advice": "结论：谨慎。匹配：本科匹配。风险：面议薪资需点开原链接确认；兼职/非全职，需核实。投：英语教师。",
+    "hash": "0a525b9b525c5337b84c65749106be8a6e920582",
+    "model": "rule-fallback",
+    "generated_at": "2026-12-31 11:57:21"
+  },
+  "BOSS-1ba976220802": {
+    "advice": "结论：可尝试。匹配：邻近区·通勤较便。风险：面议薪资需点开原链接确认；附加语言证书/成绩要求需核实。投：英语教师。",
+    "hash": "77df5eb76f98ee79d7b8336edf5016f6231280f3",
+    "model": "rule-fallback",
+    "generated_at": "2026-12-31 11:57:21"
+  },
+  "BOSS-2d47272e0307": {
+    "advice": "结论：谨慎。匹配：本科匹配。风险：面议薪资需点开原链接确认；经验年限要求偏高。投：英语教师。",
+    "hash": "5b2ee6f08a9419b9c8ddc624ab95ef7abb15dd9a",
+    "model": "rule-fallback",
+    "generated_at": "2026-12-31 11:57:21"
+  },
+  "BOSS-00f155ce36a0": {
+    "advice": "结论：建议投递。匹配：邻近区·通勤较便。风险：面议薪资需点开原链接确认；需面试核实薪资、排课和销售KPI。投：英语教师。",
+    "hash": "972ba52e10c1b09c6f850fa4b75fdfe095a607a7",
+    "model": "rule-fallback",
+    "generated_at": "2026-12-31 11:57:21"
+  },
+  "BOSS-e5ef3e97c01a": {
+    "advice": "结论：建议投递。匹配：同区·通勤近（万柏林）。风险：面议薪资需点开原链接确认；需面试核实薪资、排课和销售KPI。投：英语教师。",
+    "hash": "0dffb18191be2d7f31e6f01163a48ae7ca8badb6",
+    "model": "rule-fallback",
+    "generated_at": "2026-12-31 11:57:21"
+  },
+  "BOSS-cc1c377f1b12": {
+    "advice": "结论：可尝试。匹配：邻近区·通勤较便。风险：面议薪资需点开原链接确认；经验年限要求偏高。投：英语教师。",
+    "hash": "0d262bac7858eaa23386453cd2226791e8159ad2",
+    "model": "rule-fallback",
+    "generated_at": "2026-12-31 11:57:21"
+  },
+  "BOSS-83f64fee32ca": {
+    "advice": "结论：可尝试。匹配：邻近区·通勤较便。风险：面议薪资需点开原链接确认；需面试核实薪资、排课和销售KPI。投：英语教师。",
+    "hash": "2aee4239911914e082e3d143d95acdf9aa7f6045",
+    "model": "rule-fallback",
+    "generated_at": "2026-12-31 11:57:21"
+  },
+  "BOSS-6288818e4543": {
+    "advice": "结论：可尝试。匹配：同区·通勤近（万柏林）。风险：面议薪资需点开原链接确认；学历要求偏高。投：英语教师。",
+    "hash": "8835f0e05c8621cd35686c7306f9b4b64225f0c7",
+    "model": "rule-fallback",
+    "generated_at": "2026-12-31 11:57:21"
+  },
+  "BOSS-be88416e8b91": {
+    "advice": "结论：建议投递。匹配：同区·通勤近（万柏林）。风险：面议薪资需点开原链接确认；需面试核实薪资、排课和销售KPI。投：英语教师。",
+    "hash": "c3d92600335064118138e2648c282d2bcfebc44a",
+    "model": "rule-fallback",
+    "generated_at": "2026-12-31 11:57:21"
+  },
+  "BOSS-f5a78747d061": {
+    "advice": "结论：建议投递。匹配：邻近区·通勤较便。风险：面议薪资需点开原链接确认；需面试核实薪资、排课和销售KPI。投：英语督导学管师。",
+    "hash": "7a24bb004a8b9eee97edb8d860f596b4a7de0e65",
+    "model": "rule-fallback",
+    "generated_at": "2026-12-31 11:57:21"
+  },
+  "BOSS-3e533f83ffc4": {
+    "advice": "结论：建议投递。匹配：同区·通勤近（万柏林）。风险：面议薪资需点开原链接确认；需面试核实薪资、排课和销售KPI。投：英语督导学管师。",
+    "hash": "d38d375f4812687e1105615a8c6174e4ca48283b",
+    "model": "rule-fallback",
+    "generated_at": "2026-12-31 11:57:21"
+  },
+  "BOSS-e15a7f2edd58": {
+    "advice": "结论：可尝试。匹配：本科匹配。风险：面议薪资需点开原链接确认；需面试核实薪资、排课和销售KPI。投：英语督导学管师。",
+    "hash": "c43983cd8d1e4857ec7c86001d1b7f229fc72969",
+    "model": "rule-fallback",
+    "generated_at": "2026-12-31 11:57:21"
+  },
+  "BOSS-670c7873bca6": {
+    "advice": "结论：建议投递。匹配：邻近区·通勤较便。风险：面议薪资需点开原链接确认；需面试核实薪资、排课和销售KPI。投：英语督导学管师。",
+    "hash": "6cb5fa3b2d53161ddd5d19d6ee9f1b9287a26369",
+    "model": "rule-fallback",
+    "generated_at": "2026-12-31 11:57:21"
+  },
+  "BOSS-75286b37babc": {
+    "advice": "结论：建议投递。匹配：邻近区·通勤较便。风险：面议薪资需点开原链接确认；需面试核实薪资、排课和销售KPI。投：英语督导学管师。",
+    "hash": "ebbb96ebd047f9787b0dee41608ac36d62043617",
+    "model": "rule-fallback",
+    "generated_at": "2026-12-31 11:57:21"
+  },
+  "BOSS-eae4b45acffd": {
+    "advice": "结论：建议投递。匹配：同区·通勤近（万柏林）。风险：面议薪资需点开原链接确认；需面试核实薪资、排课和销售KPI。投：英语督导学管师。",
+    "hash": "445dd51cec01b2371d69f88c0c79e6f01570e4c1",
+    "model": "rule-fallback",
+    "generated_at": "2026-12-31 11:57:21"
+  },
+  "BOSS-1a749d7ca699": {
+    "advice": "结论：可尝试。匹配：本科匹配。风险：面议薪资需点开原链接确认；需面试核实薪资、排课和销售KPI。投：英语督导学管师。",
+    "hash": "b2ffb40b5ad270840ea4ba15189ec1ba0be253fd",
+    "model": "rule-fallback",
+    "generated_at": "2026-12-31 11:57:21"
+  },
+  "BOSS-76eb348a5dc1": {
+    "advice": "结论：建议投递。匹配：邻近区·通勤较便。风险：面议薪资需点开原链接确认；需面试核实薪资、排课和销售KPI。投：英语督导学管师。",
+    "hash": "7a478da3f5db2621e818a6ea98172d88e45ba268",
+    "model": "rule-fallback",
+    "generated_at": "2026-12-31 11:57:21"
+  },
+  "BOSS-c675f4fa6850": {
+    "advice": "结论：可尝试。匹配：经验年限匹配。风险：面议薪资需点开原链接确认；需面试核实薪资、排课和销售KPI。投：英语督导学管师。",
+    "hash": "a170840dfccb8c7a73686aa97b69f28d32a4f809",
+    "model": "rule-fallback",
+    "generated_at": "2026-12-31 11:57:21"
+  },
+  "BOSS-562e7abf5498": {
+    "advice": "结论：建议投递。匹配：同区·通勤近（万柏林）。风险：面议薪资需点开原链接确认；需面试核实薪资、排课和销售KPI。投：英语督导学管师。",
+    "hash": "3a9fe3c040527c1bf3f49c303961c30da4358b22",
+    "model": "rule-fallback",
+    "generated_at": "2026-12-31 11:57:21"
   }
 }
