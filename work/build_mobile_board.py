@@ -71,6 +71,18 @@ GAP_RULES = [
 ]
 
 
+def _info_unpublished(j: dict) -> bool:
+    """BOSS 公开推荐位岗位：平台页面不公开薪资/学历/经验。"""
+    if j.get("infoUnpublished"):
+        return True
+    return (
+        j.get("source") == "BOSS直聘"
+        and not j.get("browser")
+        and not j.get("manual")
+        and "面议" in str(j.get("salary") or "")
+    )
+
+
 def build():
     d = json.loads(DATA.read_text(encoding="utf-8"))
     meta, jobs = d["meta"], sorted(d["jobs"], key=lambda x: (x["score"], x["publishTime"]), reverse=True)
@@ -81,6 +93,16 @@ def build():
     new = sum(1 for j in today_jobs if j["first_seen"] == meta["date"])
     near = sum(1 for j in today_jobs if j.get("near"))
     boss = sum(1 for j in today_jobs if j.get("source") == "BOSS直聘")
+
+    alerts = meta.get("alerts") or []
+    alert_html = "".join(
+        f'<div class="alertbar {esc(a.get("level") or "warn")}">'
+        f'<b>⚠ {esc(a.get("title") or "")}</b>'
+        f'<span>{esc(a.get("detail") or "")}</span>'
+        + (f'<i>{esc(a.get("time") or "")}</i>' if a.get("time") else "")
+        + "</div>"
+        for a in alerts
+    )
 
     # ---- 打招呼语（按简历版本 + 通勤）----
     greet_map = {}
@@ -126,7 +148,11 @@ def build():
         pill_src = f'<span class="pill {"boss" if src=="BOSS直聘" else "zl"}">{esc(src)}</span>'
         browser_pill = '<span class="pill browser">浏览器</span>' if j.get("browser") else ""
         tags = "".join(f'<span class="t">{esc(t)}</span>' for t in (j.get("tags") or [])[:5])
-        pub = (j.get("publishTime") or "")[:10] or "—"
+        pub = (j.get("publishTime") or "")[:10]
+        pub_txt = f"发布 {pub}" if pub else "发布日期未提供"
+        unpub = _info_unpublished(j)
+        sal_txt = "薪资未公开" if unpub else (j.get("salary") or "面议")
+        unpub_pill = '<span class="pill unpub">平台未公开</span>' if unpub else ""
         url = esc(j.get("url") or "")
         advice = j.get("advice") or "AI 建议待生成"
         advice_txt = (
@@ -142,7 +168,7 @@ def build():
         blob = " ".join([j.get("title", ""), j.get("company", ""), j.get("district", ""),
                          " ".join(j.get("tags") or []), note, advice]).lower()
         jid = esc(str(j.get("jobId") or ""))
-        req_txt = " / ".join(x for x in ((j.get("education") or "").strip(), (j.get("experience") or "").strip()) if x) or "要求详见原职位"
+        req_txt = "学历/经验未公开" if unpub else (" / ".join(x for x in ((j.get("education") or "").strip(), (j.get("experience") or "").strip()) if x) or "要求详见原职位")
         cards.append(
             f'<article class="card" data-id="{jid}" data-role="{esc(j.get("role") or "")}" data-high="{1 if j["score"]>=85 else 0}" '
             f'data-new="{1 if is_new else 0}" data-near="{1 if j.get("near") else 0}" '
@@ -150,11 +176,11 @@ def build():
             f'<div class="card-top"><div class="ttl">{esc(j.get("title") or "")}'
             + ('<span class="new">NEW</span>' if is_new else '')
             + f'<span class="st-badge" data-st></span></div><div class="sc {cls}">{j["score"]}<small>分</small></div></div>'
-            f'<div class="sal-row"><span class="sal">{esc(j.get("salary") or "面议")}</span>'
-            f'<span class="pill role">{esc(j.get("role") or "")}</span>{pill_src}{browser_pill}'
+            f'<div class="sal-row"><span class="sal{" unpub" if unpub else ""}">{esc(sal_txt)}</span>'
+            f'<span class="pill role">{esc(j.get("role") or "")}</span>{pill_src}{browser_pill}{unpub_pill}'
             f'<span class="pill resume">投 {esc(j.get("resume") or "")}版</span></div>'
             f'<div class="co">{esc(j.get("company") or "")}<span class="dot">·</span>{esc(j.get("district") or "")} {commute_txt}</div>'
-            f'<div class="req">{esc(req_txt)}　·　发布 {esc(pub)}</div>'
+            f'<div class="req">{esc(req_txt)}　·　{esc(pub_txt)}</div>'
             f'{advice_txt}{note_txt}{plus}{risk}'
             + (f'<div class="tags">{tags}</div>' if tags else "")
             + (f'<a class="go" href="{url}" data-src="{esc(src)}" target="_blank" rel="noopener">查看原职位 <span>↗</span></a>' if url else "")
@@ -203,6 +229,12 @@ body{{margin:0;font-family:-apple-system,"PingFang SC","Hiragino Sans GB",sans-s
 .ab-btn{{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:20px;padding:7px 12px;font-size:12.5px;font-weight:700;min-height:36px;text-decoration:none;display:inline-flex;align-items:center;gap:4px;cursor:pointer}}
 .ab-btn:active{{background:rgba(255,255,255,.3)}}
 .ab-meta{{margin-top:10px;font-size:11.5px;opacity:.92;display:flex;flex-wrap:wrap;gap:4px 10px}}
+.alertbar{{margin:12px 12px 0;border:1px solid #F5C2A0;background:#FFF7ED;border-left:4px solid #EA580C;border-radius:11px;padding:10px 12px;box-shadow:var(--shadow)}}
+.alertbar.warn{{border-color:#F2D08A;background:#FFFBEB;border-left-color:#D97706}}
+.alertbar b{{display:block;font-size:13px;color:#9A3412;line-height:1.45}}
+.alertbar.warn b{{color:#92400E}}
+.alertbar span{{display:block;font-size:11.5px;color:#7C4A22;margin-top:3px;line-height:1.5}}
+.alertbar i{{display:block;font-style:normal;font-size:10.5px;color:#A58A6E;margin-top:4px}}
 .kpis{{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 12px 0}}
 .k{{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 4px;text-align:center;box-shadow:var(--shadow)}}
 .kv{{font-size:20px;font-weight:800;color:var(--brand-d);line-height:1.2;font-variant-numeric:tabular-nums}}
@@ -229,6 +261,8 @@ input:focus{{border-color:var(--brand)}}
 .pill.role{{background:var(--brand-l);color:#00857F}}
 .pill.resume{{background:#FFF3E8;color:#B06A25}}
 .pill.boss{{background:#D8F7F5;color:#007A78}}.pill.zl{{background:#E9EFF8;color:#3E5C8A}}
+.pill.unpub{{background:#F1F4F5;color:#6B7E83;border:1px dashed #C7D0D3}}
+.sal.unpub{{color:#7A8A90}}
 .pill.browser{{background:#EDE9FE;color:#6D28D9}}
 .co{{font-size:12.5px;color:var(--body);margin-top:7px;font-weight:600}}
 .dot{{margin:0 5px;color:var(--muted)}}
@@ -328,6 +362,7 @@ footer{{text-align:center;font-size:11px;color:var(--muted);padding:0 16px 24px}
 <div class="ab-actions"><button class="ab-btn" id="installBtn" style="display:none">⬇ 安装</button><button class="ab-btn" onclick="openDrawer()">📄 简历</button></div></div>
 <div class="ab-meta"><span>🕒 更新 {esc(meta.get('generated_at',''))}</span><span>📍 {esc(meta.get('home','太原理工大学长风住宅小区'))}</span></div>
 </div>
+{alert_html}
 <div class="kpis">
 <div class="k"><div class="kv">{len(today_jobs)}</div><div class="kl">在招岗位</div></div>
 <div class="k"><div class="kv">{high}</div><div class="kl">高匹配≥85</div></div>
@@ -371,7 +406,7 @@ footer{{text-align:center;font-size:11px;color:var(--muted);padding:0 16px 24px}
 <a class="pt" href="https://we.51job.com/pc/search?jobArea=%E5%A4%AA%E5%8E%9F&keyword=%E8%8B%B1%E8%AF%AD%E8%80%81%E5%B8%88" target="_blank" rel="noopener">51job ↗</a>
 <a class="pt" href="https://www.liepin.com/zhaopin/?city=%E5%A4%AA%E5%8E%9F&key=%E8%8B%B1%E8%AF%AD%E8%80%81%E5%B8%88" target="_blank" rel="noopener">猎聘 ↗</a>
 </div>
-<p class="note">来源：智联招聘公开移动端 + BOSS直聘公开推荐位及登录态浏览器搜索（薪资、学历、经验取页面明文，仅确实面议的岗位显示「面议（详见BOSS）」；遇登录失效/验证码会停止并提示重新扫码，不绕过）。通勤分以「{esc(meta.get('home','太原理工大学长风住宅小区'))}」为锚点：万柏林 +10、晋源/小店 +5、迎泽/杏花岭 +1、尖草坪 -3、远郊 -8。匹配分与 AI 建议仅供排序参考，投递前请核实岗位详情与机构资质。</p>
+<p class="note">来源：智联招聘公开移动端 + BOSS直聘公开推荐位及登录态浏览器搜索（登录态抓取的薪资、学历、经验取页面明文；BOSS 公开推荐位岗位平台不公开薪资/学历/经验，已标注「平台未公开」，请点原链接核实；遇登录失效/验证码会停止并提示重新扫码，不绕过）。通勤分以「{esc(meta.get('home','太原理工大学长风住宅小区'))}」为锚点：万柏林 +10、晋源/小店 +5、迎泽/杏花岭 +1、尖草坪 -3、远郊 -8。匹配分与 AI 建议仅供排序参考，投递前请核实岗位详情与机构资质。</p>
 </div></div>
 <footer>建议投递：督导/学管师版 → 英语教师版 → 人事专员版<br>职位以招聘平台实时页面为准</footer>
 <div class="tabbar">

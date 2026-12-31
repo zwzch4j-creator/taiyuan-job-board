@@ -37,3 +37,27 @@ jobs:
             git commit -m "chore: refresh Taiyuan job board $(date +%F)"
             git push
           fi
+      - name: 数据异常检查（失败会触发 GitHub 邮件通知）
+        if: always()
+        run: |
+          python - <<'PY'
+          import json, os, pathlib, sys
+          p = pathlib.Path('work/job_board_data.json')
+          if not p.exists():
+              print('未找到 job_board_data.json')
+              sys.exit(1)
+          meta = json.loads(p.read_text(encoding='utf-8')).get('meta', {})
+          alerts = meta.get('alerts') or []
+          if not alerts:
+              print('数据检查正常：无异常告警')
+              sys.exit(0)
+          lines = [f"- ⚠ {a.get('title')}：{a.get('detail')}（{a.get('time')}）" for a in alerts]
+          print('\n'.join(lines))
+          summary = pathlib.Path(os.environ.get('GITHUB_STEP_SUMMARY', '/dev/null'))
+          try:
+              with summary.open('a', encoding='utf-8') as f:
+                  f.write('## 数据异常\n' + '\n'.join(lines) + '\n')
+          except Exception:
+              pass
+          sys.exit(1 if any(a.get('level') == 'error' for a in alerts) else 0)
+          PY

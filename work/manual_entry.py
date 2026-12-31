@@ -198,12 +198,36 @@ def apply_all() -> dict:
     meta["advice_count"] = sum(1 for j in live_jobs if j.get("advice"))
     if meta["browser_count"]:
         meta["source"] = "智联招聘移动端（太原全量关键词）+ BOSS直聘（公开推荐位 + 浏览器登录态）"
+    meta["alerts"] = jb.build_alerts(int(meta.get("fetch_errors") or 0))
     sorted_live = sorted(live_jobs, key=lambda x: (x.get("score", 0), x.get("publishTime", "")), reverse=True)
     DATA_FILE.write_text(json.dumps({"meta": meta, "jobs": all_jobs}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     jb.BOARD_FILE.write_text(jb.render_html(sorted_live, meta), encoding="utf-8")
     jb.ARCHIVE.mkdir(parents=True, exist_ok=True)
     (jb.ARCHIVE / f"看板-{today}.html").write_text(jb.BOARD_FILE.read_text(encoding="utf-8"), encoding="utf-8")
     # mobile builder reads job_board_data.json
+    import build_mobile_board
+    build_mobile_board.build()
+    return meta
+
+
+def apply_alerts() -> dict:
+    """Re-render both boards with current alerts only; never touches jobs or crawls."""
+    if not DATA_FILE.exists():
+        return {}
+    data = json.loads(DATA_FILE.read_text(encoding="utf-8"))
+    meta = dict(data.get("meta") or {})
+    all_jobs = list(data.get("jobs") or [])
+    live_jobs = [j for j in all_jobs if j.get("live", True)]
+    meta["alerts"] = jb.build_alerts(int(meta.get("fetch_errors") or 0))
+    meta["generated_at"] = now_str()
+    data["meta"] = meta
+    DATA_FILE.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    sorted_live = sorted(live_jobs, key=lambda x: (x.get("score", 0), x.get("publishTime", "")), reverse=True)
+    jb.BOARD_FILE.write_text(jb.render_html(sorted_live, meta), encoding="utf-8")
+    jb.ARCHIVE.mkdir(parents=True, exist_ok=True)
+    (jb.ARCHIVE / f"看板-{meta.get('date', today_str())}.html").write_text(
+        jb.BOARD_FILE.read_text(encoding="utf-8"), encoding="utf-8"
+    )
     import build_mobile_board
     build_mobile_board.build()
     return meta

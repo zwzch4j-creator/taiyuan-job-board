@@ -29,6 +29,7 @@ DATA_FILE = WORK / "job_board_data.json"
 BOARD_FILE = OUT / "太原英语教师学管师-每日职位看板.html"
 MANUAL_FILE = WORK / "manual_jobs.json"
 BROWSER_BOSS_FILE = WORK / "boss_browser_jobs.json"
+BROWSER_STATUS_FILE = WORK / "boss_browser_status.json"
 ADVICE_FILE = WORK / "llm_advice.json"
 FETCH_ERRORS: list[str] = []
 UA = {
@@ -372,6 +373,65 @@ def load_browser_raw(today: str | None = None) -> list[dict]:
     return out
 
 
+def is_info_unpublished(job: dict) -> bool:
+    """BOSS 公开推荐位岗位：平台页面不公开薪资/学历/经验，需明确标注。"""
+    if job.get("infoUnpublished"):
+        return True
+    return (
+        job.get("source") == "BOSS直聘"
+        and not job.get("browser")
+        and not job.get("manual")
+        and "面议" in str(job.get("salary") or "")
+    )
+
+
+def load_boss_browser_status() -> dict:
+    if not BROWSER_STATUS_FILE.exists():
+        return {}
+    try:
+        data = json.loads(BROWSER_STATUS_FILE.read_text(encoding="utf-8"))
+        return data if isinstance(data, dict) else {}
+    except Exception:
+        return {}
+
+
+def build_alerts(fetch_errors: int = 0) -> list[dict]:
+    """Visible data-quality alerts for the board banner (never silent failures)."""
+    alerts: list[dict] = []
+    st = load_boss_browser_status()
+    now_txt = datetime.now(TZ).strftime("%Y-%m-%d %H:%M:%S")
+    if st and st.get("ok") is False:
+        raw_err = str(st.get("error") or "未知原因")
+        login_expired = bool(re.search(r"登录|扫码|验证|安全跳转", raw_err))
+        alerts.append({
+            "level": "error",
+            "type": "boss-login" if login_expired else "boss-scrape",
+            "title": "BOSS 登录态已失效，今日 BOSS 岗位未更新" if login_expired else "BOSS 岗位抓取失败",
+            "detail": (
+                "请在专用 Chrome 重新扫码登录 BOSS 后重跑抓取任务"
+                if login_expired else f"原因：{raw_err[:140]}"
+            ),
+            "time": str(st.get("time") or ""),
+        })
+    elif st and st.get("time") and now_txt[:10] not in str(st.get("time")):
+        alerts.append({
+            "level": "warn",
+            "type": "boss-stale",
+            "title": "今日 BOSS 登录态岗位尚未更新",
+            "detail": f"最近一次抓取：{st.get('time')}；若 09:00 后仍未更新，请检查定时任务",
+            "time": str(st.get("time") or ""),
+        })
+    if fetch_errors:
+        alerts.append({
+            "level": "warn",
+            "type": "zl-fetch",
+            "title": f"智联招聘有 {fetch_errors} 个关键词抓取失败",
+            "detail": "部分岗位可能未刷新，稍后会自动重试",
+            "time": now_txt,
+        })
+    return alerts
+
+
 def job_advice_hash(job: dict) -> str:
     """Stable hash: only identity fields, so daily score/role/risk refreshes do not invalidate LLM advice."""
     keys = ["title", "company", "district", "salary", "tags"]
@@ -507,6 +567,7 @@ def collect() -> tuple[list[dict], dict]:
             "title": title,
             "company": bit["companyName"],
             "salary": bit["salary60"] or "面议（详见平台）",
+            "infoUnpublished": not bit["salary60"],
             "district": "太原（地点详见平台）",
             "education": "",
             "experience": "",
@@ -582,6 +643,7 @@ def collect() -> tuple[list[dict], dict]:
         "new_count": sum(1 for j in jobs if j["first_seen"] == today),
         "history_count": len(all_jobs),
         "fetch_errors": len(FETCH_ERRORS),
+        "alerts": build_alerts(len(FETCH_ERRORS)),
     }
     DATA_FILE.write_text(
         json.dumps({"meta": meta, "jobs": list(all_jobs.values())}, ensure_ascii=False, indent=2),
@@ -635,7 +697,11 @@ def render_html(jobs: list[dict], meta: dict) -> str:
             if j["plus"] else ""
         )
         tags = "".join(f'<span class="tag">{esc(t)}</span>' for t in j["tags"][:6])
-        pub = j["publishTime"][:16].replace("T", " ") if j["publishTime"] else "—"
+        unpub = is_info_unpublished(j)
+        unpub_chip = '<span class="tag" style="background:#F1F4F5;color:#7A8A90">平台未公开</span>' if unpub else ""
+        pub = j["publishTime"][:16].replace("T", " ") if j["publishTime"] else "未提供"
+        sal_txt = "薪资未公开" if unpub else j["salary"]
+        req_txt = "学历/经验未公开" if unpub else f'{j["education"]} / {j["experience"]}'
         link = (
             f'<a href="{esc(j["url"])}" target="_blank" rel="noopener">查看详情 ↗</a>'
             if j["url"] else "—"
@@ -646,13 +712,13 @@ def render_html(jobs: list[dict], meta: dict) -> str:
             f'data-source="{esc(src)}" data-near="{1 if j.get("near") else 0}" '
             f'data-search="{esc((j["title"]+" "+j["company"]+" "+j["district"]+" "+" ".join(j["tags"])+" "+str(j.get("note") or "")+" "+str(j.get("advice") or "")).lower())}">'
             f'<td class="num">{idx}</td>'
-            f'<td><div class="title">{esc(j["title"])} {chip} {src_chip} {browser_chip}</div>'
+            f'<td><div class="title">{esc(j["title"])} {chip} {src_chip} {browser_chip} {unpub_chip}</div>'
             f'<div class="meta-line">{esc(j["company"])} · {esc(j["district"])}</div>'
             f'{advice_txt}{note_txt}{commute_txt}{plus}{risk}<div class="tags">{tags}</div></td>'
             f'<td><span class="role {esc("sup" if j["role"]=="督导/学管" else "teacher")}">{esc(j["role"])}</span></td>'
-            f'<td class="salary">{esc(j["salary"])}</td>'
+            f'<td class="salary">{esc(sal_txt)}</td>'
             f'<td><span class="score {cls}">{j["score"]}</span><div class="resume">投：{esc(j["resume"])}版</div></td>'
-            f'<td class="pub">{esc(pub)}<div class="req">{esc(j["education"])} / {esc(j["experience"])}</div></td>'
+            f'<td class="pub">{esc(pub)}<div class="req">{esc(req_txt)}</div></td>'
             f'<td class="act">{link}</td></tr>'
         )
 
@@ -668,6 +734,14 @@ def render_html(jobs: list[dict], meta: dict) -> str:
         for j in top
     )
 
+    alert_html = "".join(
+        f'<div class="alert {esc(a.get("level") or "warn")}"><b>⚠ {esc(a.get("title") or "")}</b>'
+        f'<span>{esc(a.get("detail") or "")}</span>'
+        + (f'<time>{esc(a.get("time") or "")}</time>' if a.get("time") else "")
+        + "</div>"
+        for a in (meta.get("alerts") or [])
+    )
+
     return f"""<!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -680,6 +754,12 @@ header{{border-top:5px solid var(--accent);padding-top:18px;margin-bottom:20px}}
 .kicker{{color:var(--gold);font-size:11px;letter-spacing:2px;font-weight:700}}
 h1{{font-size:26px;color:var(--dark);margin:4px 0 6px;font-weight:700}}
 .sub{{color:var(--muted);font-size:13px}}
+.alert{{border:1px solid #F5C2A0;background:#FFF7ED;border-left:4px solid #EA580C;border-radius:10px;padding:11px 14px;margin-bottom:14px}}
+.alert.warn{{border-color:#F2D08A;background:#FFFBEB;border-left-color:#D97706}}
+.alert b{{display:block;color:#9A3412;font-size:14px}}
+.alert.warn b{{color:#92400E}}
+.alert span{{display:block;color:#7C4A22;font-size:12.5px;margin-top:3px}}
+.alert time{{display:block;color:#9A7B5B;font-size:11px;margin-top:4px}}
 .kpis{{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:18px 0}}
 .kpi{{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px}}
 .kpi-label{{color:var(--muted);font-size:12px}}.kpi-value{{font-size:26px;font-weight:700;color:var(--accent);line-height:1.25}}
@@ -753,6 +833,7 @@ footer{{margin-top:24px;color:var(--muted);font-size:11.5px;border-top:1px solid
 <h1>英语教师 · 英语督导 / 学管师 每日职位看板</h1>
 <div class="sub">生成时间：{esc(meta['generated_at'])}（北京时间）　｜　数据来源：{esc(meta['source'])}　｜　通勤锚点：{esc(meta['home'])}</div>
 <button class="dr-open" onclick="openDrawer()">📄 我的简历（4 版）</button></header>
+{alert_html}
 <div class="kpis">
 {card('今日在招岗位', meta['today_count'], 'BOSS ' + str(meta['source_counts'].get('BOSS直聘',0)) + ' · 智联 ' + str(meta['source_counts'].get('智联招聘',0)))}
 {card('今日新增', meta['new_count'], '首次出现在看板中的职位')}
@@ -776,7 +857,7 @@ footer{{margin-top:24px;color:var(--muted);font-size:11.5px;border-top:1px solid
 <div class="grid2">
 <div class="box"><h2>今日优先看这 5 个</h2><ul class="top-list">{top_html}</ul></div>
 <div class="box"><h2>其他平台一键补查（需登录）</h2><div class="portals">{portal_html}</div>
-<p><b>数据说明</b>：① 智联招聘——公开移动端太原关键词检索（jl=576），覆盖较全；② BOSS直聘——抓取太原公开城市页的推荐职位（约 3–5 个相关岗位，薪资与具体地点需点开原链接看），其关键词搜索/职位详情需登录并通过安全验证，未绕过反爬；③ 51job、猎聘——仍需登录，作手动补查入口。④ 浏览器抓取——使用已登录 BOSS 的专用浏览器读取搜索结果页结构化数据（薪资、学历、经验取页面明文，极少数岗位确实面议才显示「面议（详见BOSS）」）；登录失效或遇到验证码会停止并提示重新扫码，不绕过。通勤分以「{esc(meta['home'])}」为锚点，万柏林区同区 +10、晋源/小店 +5、迎泽/杏花岭 +1、尖草坪 -3、远郊 -8。匹配分仅供排序参考，投递前请核实岗位详情与机构资质。</p></div>
+<p><b>数据说明</b>：① 智联招聘——公开移动端太原关键词检索（jl=576），覆盖较全；② BOSS直聘——抓取太原公开城市页的推荐职位（约 3–5 个相关岗位；平台不公开薪资/学历/经验，已明确标注「平台未公开」，具体需点开原链接看），其关键词搜索/职位详情需登录并通过安全验证，未绕过反爬；③ 51job、猎聘——仍需登录，作手动补查入口。④ 浏览器抓取——使用已登录 BOSS 的专用浏览器读取搜索结果页结构化数据（薪资、学历、经验取页面明文，极少数岗位确实面议才显示「面议（详见BOSS）」）；登录失效或遇到验证码会停止并提示重新扫码，不绕过。通勤分以「{esc(meta['home'])}」为锚点，万柏林区同区 +10、晋源/小店 +5、迎泽/杏花岭 +1、尖草坪 -3、远郊 -8。匹配分仅供排序参考，投递前请核实岗位详情与机构资质。</p></div>
 </div>
 <footer>太原求职看板 ｜ 匹配依据：初中教师资格证、TEM-4/CET-6、普通话二甲、计算机二级、初中英语1对1教学、英语督导（试听/督查/助教培训/打卡/回访/台账）、朗阁人事专员 ｜ 历史累计收录 {meta['history_count']} 个职位</footer>
 </div>
