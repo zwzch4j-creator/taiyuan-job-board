@@ -284,6 +284,12 @@ def materialize_manual_job(raw: dict, existing: dict | None = None, today: str |
     tags = raw.get("tags") or []
     if isinstance(tags, str):
         tags = [t.strip() for t in re.split(r"[,，、/|]+", tags) if t.strip()]
+    experience = str(raw.get("experience") or "").strip()
+    education = str(raw.get("education") or "").strip()
+    if not experience:
+        experience = next((t for t in tags if re.search(r"年|经验|应届|在校", t)), "")
+    if not education:
+        education = next((t for t in tags if re.search(r"本科|大专|硕士|博士|中专|高中|学历不限", t)), "")
     url = str(raw.get("url") or "").strip()
     company = str(raw.get("company") or "").strip() or "公司待补充"
     salary = str(raw.get("salary") or "").strip() or "面议（详见平台）"
@@ -306,10 +312,10 @@ def materialize_manual_job(raw: dict, existing: dict | None = None, today: str |
         "company": company,
         "salary": salary,
         "district": district,
-        "education": str(raw.get("education") or "").strip(),
-        "experience": str(raw.get("experience") or "").strip(),
+        "education": education,
+        "experience": experience,
         "industry": str(raw.get("industry") or "").strip(),
-        "companySize": "",
+        "companySize": str(raw.get("companySize") or "").strip(),
         "tags": tags,
         "publishTime": str(raw.get("publishTime") or "").strip(),
         "url": url,
@@ -771,7 +777,7 @@ footer{{margin-top:24px;color:var(--muted);font-size:11.5px;border-top:1px solid
 <div class="grid2">
 <div class="box"><h2>今日优先看这 5 个</h2><ul class="top-list">{top_html}</ul></div>
 <div class="box"><h2>其他平台一键补查（需登录）</h2><div class="portals">{portal_html}</div>
-<p><b>数据说明</b>：① 智联招聘——公开移动端太原关键词检索（jl=576），覆盖较全；② BOSS直聘——抓取太原公开城市页的推荐职位（约 3–5 个相关岗位，薪资与具体地点需点开原链接看），其关键词搜索/职位详情需登录并通过安全验证，未绕过反爬；③ 51job、猎聘——仍需登录，作手动补查入口。④ 浏览器抓取——使用已登录 BOSS 的专用浏览器读取搜索结果，薪资字段因平台字体加密未解码，统一显示「面议（详见BOSS）」，请点开原链接核实；遇到验证码/登录失效会停止，不绕过。通勤分以「{esc(meta['home'])}」为锚点，万柏林区同区 +10、晋源/小店 +5、迎泽/杏花岭 +1、尖草坪 -3、远郊 -8。匹配分仅供排序参考，投递前请核实岗位详情与机构资质。</p></div>
+<p><b>数据说明</b>：① 智联招聘——公开移动端太原关键词检索（jl=576），覆盖较全；② BOSS直聘——抓取太原公开城市页的推荐职位（约 3–5 个相关岗位，薪资与具体地点需点开原链接看），其关键词搜索/职位详情需登录并通过安全验证，未绕过反爬；③ 51job、猎聘——仍需登录，作手动补查入口。④ 浏览器抓取——使用已登录 BOSS 的专用浏览器读取搜索结果页结构化数据（薪资、学历、经验取页面明文，极少数岗位确实面议才显示「面议（详见BOSS）」）；登录失效或遇到验证码会停止并提示重新扫码，不绕过。通勤分以「{esc(meta['home'])}」为锚点，万柏林区同区 +10、晋源/小店 +5、迎泽/杏花岭 +1、尖草坪 -3、远郊 -8。匹配分仅供排序参考，投递前请核实岗位详情与机构资质。</p></div>
 </div>
 <footer>太原求职看板 ｜ 匹配依据：初中教师资格证、TEM-4/CET-6、普通话二甲、计算机二级、初中英语1对1教学、英语督导（试听/督查/助教培训/打卡/回访/台账）、朗阁人事专员 ｜ 历史累计收录 {meta['history_count']} 个职位</footer>
 </div>

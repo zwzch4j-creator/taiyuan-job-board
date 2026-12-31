@@ -142,6 +142,7 @@ def build():
         blob = " ".join([j.get("title", ""), j.get("company", ""), j.get("district", ""),
                          " ".join(j.get("tags") or []), note, advice]).lower()
         jid = esc(str(j.get("jobId") or ""))
+        req_txt = " / ".join(x for x in ((j.get("education") or "").strip(), (j.get("experience") or "").strip()) if x) or "要求详见原职位"
         cards.append(
             f'<article class="card" data-id="{jid}" data-role="{esc(j.get("role") or "")}" data-high="{1 if j["score"]>=85 else 0}" '
             f'data-new="{1 if is_new else 0}" data-near="{1 if j.get("near") else 0}" '
@@ -153,7 +154,7 @@ def build():
             f'<span class="pill role">{esc(j.get("role") or "")}</span>{pill_src}{browser_pill}'
             f'<span class="pill resume">投 {esc(j.get("resume") or "")}版</span></div>'
             f'<div class="co">{esc(j.get("company") or "")}<span class="dot">·</span>{esc(j.get("district") or "")} {commute_txt}</div>'
-            f'<div class="req">{esc(j.get("education") or "")} / {esc(j.get("experience") or "")}　·　发布 {esc(pub)}</div>'
+            f'<div class="req">{esc(req_txt)}　·　发布 {esc(pub)}</div>'
             f'{advice_txt}{note_txt}{plus}{risk}'
             + (f'<div class="tags">{tags}</div>' if tags else "")
             + (f'<a class="go" href="{url}" data-src="{esc(src)}" target="_blank" rel="noopener">查看原职位 <span>↗</span></a>' if url else "")
@@ -370,7 +371,7 @@ footer{{text-align:center;font-size:11px;color:var(--muted);padding:0 16px 24px}
 <a class="pt" href="https://we.51job.com/pc/search?jobArea=%E5%A4%AA%E5%8E%9F&keyword=%E8%8B%B1%E8%AF%AD%E8%80%81%E5%B8%88" target="_blank" rel="noopener">51job ↗</a>
 <a class="pt" href="https://www.liepin.com/zhaopin/?city=%E5%A4%AA%E5%8E%9F&key=%E8%8B%B1%E8%AF%AD%E8%80%81%E5%B8%88" target="_blank" rel="noopener">猎聘 ↗</a>
 </div>
-<p class="note">来源：智联招聘公开移动端 + BOSS直聘公开推荐位及登录态浏览器搜索（薪资因字体加密未解码，显示「面议（详见BOSS）」，请点原链接确认；遇验证码/登录失效会停止，不绕过）。通勤分以「{esc(meta.get('home','太原理工大学长风住宅小区'))}」为锚点：万柏林 +10、晋源/小店 +5、迎泽/杏花岭 +1、尖草坪 -3、远郊 -8。匹配分与 AI 建议仅供排序参考，投递前请核实岗位详情与机构资质。</p>
+<p class="note">来源：智联招聘公开移动端 + BOSS直聘公开推荐位及登录态浏览器搜索（薪资、学历、经验取页面明文，仅确实面议的岗位显示「面议（详见BOSS）」；遇登录失效/验证码会停止并提示重新扫码，不绕过）。通勤分以「{esc(meta.get('home','太原理工大学长风住宅小区'))}」为锚点：万柏林 +10、晋源/小店 +5、迎泽/杏花岭 +1、尖草坪 -3、远郊 -8。匹配分与 AI 建议仅供排序参考，投递前请核实岗位详情与机构资质。</p>
 </div></div>
 <footer>建议投递：督导/学管师版 → 英语教师版 → 人事专员版<br>职位以招聘平台实时页面为准</footer>
 <div class="tabbar">

@@ -94,9 +94,9 @@ async function main() {
         await waitFor(`location.href.includes('city=${CITY}') && location.href.includes('query=${queryNeedle}')${pageNeedle ? ` && location.href.includes('${pageNeedle}')` : ''} && document.readyState === 'complete'`, 18000);
         await waitFor('document.querySelectorAll(".job-card-wrap").length > 0', 18000);
         await new Promise(r => setTimeout(r, 1200));
-        const state = await evaluate(`JSON.stringify({url:location.href,title:document.title,hasLogin:!!document.querySelector(".login-register-content"),text:document.body.innerText.slice(0,500),cards:document.querySelectorAll(".job-card-wrap").length})`);
+        const state = await evaluate(`JSON.stringify({url:location.href,title:document.title,hasLogin:!!document.querySelector(".login-register-content"),loggedOut:!!(document.querySelector(".login-register-content")||document.querySelector(".guide-login-tip")&&document.querySelector(".guide-login-tip").getClientRects().length||(document.body.innerText||"").slice(0,800).includes("登录/注册")),text:document.body.innerText.slice(0,500),cards:document.querySelectorAll(".job-card-wrap").length})`);
         const st = JSON.parse(state || '{}');
-        if (/\/web\/user\//.test(st.url || '') || st.hasLogin) {
+        if (/\/web\/user\//.test(st.url || '') || st.hasLogin || st.loggedOut) {
           throw new Error('BOSS 登录态已失效，请重新扫码登录');
         }
         if (/验证码|安全验证|环境异常|_security_check/.test((st.title || '') + (st.text || '') + (st.url || ''))) {
@@ -105,20 +105,45 @@ async function main() {
         if (!(st.url || '').includes(`city=${CITY}`) || !(st.url || '').includes(`query=${queryNeedle}`)) {
           throw new Error('搜索地点/关键词未生效（可能被重定向）');
         }
-        const raw = await evaluate(`JSON.stringify([...document.querySelectorAll('.job-card-wrap')].map(card => {
-          const a = card.querySelector('a.job-name') || card.querySelector('a[href*="/job_detail"]');
-          const tags = [...card.querySelectorAll('.tag-list li')].map(x => x.textContent.trim()).filter(Boolean);
-          const company = (card.querySelector('.boss-name')?.textContent || '').trim();
-          const district = (card.querySelector('.company-location')?.textContent || '').trim();
-          const salaryEl = card.querySelector('.job-salary');
-          return {title: a?.textContent?.trim() || '', url: a?.href || '', tags, company, district,
-                  salary: '面议（详见BOSS）', salaryText: salaryEl?.textContent?.trim() || ''};
-        }).filter(x => x.title && x.url))`);
+        const raw = await evaluate(`JSON.stringify((() => {
+          // 优先读取搜索页自身的 Vue 数据：薪资(salaryDesc)、学历/经验为明文，不受列表字体影响
+          let vm = document.querySelector('.job-card-wrap')?.__vue__;
+          while (vm && !Array.isArray(vm.$data?.jobList)) vm = vm.$parent;
+          const list = Array.isArray(vm?.$data?.jobList) ? vm.$data.jobList : [];
+          if (list.length) {
+            return list.map(j => ({
+              title: String(j.jobName || '').trim(),
+              url: j.encryptJobId ? 'https://www.zhipin.com/job_detail/' + j.encryptJobId + '.html' : '',
+              tags: Array.isArray(j.jobLabels) ? j.jobLabels.map(String).filter(Boolean) : [],
+              company: String(j.brandName || '').trim(),
+              district: [j.cityName || '太原', j.areaDistrict, j.businessDistrict].filter(Boolean).join('·'),
+              salary: String(j.salaryDesc || '').trim(),
+              experience: String(j.jobExperience || '').trim(),
+              education: String(j.jobDegree || '').trim(),
+              industry: String(j.brandIndustry || '').trim(),
+              companySize: String(j.brandScaleName || '').trim()
+            }));
+          }
+          // 兜底：Vue 数据不可用时从 DOM 读取
+          return [...document.querySelectorAll('.job-card-wrap')].map(card => {
+            const a = card.querySelector('a.job-name') || card.querySelector('a[href*="/job_detail"]');
+            const tags = [...card.querySelectorAll('.tag-list li')].map(x => x.textContent.trim()).filter(Boolean);
+            const company = (card.querySelector('.boss-name')?.textContent || '').trim();
+            const district = (card.querySelector('.company-location')?.textContent || '').trim();
+            const salary = (card.querySelector('.job-salary')?.textContent || '').trim();
+            const experience = tags.find(t => /经验|应届|在校|年/.test(t)) || '';
+            const education = tags.find(t => /本科|大专|硕士|博士|中专|高中|学历不限/.test(t)) || '';
+            return {title: a?.textContent?.trim() || '', url: a?.href || '', tags, company, district,
+                    salary, experience, education};
+          });
+        })().filter(x => x.title && x.url))`);
         const jobs = JSON.parse(raw || '[]');
         for (const j of jobs) {
-          // BOSS 的 salary 文本使用字体混淆，不能可靠解码；保留“详见BOSS”
-          delete j.salaryText;
-          if (!all.has(j.url)) all.set(j.url, { ...j, keyword });
+          // 只接受含数字或“面议”的明文薪资；星号/字体混淆乱码一律回退为“面议（详见BOSS）”
+          const sal = String(j.salary || '').trim();
+          const garbled = [...sal].some(ch => { const c = ch.codePointAt(0); return c >= 0xE000 && c <= 0xF8FF; });
+          const salary = sal && !garbled && !sal.includes('*') && /[0-9]|面议/.test(sal) ? sal : '面议（详见BOSS）';
+          if (!all.has(j.url)) all.set(j.url, { ...j, salary, keyword });
         }
         console.log(`${jobs.length} 个职位（累计 ${all.size}）`);
       } catch (err) {
