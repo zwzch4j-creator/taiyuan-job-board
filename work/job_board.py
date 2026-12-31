@@ -411,23 +411,22 @@ def load_advice() -> dict:
 
 def attach_advice(jobs) -> None:
     advice_map = load_advice()
-    now = datetime.now(TZ).strftime("%Y-%m-%d %H:%M:%S")
     for job in jobs:
         jid = str(job.get("jobId") or "")
         entry = advice_map.get(jid)
-        if entry and entry.get("advice"):
-            # 身份字段未变则复用 LLM 建议；变了也不留空，回退到规则建议
-            if not entry.get("hash") or entry.get("hash") == job_advice_hash(job):
-                job["advice"] = entry["advice"]
-                continue
+        # 身份字段未变且确为 LLM 建议才复用；否则回退规则建议，
+        # 但不要覆盖原有 LLM 缓存，等下次任务重新生成。
+        if (
+            entry
+            and entry.get("advice")
+            and entry.get("model") != "rule-fallback"
+            and (not entry.get("hash") or entry.get("hash") == job_advice_hash(job))
+        ):
+            job["advice"] = entry["advice"]
+            job.pop("advice_source", None)
+            continue
         job["advice"] = rule_based_advice(job)
         job["advice_source"] = "rule"
-        advice_map[jid] = {
-            "advice": job["advice"],
-            "hash": job_advice_hash(job),
-            "model": "rule-fallback",
-            "generated_at": now,
-        }
     if ADVICE_FILE.parent.exists():
         ADVICE_FILE.write_text(
             json.dumps(advice_map, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"

@@ -123,7 +123,12 @@ def main() -> int:
         jid = str(job.get("jobId") or "")
         h = jb.job_advice_hash(job)
         entry = cache.get(jid) or {}
-        if args.force or entry.get("hash") != h or not entry.get("advice"):
+        if (
+            args.force
+            or entry.get("hash") != h
+            or not entry.get("advice")
+            or entry.get("model") == "rule-fallback"
+        ):
             todo.append(job)
     print(f"live={len(jobs)} need_advice={len(todo)} cached={len(cache)}")
     if args.limit:
