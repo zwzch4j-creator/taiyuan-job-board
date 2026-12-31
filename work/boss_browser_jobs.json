@@ -1,5 +1,5 @@
 {
-  "scraped_at": "2026-12-31 11:57:21",
+  "scraped_at": "2026-12-31 12:13:06",
   "source": "BOSS直聘（浏览器登录态）",
   "city": "太原",
   "cityCode": "101100100",
@@ -13,186 +13,6 @@
   "pages": 1,
   "jobs": [
     {
-      "title": "英语老师",
-      "url": "https://www.zhipin.com/job_detail/4a87e14caaa0e3660nZy3Nq7ElNW.html",
-      "tags": [
-        "1-3年",
-        "大专"
-      ],
-      "company": "华师教育",
-      "district": "太原·晋源区·金胜",
-      "salary": "面议（详见BOSS）",
-      "keyword": "英语老师"
-    },
-    {
-      "title": "英语老师",
-      "url": "https://www.zhipin.com/job_detail/4f70f1998fe020a11nNz2dS1E1dY.html",
-      "tags": [
-        "经验不限",
-        "大专"
-      ],
-      "company": "佳优",
-      "district": "太原·万柏林区·下元",
-      "salary": "面议（详见BOSS）",
-      "keyword": "英语老师"
-    },
-    {
-      "title": "英语老师",
-      "url": "https://www.zhipin.com/job_detail/d14ad612f116b2ca1HB829i4F1ZW.html",
-      "tags": [
-        "经验不限",
-        "本科"
-      ],
-      "company": "福布斯教育",
-      "district": "太原·小店区·长风街",
-      "salary": "面议（详见BOSS）",
-      "keyword": "英语老师"
-    },
-    {
-      "title": "英语老师",
-      "url": "https://www.zhipin.com/job_detail/2427c34eb52f18841HZy2t-7ElFY.html",
-      "tags": [
-        "1-3年",
-        "本科"
-      ],
-      "company": "艺航沁源文化",
-      "district": "太原·杏花岭区·动物园",
-      "salary": "面议（详见BOSS）",
-      "keyword": "英语老师"
-    },
-    {
-      "title": "英语老师",
-      "url": "https://www.zhipin.com/job_detail/16a7e4c9b17d6a7903B9392_GFRW.html",
-      "tags": [
-        "1-3年",
-        "本科"
-      ],
-      "company": "凡恩科技",
-      "district": "太原·杏花岭区·府东",
-      "salary": "面议（详见BOSS）",
-      "keyword": "英语老师"
-    },
-    {
-      "title": "英语老师",
-      "url": "https://www.zhipin.com/job_detail/fbeeeda1bb237da41XBy09-0F1tS.html",
-      "tags": [
-        "经验不限",
-        "本科"
-      ],
-      "company": "毅远",
-      "district": "太原·小店区·北营",
-      "salary": "面议（详见BOSS）",
-      "keyword": "英语老师"
-    },
-    {
-      "title": "英语老师",
-      "url": "https://www.zhipin.com/job_detail/c61b8e76d523f54503N73dy7EVVZ.html",
-      "tags": [
-        "经验不限",
-        "本科"
-      ],
-      "company": "中望教育",
-      "district": "太原·小店区·亲贤北街",
-      "salary": "面议（详见BOSS）",
-      "keyword": "英语老师"
-    },
-    {
-      "title": "英语老师",
-      "url": "https://www.zhipin.com/job_detail/bc6a631eabf36b771nd739i9GFpR.html",
-      "tags": [
-        "1-3年",
-        "本科"
-      ],
-      "company": "易贝乐英语",
-      "district": "太原·迎泽区·双塔",
-      "salary": "面议（详见BOSS）",
-      "keyword": "英语老师"
-    },
-    {
-      "title": "英语老师",
-      "url": "https://www.zhipin.com/job_detail/736de28d3df1670d03d53d60EVRR.html",
-      "tags": [
-        "1-3年",
-        "本科"
-      ],
-      "company": "美傲弗教育AOE",
-      "district": "太原·万柏林区·长风西街",
-      "salary": "面议（详见BOSS）",
-      "keyword": "英语老师"
-    },
-    {
-      "title": "英语老师",
-      "url": "https://www.zhipin.com/job_detail/f08e5ec5f4f36539031z0968EFFS.html",
-      "tags": [
-        "3-5年",
-        "本科"
-      ],
-      "company": "太原市晨之羽成长...",
-      "district": "太原·杏花岭区·客运东站",
-      "salary": "面议（详见BOSS）",
-      "keyword": "英语老师"
-    },
-    {
-      "title": "英语老师",
-      "url": "https://www.zhipin.com/job_detail/23e3b7d92d4578730nd_3Ny-GFtR.html",
-      "tags": [
-        "3-5年",
-        "本科"
-      ],
-      "company": "传诚",
-      "district": "太原·小店区·亲贤北街",
-      "salary": "面议（详见BOSS）",
-      "keyword": "英语老师"
-    },
-    {
-      "title": "英语老师",
-      "url": "https://www.zhipin.com/job_detail/e6ebba0200050c5a03Zy0960ElBR.html",
-      "tags": [
-        "经验不限",
-        "本科"
-      ],
-      "company": "太原市云之歌艺术...",
-      "district": "太原·万柏林区·下元",
-      "salary": "面议（详见BOSS）",
-      "keyword": "英语老师"
-    },
-    {
-      "title": "储备英语老师",
-      "url": "https://www.zhipin.com/job_detail/084456fe36ac0bd30nZy3Nm5EFVS.html",
-      "tags": [
-        "经验不限",
-        "大专"
-      ],
-      "company": "阿斯顿英语",
-      "district": "太原·迎泽区·柳巷商业区",
-      "salary": "面议（详见BOSS）",
-      "keyword": "英语老师"
-    },
-    {
-      "title": "小初高英语老师",
-      "url": "https://www.zhipin.com/job_detail/7205fbb4a15de4d603Z52dq_GFdT.html",
-      "tags": [
-        "3-5年",
-        "本科"
-      ],
-      "company": "太原博大卓远教育咨询",
-      "district": "太原·万柏林区·千峰",
-      "salary": "面议（详见BOSS）",
-      "keyword": "英语老师"
-    },
-    {
-      "title": "初高中英语老师",
-      "url": "https://www.zhipin.com/job_detail/cd23a87869cc06841nN72Ny5FVFW.html",
-      "tags": [
-        "1-3年",
-        "本科"
-      ],
-      "company": "龙文教育",
-      "district": "太原·小店区·并州路",
-      "salary": "面议（详见BOSS）",
-      "keyword": "英语老师"
-    },
-    {
       "title": "Foreign English Teacher / 外籍英语教师",
       "url": "https://www.zhipin.com/job_detail/2b467e507b77edd00nB72dq8ElJQ.html",
       "tags": [
@@ -201,56 +21,188 @@
       ],
       "company": "山西云欣欣留学服务",
       "district": "太原·小店区·北营",
-      "salary": "面议（详见BOSS）",
-      "keyword": "英语教师"
+      "salary": "12-18K",
+      "experience": "1-3年",
+      "education": "本科",
+      "industry": "培训/辅导机构",
+      "companySize": "0-20人",
+      "keyword": "英语老师"
     },
     {
-      "title": "英语教师",
-      "url": "https://www.zhipin.com/job_detail/db0e36e71722da1803B43dS_FVBY.html",
+      "title": "小学英语老师",
+      "url": "https://www.zhipin.com/job_detail/dae803cc050b6bfb0nx53dS5EVpX.html",
       "tags": [
         "1-3年",
         "本科"
       ],
-      "company": "英之辅培训学校",
-      "district": "太原·小店区·亲贤北街",
-      "salary": "面议（详见BOSS）",
-      "keyword": "英语教师"
+      "company": "华英教育培训学校",
+      "district": "太原·杏花岭区·解放路",
+      "salary": "8-10K",
+      "experience": "1-3年",
+      "education": "本科",
+      "industry": "在线教育",
+      "companySize": "100-499人",
+      "keyword": "英语老师"
     },
     {
-      "title": "英语教师",
-      "url": "https://www.zhipin.com/job_detail/4861bbaef5f114fd03x82Nm8E1pY.html",
+      "title": "一对一托管英语教师（初中方向）(J57161)",
+      "url": "https://www.zhipin.com/job_detail/86663b62507768b903x-2d-_GVJQ.html",
+      "tags": [
+        "1-3年",
+        "本科"
+      ],
+      "company": "新东方",
+      "district": "太原·小店区·亲贤北街",
+      "salary": "8-13K",
+      "experience": "1-3年",
+      "education": "本科",
+      "industry": "在线教育",
+      "companySize": "10000人以上",
+      "keyword": "英语老师"
+    },
+    {
+      "title": "教师+六险一金+无经验可培养+双休",
+      "url": "https://www.zhipin.com/job_detail/89f48d1a936b861c0n142dS4E1JT.html",
       "tags": [
         "经验不限",
         "本科"
       ],
-      "company": "凡恩机器人联盟",
-      "district": "太原·杏花岭区·五龙口",
-      "salary": "面议（详见BOSS）",
-      "keyword": "英语教师"
+      "company": "高途",
+      "district": "太原·万柏林区·下元",
+      "salary": "9-14K",
+      "experience": "经验不限",
+      "education": "本科",
+      "industry": "在线教育",
+      "companySize": "10000人以上",
+      "keyword": "英语老师"
     },
     {
-      "title": "英语教师",
-      "url": "https://www.zhipin.com/job_detail/e51940150adf3b2f03Bz29u7FVdW.html",
+      "title": "线上兼职英语老师",
+      "url": "https://www.zhipin.com/job_detail/540dfe191979c5211HJ62Nu1EFZR.html",
+      "tags": [
+        "经验不限",
+        "大专"
+      ],
+      "company": "冠攻略",
+      "district": "太原·杏花岭区·胜利街",
+      "salary": "3-6K",
+      "experience": "经验不限",
+      "education": "大专",
+      "industry": "计算机软件",
+      "companySize": "20-99人",
+      "keyword": "英语老师"
+    },
+    {
+      "title": "高中英语兼职教师",
+      "url": "https://www.zhipin.com/job_detail/c97baeb7fd4011110nx_3dm8ElJT.html",
+      "tags": [
+        "经验不限",
+        "本科"
+      ],
+      "company": "山西数题高科技",
+      "district": "太原·万柏林区·下元",
+      "salary": "80-100元/时",
+      "experience": "经验不限",
+      "education": "本科",
+      "industry": "培训/辅导机构",
+      "companySize": "100-499人",
+      "keyword": "英语老师"
+    },
+    {
+      "title": "英语教师/英语教师主管（学术主管i）",
+      "url": "https://www.zhipin.com/job_detail/0128003fa7aaee760nNz29W8EVRV.html",
+      "tags": [
+        "经验不限",
+        "学历不限"
+      ],
+      "company": "东山教育集团",
+      "district": "太原·万柏林区·千峰",
+      "salary": "7-12K",
+      "experience": "经验不限",
+      "education": "学历不限",
+      "industry": "培训/辅导机构",
+      "companySize": "20-99人",
+      "keyword": "英语老师"
+    },
+    {
+      "title": "3~6岁英文老师",
+      "url": "https://www.zhipin.com/job_detail/2d4bbeeb769533960nd-3967GFJU.html",
       "tags": [
         "1-3年",
+        "本科"
+      ],
+      "company": "太原斐然成章教育咨询",
+      "district": "太原·小店区·亲贤北街",
+      "salary": "6-11K",
+      "experience": "1-3年",
+      "education": "本科",
+      "industry": "学前教育",
+      "companySize": "100-499人",
+      "keyword": "英语老师"
+    },
+    {
+      "title": "英语老师（接受无经验）",
+      "url": "https://www.zhipin.com/job_detail/95775cb10d370c7d0n153tW0FlZV.html",
+      "tags": [
+        "经验不限",
+        "本科"
+      ],
+      "company": "太原市纽伯瑞培训",
+      "district": "太原·小店区·长风街",
+      "salary": "4-8K",
+      "experience": "经验不限",
+      "education": "本科",
+      "industry": "培训/辅导机构",
+      "companySize": "100-499人",
+      "keyword": "英语老师"
+    },
+    {
+      "title": "初高中英语老师",
+      "url": "https://www.zhipin.com/job_detail/616d5bc231a473591XFz3ti1E1JQ.html",
+      "tags": [
+        "经验不限",
+        "本科"
+      ],
+      "company": "龙文教育",
+      "district": "太原·小店区·并州路",
+      "salary": "8-12K",
+      "experience": "经验不限",
+      "education": "本科",
+      "industry": "培训/辅导机构",
+      "companySize": "100-499人",
+      "keyword": "英语老师"
+    },
+    {
+      "title": "英语老师",
+      "url": "https://www.zhipin.com/job_detail/f40b9426dac8d9cb0n1y2tq9ElVX.html",
+      "tags": [
+        "经验不限",
         "本科"
       ],
       "company": "太原北大阳光教育咨询",
-      "district": "太原·尖草坪区·北宫",
-      "salary": "面议（详见BOSS）",
-      "keyword": "英语教师"
+      "district": "太原·尖草坪区·大同路",
+      "salary": "5-8K",
+      "experience": "经验不限",
+      "education": "本科",
+      "industry": "培训/辅导机构",
+      "companySize": "20-99人",
+      "keyword": "英语老师"
     },
     {
-      "title": "英语教师",
-      "url": "https://www.zhipin.com/job_detail/a7c807a01953622003V929q_GVtT.html",
+      "title": "英语老师",
+      "url": "https://www.zhipin.com/job_detail/ae0922e822e8b24c0nN93dS6E1FQ.html",
       "tags": [
         "经验不限",
         "本科"
       ],
-      "company": "心瑞校区",
-      "district": "太原·小店区·长风街",
-      "salary": "面议（详见BOSS）",
-      "keyword": "英语教师"
+      "company": "英步英语",
+      "district": "太原·杏花岭区·富力城",
+      "salary": "5-9K·13薪",
+      "experience": "经验不限",
+      "education": "本科",
+      "industry": "培训/辅导机构",
+      "companySize": "20-99人",
+      "keyword": "英语老师"
     },
     {
       "title": "英语教师",
@@ -261,139 +213,123 @@
       ],
       "company": "景华学校",
       "district": "太原",
-      "salary": "面议（详见BOSS）",
-      "keyword": "英语教师"
+      "salary": "8-13K·13薪",
+      "experience": "经验不限",
+      "education": "本科",
+      "industry": "在线教育",
+      "companySize": "0-20人",
+      "keyword": "英语老师"
     },
     {
-      "title": "英语教师",
-      "url": "https://www.zhipin.com/job_detail/9a036975d23506c303Z_2tS6EVBX.html",
+      "title": "【急聘】高中英语老师",
+      "url": "https://www.zhipin.com/job_detail/08d860ce9a47578f0nBz3d-7GFNZ.html",
       "tags": [
         "经验不限",
         "本科"
       ],
-      "company": "太原市金云之歌艺...",
-      "district": "太原",
-      "salary": "面议（详见BOSS）",
+      "company": "山西晋润教育集团",
+      "district": "太原·小店区·昌盛西街",
+      "salary": "10-15K",
+      "experience": "经验不限",
+      "education": "本科",
+      "industry": "学校/学历教育",
+      "companySize": "100-499人",
+      "keyword": "英语老师"
+    },
+    {
+      "title": "【时薪优厚｜居家办公】线上英语口语老师",
+      "url": "https://www.zhipin.com/job_detail/db72fd08fcfbe53103x93NW9F1ZS.html",
+      "tags": [
+        "经验不限",
+        "本科"
+      ],
+      "company": "久趣教育科技",
+      "district": "太原·杏花岭区·北大街",
+      "salary": "60-80元/时",
+      "experience": "经验不限",
+      "education": "本科",
+      "industry": "在线教育",
+      "companySize": "1000-9999人",
+      "keyword": "英语老师"
+    },
+    {
+      "title": "在线英语授课老师",
+      "url": "https://www.zhipin.com/job_detail/f8f124505c36739d0n1-29-6GVFY.html",
+      "tags": [
+        "1年以内",
+        "大专"
+      ],
+      "company": "克呈文化传媒有限公司",
+      "district": "太原·晋源区·晋祠公园",
+      "salary": "40-80元/时",
+      "experience": "1年以内",
+      "education": "大专",
+      "industry": "培训/辅导机构",
+      "companySize": "20-99人",
       "keyword": "英语教师"
     },
     {
-      "title": "KET英语教师",
-      "url": "https://www.zhipin.com/job_detail/73a73afee88f67170nV939y4GVBU.html",
+      "title": "Foreign English teacher",
+      "url": "https://www.zhipin.com/job_detail/760780ee6527ccdf0n1909W1EldV.html",
       "tags": [
         "1-3年",
         "本科"
       ],
-      "company": "图迩教育",
-      "district": "太原",
-      "salary": "面议（详见BOSS）",
+      "company": "中提朝阳教育",
+      "district": "太原·小店区·亲贤北街",
+      "salary": "100-200元/时",
+      "experience": "1-3年",
+      "education": "本科",
+      "industry": "培训/辅导机构",
+      "companySize": "20-99人",
       "keyword": "英语教师"
     },
     {
-      "title": "英语教师全职",
-      "url": "https://www.zhipin.com/job_detail/8b92b93b818d99910nZ-2926EVtT.html",
+      "title": "一对一在线教师【双休、不坐班、无销售】",
+      "url": "https://www.zhipin.com/job_detail/bcb1e1199357b04e0n1z29m0EVFQ.html",
       "tags": [
         "1-3年",
         "本科"
       ],
-      "company": "太原一槿文化传播",
-      "district": "太原·迎泽区·桃园路",
-      "salary": "面议（详见BOSS）",
+      "company": "梯方教育",
+      "district": "太原·小店区·学府街",
+      "salary": "8-12K",
+      "experience": "1-3年",
+      "education": "本科",
+      "industry": "在线教育",
+      "companySize": "100-499人",
       "keyword": "英语教师"
     },
     {
-      "title": "英语教师",
-      "url": "https://www.zhipin.com/job_detail/ade979bd704f251703162ty1FFJW.html",
-      "tags": [
-        "3-5年",
-        "本科"
-      ],
-      "company": "太原崇学达科技",
-      "district": "太原·尖草坪区·迎新街",
-      "salary": "面议（详见BOSS）",
-      "keyword": "英语教师"
-    },
-    {
-      "title": "高三英语教师",
-      "url": "https://www.zhipin.com/job_detail/82e3f335e66e43a40nV62tq9E1dQ.html",
-      "tags": [
-        "3-5年",
-        "本科"
-      ],
-      "company": "禹宸教育集团",
-      "district": "太原·万柏林区·下元",
-      "salary": "面议（详见BOSS）",
-      "keyword": "英语教师"
-    },
-    {
-      "title": "英语教师，双休，五险",
-      "url": "https://www.zhipin.com/job_detail/e3edc13197fe69a603163t27FldZ.html",
+      "title": "小学 初中 英语老师/助教",
+      "url": "https://www.zhipin.com/job_detail/932cf40f9e66eac60nx52dm7FVFV.html",
       "tags": [
         "经验不限",
         "大专"
       ],
-      "company": "阿斯顿英语",
-      "district": "太原·迎泽区·柳巷商业区",
-      "salary": "面议（详见BOSS）",
-      "keyword": "英语教师"
+      "company": "太原市小店区乐学...",
+      "district": "太原·小店区·北营",
+      "salary": "2-4K",
+      "experience": "经验不限",
+      "education": "大专",
+      "industry": "培训/辅导机构",
+      "companySize": "0-20人",
+      "keyword": "初中英语"
     },
     {
-      "title": "全职中小学英语教师",
-      "url": "https://www.zhipin.com/job_detail/57bd276440b19cc80nV_2tu0GVVZ.html",
-      "tags": [
-        "1-3年",
-        "本科"
-      ],
-      "company": "山西转型综合改革...",
-      "district": "太原",
-      "salary": "面议（详见BOSS）",
-      "keyword": "英语教师"
-    },
-    {
-      "title": "全兼职英语教师/助教",
-      "url": "https://www.zhipin.com/job_detail/eb08aff1566710890nR83du0EVpR.html",
+      "title": "学而思初中教师（上四休三、六险一金）",
+      "url": "https://www.zhipin.com/job_detail/4e25438ceff0cf270nB90t60FFpQ.html",
       "tags": [
         "经验不限",
         "本科"
       ],
-      "company": "橙希派国际",
-      "district": "太原·迎泽区·双塔",
-      "salary": "面议（详见BOSS）",
-      "keyword": "英语教师"
-    },
-    {
-      "title": "青少英语教师（KET/PET教学）",
-      "url": "https://www.zhipin.com/job_detail/afbc48e1cb7f450f0nR_2dS-FVBU.html",
-      "tags": [
-        "1-3年",
-        "本科"
-      ],
-      "company": "太原新航道",
-      "district": "太原·小店区·亲贤北街",
-      "salary": "面议（详见BOSS）",
-      "keyword": "英语教师"
-    },
-    {
-      "title": "初中英语教师",
-      "url": "https://www.zhipin.com/job_detail/4469b959537bc94a0nR62Nq-GVdT.html",
-      "tags": [
-        "3-5年",
-        "本科"
-      ],
-      "company": "晋阳书院",
-      "district": "太原",
-      "salary": "面议（详见BOSS）",
-      "keyword": "初中英语"
-    },
-    {
-      "title": "初中英语老师",
-      "url": "https://www.zhipin.com/job_detail/5ee55c19f7e6f1420nV53N65EFZV.html",
-      "tags": [
-        "1-3年",
-        "本科"
-      ],
-      "company": "世纪启航教育科技集团",
-      "district": "太原",
-      "salary": "面议（详见BOSS）",
+      "company": "好未来",
+      "district": "太原·小店区·学府街",
+      "salary": "10-15K",
+      "experience": "经验不限",
+      "education": "本科",
+      "industry": "互联网",
+      "companySize": "10000人以上",
       "keyword": "初中英语"
     },
     {
@@ -405,7 +341,11 @@
       ],
       "company": "新东方",
       "district": "太原·小店区·长风街",
-      "salary": "面议（详见BOSS）",
+      "salary": "6-10K",
+      "experience": "经验不限",
+      "education": "本科",
+      "industry": "在线教育",
+      "companySize": "10000人以上",
       "keyword": "初中英语"
     },
     {
@@ -417,7 +357,43 @@
       ],
       "company": "博铭成长中心",
       "district": "太原·小店区·真武路",
-      "salary": "面议（详见BOSS）",
+      "salary": "4-9K",
+      "experience": "1-3年",
+      "education": "本科",
+      "industry": "培训/辅导机构",
+      "companySize": "20-99人",
+      "keyword": "初中英语"
+    },
+    {
+      "title": "初中英语老师",
+      "url": "https://www.zhipin.com/job_detail/c46f9f7ac5c09fda0n143du0FVpR.html",
+      "tags": [
+        "经验不限",
+        "初中及以下"
+      ],
+      "company": "华师教育",
+      "district": "太原·晋源区·金胜",
+      "salary": "4-9K",
+      "experience": "经验不限",
+      "education": "初中及以下",
+      "industry": "培训/辅导机构",
+      "companySize": "100-499人",
+      "keyword": "初中英语"
+    },
+    {
+      "title": "兼职初中数学老师",
+      "url": "https://www.zhipin.com/job_detail/65d8ea51ffdb646f0n1_0t24ElRT.html",
+      "tags": [
+        "经验不限",
+        "学历不限"
+      ],
+      "company": "山西青年人才服务",
+      "district": "太原·小店区·北营",
+      "salary": "100-300元/时",
+      "experience": "经验不限",
+      "education": "学历不限",
+      "industry": "咨询",
+      "companySize": "20-99人",
       "keyword": "初中英语"
     },
     {
@@ -429,104 +405,124 @@
       ],
       "company": "华清教育",
       "district": "太原·小店区·坞城路",
-      "salary": "面议（详见BOSS）",
+      "salary": "10-15K·15薪",
+      "experience": "5-10年",
+      "education": "本科",
+      "industry": "培训/辅导机构",
+      "companySize": "20-99人",
       "keyword": "初中英语"
     },
     {
-      "title": "华师教育招聘初中英语老师",
-      "url": "https://www.zhipin.com/job_detail/49cf42f0b08936bd0nR629i_E1FU.html",
-      "tags": [
-        "1-3年",
-        "本科"
-      ],
-      "company": "华师教育",
-      "district": "太原·万柏林区·千峰",
-      "salary": "面议（详见BOSS）",
-      "keyword": "初中英语"
-    },
-    {
-      "title": "初中英语",
-      "url": "https://www.zhipin.com/job_detail/0382fba21e63774f1Hx53Nq_ElFX.html",
+      "title": "初中英语老师",
+      "url": "https://www.zhipin.com/job_detail/63e67216ecbd95ff0nN-3ty-GVFQ.html",
       "tags": [
         "3-5年",
         "本科"
       ],
-      "company": "太原大成学校",
-      "district": "太原·小店区·坞城路",
-      "salary": "面议（详见BOSS）",
-      "keyword": "初中英语"
-    },
-    {
-      "title": "小学、初中、高中各科优秀教师及管理人员",
-      "url": "https://www.zhipin.com/job_detail/58246f06fc45d5ba0nd729m7F1pW.html",
-      "tags": [
-        "5-10年",
-        "本科"
-      ],
-      "company": "元丁科教",
-      "district": "太原·清徐县·清徐县中心城区",
-      "salary": "面议（详见BOSS）",
-      "keyword": "初中英语"
-    },
-    {
-      "title": "初中英语编辑",
-      "url": "https://www.zhipin.com/job_detail/70866e545b367e910nZ42dW4E1ZY.html",
-      "tags": [
-        "1年以内",
-        "本科"
-      ],
-      "company": "河南鼎成教育科技",
-      "district": "太原·小店区·学府街",
-      "salary": "面议（详见BOSS）",
-      "keyword": "初中英语"
-    },
-    {
-      "title": "初中英语编校",
-      "url": "https://www.zhipin.com/job_detail/2bb2539f23c741091X1z0tm5FVdQ.html",
-      "tags": [
-        "经验不限",
-        "硕士"
-      ],
-      "company": "山西卓育",
-      "district": "太原·万柏林区·迎泽西大街",
-      "salary": "面议（详见BOSS）",
-      "keyword": "初中英语"
-    },
-    {
-      "title": "全职初中语数英老师",
-      "url": "https://www.zhipin.com/job_detail/b0e884120c53232703d7292_ElNQ.html",
-      "tags": [
-        "经验不限",
-        "本科"
-      ],
-      "company": "山西新启承教育科技",
+      "company": "扬帆职高",
       "district": "太原",
-      "salary": "面议（详见BOSS）",
+      "salary": "6-9K",
+      "experience": "3-5年",
+      "education": "本科",
+      "industry": "学校/学历教育",
+      "companySize": "100-499人",
       "keyword": "初中英语"
     },
     {
-      "title": "初中生物兼职老师",
-      "url": "https://www.zhipin.com/job_detail/728eb2159f6ef93b03d60ty7EltT.html",
+      "title": "数学英语合伙人（小店区）",
+      "url": "https://www.zhipin.com/job_detail/6a02711a2db22edd0nx60961EVFT.html",
+      "tags": [
+        "1-3年",
+        "本科"
+      ],
+      "company": "太原金至网络科技",
+      "district": "太原·万柏林区·千峰",
+      "salary": "20-40K",
+      "experience": "1-3年",
+      "education": "本科",
+      "industry": "培训/辅导机构",
+      "companySize": "0-20人",
+      "keyword": "初中英语"
+    },
+    {
+      "title": "初高中兼职讲师【数学/物理/化学/英语】",
+      "url": "https://www.zhipin.com/job_detail/edc45ff31db29d220n1_29W_GVNY.html",
       "tags": [
         "经验不限",
+        "本科"
+      ],
+      "company": "世纪启航教育科技集团",
+      "district": "太原",
+      "salary": "10-15K",
+      "experience": "经验不限",
+      "education": "本科",
+      "industry": "培训/辅导机构",
+      "companySize": "500-999人",
+      "keyword": "初中英语"
+    },
+    {
+      "title": "学习管理师",
+      "url": "https://www.zhipin.com/job_detail/62d240e27e166c6d1H183dy1EVZS.html",
+      "tags": [
+        "经验不限",
+        "本科"
+      ],
+      "company": "清大锐思教育科技",
+      "district": "太原·小店区·亲贤北街",
+      "salary": "8-12K",
+      "experience": "经验不限",
+      "education": "本科",
+      "industry": "培训/辅导机构",
+      "companySize": "1000-9999人",
+      "keyword": "学习管理师"
+    },
+    {
+      "title": "学习管理师(J18531)",
+      "url": "https://www.zhipin.com/job_detail/212973a2a8425e9b1X1z29u7FFBS.html",
+      "tags": [
+        "1-3年",
         "大专"
       ],
-      "company": "太原市迎泽区乐天...",
-      "district": "太原·迎泽区·朝阳",
-      "salary": "面议（详见BOSS）",
-      "keyword": "初中英语"
+      "company": "新东方",
+      "district": "太原·小店区·坞城路",
+      "salary": "8-10K",
+      "experience": "1-3年",
+      "education": "大专",
+      "industry": "在线教育",
+      "companySize": "10000人以上",
+      "keyword": "学习管理师"
     },
     {
-      "title": "英语教研",
-      "url": "https://www.zhipin.com/job_detail/542dbed96d4655371Xd_2di6GFFV.html",
+      "title": "班主任/学管师（住校/管食宿）",
+      "url": "https://www.zhipin.com/job_detail/ecc93c0db8a1f0b80nx629-8EFFY.html",
       "tags": [
         "经验不限",
         "本科"
       ],
-      "company": "天天乐学",
+      "company": "山西得壹教育咨询",
       "district": "太原·万柏林区·下元",
-      "salary": "面议（详见BOSS）",
-      "keyword": "初中英语"
+      "salary": "4-9K",
+      "experience": "经验不限",
+      "education": "本科",
+      "industry": "培训/辅导机构",
+      "companySize": "20-99人",
+      "keyword": "学习管理师"
+    },
+    {
+      "title": "学习管理师/班主任+六险一金",
+      "url": "https://www.zhipin.com/job_detail/b5e019630b6b08f00n1y3929FlRQ.html",
+      "tags": [
+        "经验不限",
+        "本科"
+      ],
+      "company": "高途",
+      "district": "太原·小店区·学府街",
+      "salary": "6-10K",
+      "experience": "经验不限",
+      "education": "本科",
+      "industry": "在线教育",
+      "companySize": "10000人以上",
+      "keyword": "学习管理师"
     },
     {
       "title": "学习管理师",
@@ -537,7 +533,27 @@
       ],
       "company": "新展教育科技集团...",
       "district": "太原·小店区·平阳",
-      "salary": "面议（详见BOSS）",
+      "salary": "5-10K",
+      "experience": "1-3年",
+      "education": "大专",
+      "industry": "培训/辅导机构",
+      "companySize": "100-499人",
+      "keyword": "学习管理师"
+    },
+    {
+      "title": "学习管理师",
+      "url": "https://www.zhipin.com/job_detail/9d6a06211972cee40n1_2966EFJX.html",
+      "tags": [
+        "1-3年",
+        "本科"
+      ],
+      "company": "山西量知教育科技",
+      "district": "太原·迎泽区·青年路",
+      "salary": "3-8K",
+      "experience": "1-3年",
+      "education": "本科",
+      "industry": "培训/辅导机构",
+      "companySize": "100-499人",
       "keyword": "学习管理师"
     },
     {
@@ -549,67 +565,11 @@
       ],
       "company": "康大教育",
       "district": "太原·迎泽区·双塔",
-      "salary": "面议（详见BOSS）",
-      "keyword": "学习管理师"
-    },
-    {
-      "title": "学习管理师",
-      "url": "https://www.zhipin.com/job_detail/62d240e27e166c6d1H183dy1EVZS.html",
-      "tags": [
-        "经验不限",
-        "本科"
-      ],
-      "company": "清大锐思教育科技",
-      "district": "太原·小店区·亲贤北街",
-      "salary": "面议（详见BOSS）",
-      "keyword": "学习管理师"
-    },
-    {
-      "title": "学习管理师",
-      "url": "https://www.zhipin.com/job_detail/215d76a37a35c08003B70ti_EVBS.html",
-      "tags": [
-        "经验不限",
-        "大专"
-      ],
-      "company": "乂邦教育",
-      "district": "太原·小店区·亲贤北街",
-      "salary": "面议（详见BOSS）",
-      "keyword": "学习管理师"
-    },
-    {
-      "title": "学习管理师",
-      "url": "https://www.zhipin.com/job_detail/54372908d7ff6fc91HV62tu9FFRZ.html",
-      "tags": [
-        "1-3年",
-        "本科"
-      ],
-      "company": "新东方",
-      "district": "太原·小店区·学府街",
-      "salary": "面议（详见BOSS）",
-      "keyword": "学习管理师"
-    },
-    {
-      "title": "考研学习管理师/班主任",
-      "url": "https://www.zhipin.com/job_detail/b6277d013d7c8f561Xxy2t24EltS.html",
-      "tags": [
-        "1-3年",
-        "本科"
-      ],
-      "company": "山西辅仁教育咨询",
-      "district": "太原·万柏林区·晋祠路",
-      "salary": "面议（详见BOSS）",
-      "keyword": "学习管理师"
-    },
-    {
-      "title": "班主任/学习管理师",
-      "url": "https://www.zhipin.com/job_detail/731a5741dc61ae380nd50ty6GVRQ.html",
-      "tags": [
-        "经验不限",
-        "本科"
-      ],
-      "company": "金石开网络科技",
-      "district": "太原",
-      "salary": "面议（详见BOSS）",
+      "salary": "5-10K",
+      "experience": "1-3年",
+      "education": "大专",
+      "industry": "培训/辅导机构",
+      "companySize": "100-499人",
       "keyword": "学习管理师"
     },
     {
@@ -621,7 +581,75 @@
       ],
       "company": "福布斯教育",
       "district": "太原·小店区·学府街",
-      "salary": "面议（详见BOSS）",
+      "salary": "5-10K",
+      "experience": "经验不限",
+      "education": "本科",
+      "industry": "培训/辅导机构",
+      "companySize": "500-999人",
+      "keyword": "学习管理师"
+    },
+    {
+      "title": "学管师/教务/班主任 （五险一金+就近分配）",
+      "url": "https://www.zhipin.com/job_detail/d8dfc77e143aabfb0nF909y6FVZU.html",
+      "tags": [
+        "1-3年",
+        "本科"
+      ],
+      "company": "太原创程教育",
+      "district": "太原·小店区·亲贤北街",
+      "salary": "6-11K",
+      "experience": "1-3年",
+      "education": "本科",
+      "industry": "培训/辅导机构",
+      "companySize": "100-499人",
+      "keyword": "学习管理师"
+    },
+    {
+      "title": "学管师",
+      "url": "https://www.zhipin.com/job_detail/5801e89fc46573a90n1529i7ElFT.html",
+      "tags": [
+        "1-3年",
+        "大专"
+      ],
+      "company": "龙文教育",
+      "district": "太原·杏花岭区·北大街",
+      "salary": "5-7K",
+      "experience": "1-3年",
+      "education": "大专",
+      "industry": "培训/辅导机构",
+      "companySize": "100-499人",
+      "keyword": "学习管理师"
+    },
+    {
+      "title": "深度学习/月4000+包住宿+可实习+文职",
+      "url": "https://www.zhipin.com/job_detail/7b52b4b951fa32de0n1629m5EFtZ.html",
+      "tags": [
+        "经验不限",
+        "大专"
+      ],
+      "company": "山西拓炀科技有限公司",
+      "district": "太原·小店区·坞城路",
+      "salary": "5-6K",
+      "experience": "经验不限",
+      "education": "大专",
+      "industry": "人工智能",
+      "companySize": "100-499人",
+      "keyword": "学习管理师"
+    },
+    {
+      "title": "营养师/健康管理师",
+      "url": "https://www.zhipin.com/job_detail/640ee14ae75f787c0nJ609m6E1ZQ.html",
+      "tags": [
+        "经验不限",
+        "中专/中技"
+      ],
+      "company": "太原天行健康管理",
+      "district": "太原·小店区·北营",
+      "salary": "5-10K",
+      "experience": "经验不限",
+      "education": "中专/中技",
+      "industry": "保健/养生",
+      "companySize": "100-499人",
       "keyword": "学习管理师"
     },
     {
@@ -633,19 +661,11 @@
       ],
       "company": "太原锐思新世纪科技",
       "district": "太原·杏花岭区·北大街",
-      "salary": "面议（详见BOSS）",
-      "keyword": "学习管理师"
-    },
-    {
-      "title": "学管师/班主任",
-      "url": "https://www.zhipin.com/job_detail/b298879fd563d58f03d82dm6EVRW.html",
-      "tags": [
-        "1-3年",
-        "本科"
-      ],
-      "company": "太原领航智汇科技",
-      "district": "太原·小店区·北营",
-      "salary": "面议（详见BOSS）",
+      "salary": "5-10K",
+      "experience": "经验不限",
+      "education": "本科",
+      "industry": "培训/辅导机构",
+      "companySize": "0-20人",
       "keyword": "学习管理师"
     },
     {
@@ -657,91 +677,43 @@
       ],
       "company": "太原启达信息咨询服务",
       "district": "太原",
-      "salary": "面议（详见BOSS）",
+      "salary": "5-10K",
+      "experience": "经验不限",
+      "education": "本科",
+      "industry": "培训/辅导机构",
+      "companySize": "20-99人",
       "keyword": "学习管理师"
     },
     {
-      "title": "学管师(教务班主任)",
-      "url": "https://www.zhipin.com/job_detail/ca2b456110b3c1e40nV-3Ni-EFtU.html",
+      "title": "学习管理师",
+      "url": "https://www.zhipin.com/job_detail/215d76a37a35c08003B70ti_EVBS.html",
       "tags": [
-        "3-5年",
-        "本科"
+        "经验不限",
+        "大专"
       ],
-      "company": "太原市迎泽区智南...",
-      "district": "太原",
-      "salary": "面议（详见BOSS）",
-      "keyword": "学习管理师"
-    },
-    {
-      "title": "学管师/班主任 (MJ000252)",
-      "url": "https://www.zhipin.com/job_detail/8872e86478dc75bd0nV_3Nm-EVJV.html",
-      "tags": [
-        "1-3年",
-        "本科"
-      ],
-      "company": "太原学大教育",
-      "district": "太原·小店区·坞城路",
-      "salary": "面议（详见BOSS）",
-      "keyword": "学习管理师"
-    },
-    {
-      "title": "学管师",
-      "url": "https://www.zhipin.com/job_detail/446825f1452db0b903B42Nq1GVBQ.html",
-      "tags": [
-        "1年以内",
-        "本科"
-      ],
-      "company": "太原始终如一教育咨询",
+      "company": "乂邦教育",
       "district": "太原·小店区·亲贤北街",
-      "salary": "面议（详见BOSS）",
+      "salary": "4-8K",
+      "experience": "经验不限",
+      "education": "大专",
+      "industry": "培训/辅导机构",
+      "companySize": "20-99人",
       "keyword": "学习管理师"
     },
     {
-      "title": "课程顾问和学管师（下元）",
-      "url": "https://www.zhipin.com/job_detail/c7412b8874fa476d03Z-3tu8FFBQ.html",
+      "title": "班主任/学管老师+六险一金+无责3500-4000",
+      "url": "https://www.zhipin.com/job_detail/92f35a8c1b5797a80n163dy4EVRV.html",
       "tags": [
         "经验不限",
         "本科"
       ],
-      "company": "太原市艺道工大培...",
-      "district": "太原·万柏林区·下元",
-      "salary": "面议（详见BOSS）",
-      "keyword": "学习管理师"
-    },
-    {
-      "title": "学管师  五险一金",
-      "url": "https://www.zhipin.com/job_detail/3e30a9fe932ad0730n192d20FFVT.html",
-      "tags": [
-        "经验不限",
-        "本科"
-      ],
-      "company": "清大锐思教育科技",
+      "company": "高途",
       "district": "太原·小店区·学府街",
-      "salary": "面议（详见BOSS）",
-      "keyword": "学管师"
-    },
-    {
-      "title": "学管老师",
-      "url": "https://www.zhipin.com/job_detail/eec66e6bec9ce2af0nF72t-1FVBV.html",
-      "tags": [
-        "1-3年",
-        "本科"
-      ],
-      "company": "山西鼎承教育科技",
-      "district": "太原·万柏林区·长风西街",
-      "salary": "面议（详见BOSS）",
-      "keyword": "学管师"
-    },
-    {
-      "title": "学管班主任",
-      "url": "https://www.zhipin.com/job_detail/27d17becd0aade010nB42dm-GVJZ.html",
-      "tags": [
-        "1-3年",
-        "本科"
-      ],
-      "company": "林岳教育",
-      "district": "太原·迎泽区·老军营",
-      "salary": "面议（详见BOSS）",
+      "salary": "6-11K",
+      "experience": "经验不限",
+      "education": "本科",
+      "industry": "在线教育",
+      "companySize": "10000人以上",
       "keyword": "学管师"
     },
     {
@@ -753,19 +725,27 @@
       ],
       "company": "新展教育科技集团...",
       "district": "太原·小店区·平阳",
-      "salary": "面议（详见BOSS）",
+      "salary": "5-10K",
+      "experience": "1-3年",
+      "education": "大专",
+      "industry": "培训/辅导机构",
+      "companySize": "100-499人",
       "keyword": "学管师"
     },
     {
-      "title": "学管老师+六险一金+上市公司",
-      "url": "https://www.zhipin.com/job_detail/5bbdcc03a6d74dd90nd539y0F1dR.html",
+      "title": "英语学管师",
+      "url": "https://www.zhipin.com/job_detail/3cfb12e65116f17e0nN43NW7E1NW.html",
       "tags": [
-        "1-3年",
-        "本科"
+        "经验不限",
+        "大专"
       ],
-      "company": "高途",
-      "district": "太原·小店区·学府街",
-      "salary": "面议（详见BOSS）",
+      "company": "太原智霖教育科技",
+      "district": "太原·万柏林区·下元",
+      "salary": "6-11K",
+      "experience": "经验不限",
+      "education": "大专",
+      "industry": "培训/辅导机构",
+      "companySize": "0-20人",
       "keyword": "学管师"
     },
     {
@@ -777,31 +757,91 @@
       ],
       "company": "倍学优培训学校",
       "district": "太原·迎泽区·青年路",
-      "salary": "面议（详见BOSS）",
+      "salary": "4-6K",
+      "experience": "1-3年",
+      "education": "本科",
+      "industry": "培训/辅导机构",
+      "companySize": "20-99人",
       "keyword": "学管师"
     },
     {
-      "title": "学管主任",
-      "url": "https://www.zhipin.com/job_detail/6d8a8d8fa43545981XFz2d66E1NS.html",
+      "title": "学管师",
+      "url": "https://www.zhipin.com/job_detail/446825f1452db0b903B42Nq1GVBQ.html",
+      "tags": [
+        "1年以内",
+        "本科"
+      ],
+      "company": "太原始终如一教育咨询",
+      "district": "太原·小店区·亲贤北街",
+      "salary": "100-400元/天",
+      "experience": "1年以内",
+      "education": "本科",
+      "industry": "培训/辅导机构",
+      "companySize": "0-20人",
+      "keyword": "学管师"
+    },
+    {
+      "title": "学管师(教务班主任)",
+      "url": "https://www.zhipin.com/job_detail/ca2b456110b3c1e40nV-3Ni-EFtU.html",
+      "tags": [
+        "3-5年",
+        "本科"
+      ],
+      "company": "太原市迎泽区智南...",
+      "district": "太原",
+      "salary": "10-11K",
+      "experience": "3-5年",
+      "education": "本科",
+      "industry": "培训/辅导机构",
+      "companySize": "20-99人",
+      "keyword": "学管师"
+    },
+    {
+      "title": "学管师(班主任)",
+      "url": "https://www.zhipin.com/job_detail/2b402d8806b890fe0n1_0ti7F1tQ.html",
       "tags": [
         "1-3年",
-        "大专"
+        "本科"
       ],
-      "company": "龙文教育",
-      "district": "太原·迎泽区·双塔",
-      "salary": "面议（详见BOSS）",
+      "company": "锐思中环科技有限公司",
+      "district": "太原·小店区·学府街",
+      "salary": "5-10K",
+      "experience": "1-3年",
+      "education": "本科",
+      "industry": "培训/辅导机构",
+      "companySize": "100-499人",
       "keyword": "学管师"
     },
     {
-      "title": "学管老师",
-      "url": "https://www.zhipin.com/job_detail/56c58df2a8cdccad1X1y2dy-FVpR.html",
+      "title": "班主任/学管师",
+      "url": "https://www.zhipin.com/job_detail/41d63b66969e6f600nN639i5E1VV.html",
       "tags": [
-        "10年以上",
-        "学历不限"
+        "经验不限",
+        "本科"
       ],
-      "company": "明师堂",
-      "district": "太原·万柏林区·下元",
-      "salary": "面议（详见BOSS）",
+      "company": "盖伦培训学校",
+      "district": "太原·万柏林区·兴华街",
+      "salary": "5-9K",
+      "experience": "经验不限",
+      "education": "本科",
+      "industry": "培训/辅导机构",
+      "companySize": "20-99人",
+      "keyword": "学管师"
+    },
+    {
+      "title": "学管师/班主任 (MJ000252)",
+      "url": "https://www.zhipin.com/job_detail/8872e86478dc75bd0nV_3Nm-EVJV.html",
+      "tags": [
+        "1-3年",
+        "本科"
+      ],
+      "company": "太原学大教育",
+      "district": "太原·小店区·坞城路",
+      "salary": "7-9K",
+      "experience": "1-3年",
+      "education": "本科",
+      "industry": "培训/辅导机构",
+      "companySize": "10000人以上",
       "keyword": "学管师"
     }
   ]
