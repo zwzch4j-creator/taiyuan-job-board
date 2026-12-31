@@ -1,6 +1,6 @@
 // Taiyuan Job Board service worker
 // Strategy: network-first for HTML (daily updated board), cache-first for static assets/resumes.
-const CACHE = 'ty-job-board-v2';
+const CACHE = 'ty-job-board-v3';
 const SHELL = ['./', './index.html', './mobile-board.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {

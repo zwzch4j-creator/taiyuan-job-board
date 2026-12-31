@@ -156,7 +156,7 @@ def build():
             f'<div class="req">{esc(j.get("education") or "")} / {esc(j.get("experience") or "")}　·　发布 {esc(pub)}</div>'
             f'{advice_txt}{note_txt}{plus}{risk}'
             + (f'<div class="tags">{tags}</div>' if tags else "")
-            + (f'<a class="go" href="{url}" target="_blank" rel="noopener">查看原职位 <span>↗</span></a>' if url else "")
+            + (f'<a class="go" href="{url}" data-src="{esc(src)}" target="_blank" rel="noopener">查看原职位 <span>↗</span></a>' if url else "")
             + f'<div class="act-row"><button class="act-btn" onclick="copyGreet(\'{jid}\')">💬 复制打招呼语</button>'
               f'<button class="act-btn mark" data-mk="{jid}" onclick="openSheet(\'{jid}\')">📌 标记投递</button></div>'
             + "</article>"
@@ -317,6 +317,10 @@ footer{{text-align:center;font-size:11px;color:var(--muted);padding:0 16px 24px}
 .sh-note{{width:100%;border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:13px;margin-bottom:10px;outline:none;font-family:inherit}}
 .toast{{position:fixed;left:50%;bottom:86px;transform:translateX(-50%) translateY(20px);z-index:40;background:rgba(26,43,48,.94);color:#fff;padding:10px 18px;border-radius:22px;font-size:13px;font-weight:600;opacity:0;pointer-events:none;transition:all .25s;max-width:86%;text-align:center}}
 .toast.show{{opacity:1;transform:translateX(-50%) translateY(0)}}
+.guide-mask{{position:fixed;inset:0;background:rgba(16,36,40,.45);z-index:35;display:none;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(2px)}}
+.guide-mask.show{{display:flex}}
+.guide-box{{background:#fff;border-radius:16px;padding:16px;width:100%;max-width:340px;box-shadow:0 12px 40px rgba(16,36,40,.25);box-sizing:border-box}}
+.guide-box .sh-opt{{text-decoration:none;box-sizing:border-box}}
 </style></head><body>
 <div class="appbar">
 <div class="ab-row"><div class="brand"><div class="logo">职</div><div><div class="ab-title">太原职位看板</div><div class="ab-sub">ENGLISH TEACHING · TAIYUAN</div></div></div>
@@ -340,7 +344,7 @@ footer{{text-align:center;font-size:11px;color:var(--muted);padding:0 16px 24px}
 <div class="fn-btns"><button onclick="exportApply()">⬇ 导出备份</button><button onclick="document.getElementById('impFile').click()">⬆ 导入备份</button><input type="file" id="impFile" accept="application/json,.json" style="display:none" onchange="importApply(this)"></div>
 </div>
 <div class="sticky"><div class="chips">
-<button class="c on" onclick="set('all',this)">全部 {len(today_jobs)}</button>
+<button class="c on" onclick="set('all',this)">全部 <b id="cntAll">{len(today_jobs)}</b></button>
 <button class="c" onclick="set('high',this)">高匹配</button>
 <button class="c" onclick="set('督导/学管',this)">督导/学管</button>
 <button class="c" onclick="set('英语教师',this)">英语教师</button>
@@ -393,6 +397,15 @@ footer{{text-align:center;font-size:11px;color:var(--muted);padding:0 16px 24px}
 <button class="sh-opt danger" onclick="clearSt()">↩️ 取消标记</button>
 <button class="sh-opt" onclick="closeSheet()">关闭</button>
 </div>
+<div class="guide-mask" id="openGuide" onclick="closeOpenGuide()">
+<div class="guide-box" onclick="event.stopPropagation()">
+<div class="sh-title">在手机浏览器中打开可唤起 App</div>
+<div class="sh-sub">微信内会拦截直接跳转。请点右上角「···」→「在浏览器打开」，再点“查看原职位”。</div>
+<button class="sh-opt" onclick="copyOpenUrl()">📋 复制岗位链接</button>
+<a class="sh-opt" id="guideWeb" href="#" target="_blank" rel="noopener" onclick="closeOpenGuide()">🌐 先打开原网页</a>
+<button class="sh-opt" onclick="closeOpenGuide()">关闭</button>
+</div>
+</div>
 <div class="toast" id="toast"></div>
 <script>
 const GREET={greet_json};
@@ -401,13 +414,14 @@ let APPLY={{}};
 try{{APPLY=JSON.parse(localStorage.getItem(KEY)||'{{}}')||{{}};}}catch(e){{APPLY={{}};}}
 function saveApply(){{try{{localStorage.setItem(KEY,JSON.stringify(APPLY));}}catch(e){{}}}}
 const ST={{applied:{{t:'已投递',c:'st-applied'}},talked:{{t:'已沟通',c:'st-talked'}},interview:{{t:'面试中',c:'st-interview'}},closed:{{t:'不合适',c:'st-closed'}}}};
+function hasApply(id){{const r=APPLY[id];return !!(r&&ST[r.status]);}}
 let curId=null;
 function toast(msg){{const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2200);}}
 function applyState(){{
  let applied=0,talked=0,interview=0;
  document.querySelectorAll('.card').forEach(c=>{{
-  const id=c.dataset.id,rec=APPLY[id],badge=c.querySelector('.st-badge'),btn=c.querySelector('.act-btn.mark');
-  if(rec&&ST[rec.status]){{
+  const id=c.dataset.id,rec=hasApply(id)?APPLY[id]:null,badge=c.querySelector('.st-badge'),btn=c.querySelector('.act-btn.mark');
+  if(rec){{
    badge.textContent=ST[rec.status].t+(rec.at?' '+rec.at:'');badge.className='st-badge on '+ST[rec.status].c;
    c.classList.add('done');btn.classList.add('marked');btn.textContent='✓ '+ST[rec.status].t;
    applied++;if(rec.status==='talked'||rec.status==='interview')talked++;if(rec.status==='interview')interview++;
@@ -420,6 +434,7 @@ function applyState(){{
  document.getElementById('fnTalked').textContent=talked;
  document.getElementById('fnInterview').textContent=interview;
  document.getElementById('fnRate').textContent=applied?Math.round(talked/applied*100)+'%':'–';
+ document.getElementById('cntAll').textContent=total-applied;
  document.getElementById('cntDone').textContent=applied;
  document.getElementById('cntTodo').textContent=total-applied;
 }}
@@ -452,6 +467,69 @@ function fallbackCopy(text,cb){{
  document.body.appendChild(ta);ta.select();try{{document.execCommand('copy');cb();}}catch(e){{toast('复制失败，请长按手动复制');}}
  document.body.removeChild(ta);
 }}
+const IS_ANDROID=/Android/i.test(navigator.userAgent);
+const IS_IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const IS_MOBILE=IS_ANDROID||IS_IOS||/Mobile/i.test(navigator.userAgent);
+const IN_WECHAT=/MicroMessenger/i.test(navigator.userAgent);
+let openGuideUrl='';
+function closeOpenGuide(){{document.getElementById('openGuide').classList.remove('show');}}
+function copyOpenUrl(){{
+ if(!openGuideUrl)return;
+ const done=()=>toast('已复制岗位链接，请到手机浏览器粘贴打开');
+ if(navigator.clipboard&&window.isSecureContext){{navigator.clipboard.writeText(openGuideUrl).then(done,()=>fallbackCopy(openGuideUrl,done));}}
+ else fallbackCopy(openGuideUrl,done);
+}}
+function buildAppLink(src,href){{
+ let u;try{{u=new URL(href,location.href);}}catch(e){{return '';}}
+ if(u.protocol!=='https:')return '';
+ const host=u.hostname.toLowerCase();
+ if(src==='BOSS直聘'){{
+  if((host!=='zhipin.com'&&!host.endsWith('.zhipin.com'))||!u.pathname.startsWith('/job_detail/'))return '';
+  const page=u.href;
+  if(IS_ANDROID)return 'intent://bosszhipin.app/openwith?type=newwebview&fullScreen=1&url='+encodeURIComponent(page)+'#Intent;scheme=bosszp;package=com.hpbr.bosszhipin;S.browser_fallback_url='+encodeURIComponent(page)+';end';
+  return 'bosszp://bosszhipin.app/openwith?type=newwebview&fullScreen=1&url='+encodeURIComponent(page);
+ }}
+ if(src==='智联招聘'){{
+  if(host!=='zhaopin.com'&&!host.endsWith('.zhaopin.com'))return '';
+  const parts=u.pathname.split('/');
+  const file=(parts[1]==='jobdetail'||parts[1]==='jobs')?parts[2]:'';
+  if(!file.endsWith('.htm'))return '';
+  const number=file.slice(0,-4);
+  if(!number||!/^[A-Za-z0-9]+$/.test(number))return '';
+  const applink='/position/native/positiondetail?number='+number;
+  if(IS_ANDROID)return 'intent://app-cfg.zhaopin.com?applink='+encodeURIComponent(applink)+'#Intent;scheme=zpm;package=com.zhaopin.social;S.browser_fallback_url='+encodeURIComponent(u.href)+';end';
+  return 'zpm://app-cfg.zhaopin.com?applink='+encodeURIComponent(applink);
+ }}
+ return '';
+}}
+function openJobApp(e){{
+ const t=e.target;
+ if(!t||!t.closest)return;
+ const a=t.closest('a.go');
+ if(!a||!IS_MOBILE)return;
+ e.preventDefault();
+ const href=a.href;
+ if(IN_WECHAT){{
+  openGuideUrl=href;
+  document.getElementById('guideWeb').href=href;
+  document.getElementById('openGuide').classList.add('show');
+  return;
+ }}
+ const deep=buildAppLink(a.dataset.src||'',href);
+ if(!deep){{window.location.href=href;return;}}
+ let done=false,timer=0;
+ function cleanup(){{done=true;clearTimeout(timer);document.removeEventListener('visibilitychange',onHide);window.removeEventListener('pagehide',onHide);}}
+ function onHide(){{if(document.hidden||document.visibilityState==='hidden')cleanup();}}
+ document.addEventListener('visibilitychange',onHide);
+ window.addEventListener('pagehide',onHide);
+ timer=setTimeout(function(){{
+  if(done||document.hidden)return;
+  cleanup();
+  window.location.href=href;
+ }},1800);
+ try{{window.location.href=deep;}}catch(err){{cleanup();window.location.href=href;}}
+}}
+document.addEventListener('click',openJobApp);
 function exportApply(){{
  const data=JSON.stringify({{version:1,exported_at:new Date().toISOString(),records:APPLY}},null,2);
  const blob=new Blob([data],{{type:'application/json'}});
@@ -480,11 +558,13 @@ function render(){{
  let n=0;
  document.querySelectorAll('.card').forEach(c=>{{
   let ok=true;
-  if(mode==='high')ok=c.dataset.high==='1';
+  const marked=hasApply(c.dataset.id);
+  if(mode==='all')ok=!marked;
+  else if(mode==='high')ok=c.dataset.high==='1';
   else if(mode==='new')ok=c.dataset.new==='1';
   else if(mode==='near')ok=c.dataset.near==='1';
-  else if(mode==='todo')ok=!APPLY[c.dataset.id];
-  else if(mode==='done')ok=!!APPLY[c.dataset.id];
+  else if(mode==='todo')ok=!marked;
+  else if(mode==='done')ok=marked;
   else if(mode==='BOSS直聘'||mode==='智联招聘')ok=c.dataset.source===mode;
   else if(mode!=='all')ok=c.dataset.role===mode;
   if(ok&&q)ok=(c.dataset.s||'').includes(q);
@@ -492,7 +572,7 @@ function render(){{
  }});
  document.getElementById('empty').style.display=n?'none':'block';
 }}
-applyState();
+applyState();render();
 function openDrawer(){{document.getElementById('drawer').classList.add('show');document.getElementById('overlay').classList.add('show');document.getElementById('drawer').setAttribute('aria-hidden','false');document.body.style.overflow='hidden';}}
 function closeDrawer(){{document.getElementById('drawer').classList.remove('show');document.getElementById('overlay').classList.remove('show');document.getElementById('drawer').setAttribute('aria-hidden','true');document.body.style.overflow='';}}
 document.addEventListener('keydown',e=>{{if(e.key==='Escape')closeDrawer();}});
