@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import html as htmllib
 import json
+import os
 import re
 from collections import Counter
 from pathlib import Path
@@ -11,6 +12,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "work" / "job_board_data.json"
 OUT = ROOT / "output"
+
+# 云端投递记录 API（Cloudflare Worker）；留空则隐藏登录同步入口
+CLOUD_API = os.environ.get("TY_CLOUD_API", "")
 
 RESUMES = [
     ("英语教师版", "初中英语教学 / 试听授课 / 家校沟通", "english-teacher"),
@@ -204,6 +208,166 @@ def build():
     )
 
     greet_json = json.dumps(greet_map, ensure_ascii=False).replace("</", "<\\/")
+    cloud_row_html = """
+<div class="cloud-row" id="cloudRow">
+  <span class="cloud-status" id="cloudStatus" onclick="cloudTap()">☁ 未登录 · 记录仅保存在本机</span>
+  <button class="cloud-btn" id="cloudBtn" data-act="login" onclick="cloudBtnTap()">登录同步</button>
+</div>"""
+    auth_html = """
+<div class="guide-mask" id="authMask" onclick="if(event.target===this)closeAuth()">
+ <div class="guide-box">
+  <div class="sh-title" id="authTitle">登录云端同步</div>
+  <div class="sh-sub">单用户账号：登录同一账号即可在多台设备看到投递记录，记录仅自己可见。</div>
+  <form onsubmit="submitAuth(event)">
+   <input class="sh-note" id="authEmail" type="email" inputmode="email" autocomplete="username" placeholder="邮箱" style="margin-bottom:8px">
+   <input class="sh-note" id="authPwd" type="password" autocomplete="current-password" placeholder="密码（至少 8 位）" style="margin-bottom:8px">
+   <div class="auth-msg" id="authMsg"></div>
+   <button class="sh-opt auth-primary" id="authSubmit" type="submit">登录并同步</button>
+  </form>
+  <button class="sh-opt auth-link" id="authSwitch" type="button" onclick="switchAuth(window.authMode==='login'?'register':'login')">首次使用？创建账号</button>
+  <button class="sh-opt" type="button" onclick="closeAuth()">取消</button>
+ </div>
+</div>"""
+    cloud_css = """
+.cloud-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}
+.cloud-status{flex:1;font-size:11.5px;color:#5B7075;background:#F5F8F8;border:1px solid var(--line);border-radius:8px;padding:7px 9px;line-height:1.35;cursor:pointer}
+.cloud-status.ok{color:#0F8A6E;background:#F0FBF7;border-color:#CDEEE3}
+.cloud-status.err{color:#B45309;background:#FFF7ED;border-color:#F5C2A0}
+.cloud-btn{border:1px solid var(--brand);background:#fff;color:var(--brand-d);border-radius:8px;padding:8px 11px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;min-height:34px}
+.auth-msg{font-size:11.5px;color:#C2410C;min-height:16px;margin:2px 0 6px}
+.auth-primary{background:var(--brand);color:#fff;border-color:var(--brand)}
+.auth-link{text-align:center;color:var(--brand-d);font-size:12px}
+"""
+    cloud_js = """
+(function(){
+  var API = __CLOUD_API__;
+  var AUTH_KEY = 'ty_auth_v1';
+  var auth = null;
+  try { auth = JSON.parse(localStorage.getItem(AUTH_KEY) || 'null'); } catch(e) { auth = null; }
+  var busy = false, queued = false, timer = null, lastSync = 0;
+  function $(id){ return document.getElementById(id); }
+  function saveAuth(){ try { if (auth) localStorage.setItem(AUTH_KEY, JSON.stringify(auth)); else localStorage.removeItem(AUTH_KEY); } catch(e) {} }
+  function activeCount(){ var n=0; Object.keys(APPLY).forEach(function(k){ var r=APPLY[k]; if (r && ST[r.status] && !r.deleted) n++; }); return n; }
+  function fmtTime(ms){ var d=new Date(ms); var p=function(n){return String(n).padStart(2,'0');}; return p(d.getHours())+':'+p(d.getMinutes()); }
+  function setStatus(text, cls){ var el=$('cloudStatus'); if(!el) return; el.textContent=text; el.className='cloud-status'+(cls?' '+cls:''); }
+  function renderCloud(){
+    var btn=$('cloudBtn'); if(!btn) return;
+    if(!auth || !auth.token){ setStatus('☁ 未登录 · 记录仅保存在本机',''); btn.textContent='登录同步'; btn.setAttribute('data-act','login'); return; }
+    btn.textContent='退出'; btn.setAttribute('data-act','logout');
+    if(busy) setStatus('☁ 同步中…','');
+    else if(lastSync) setStatus('☁ '+auth.email+' · 已同步 '+fmtTime(lastSync),'ok');
+    else setStatus('☁ '+auth.email+' · 点击立即同步','');
+  }
+  function normalizeLocal(){
+    var changed=false, now=Date.now();
+    Object.keys(APPLY).forEach(function(k){
+      var r=APPLY[k];
+      if(!r || typeof r!=='object'){ delete APPLY[k]; changed=true; return; }
+      if(!r.u){
+        var t=0;
+        if(r.at){ var p=String(r.at).split('-'); if(p.length===2){ var d=new Date(new Date().getFullYear()+'-'+p[0]+'-'+p[1]); t=d.getTime(); } }
+        r.u=(t>0 && t<=now)?t:now; changed=true;
+      }
+      if(r.deleted){ r.status=''; }
+      if(!ST[r.status]){ r.status=''; r.deleted=1; changed=true; }
+    });
+    return changed;
+  }
+  function payload(){
+    var out=[];
+    Object.keys(APPLY).forEach(function(k){
+      var r=APPLY[k]; if(!r || (!ST[r.status] && !r.deleted)) return;
+      out.push({jobId:k,status:r.status||'',at:r.at||'',note:r.note||'',updated:Number(r.u)||0,deleted:r.deleted?1:0});
+    });
+    return out;
+  }
+  async function api(path, opts){
+    opts=opts||{};
+    var headers={'Content-Type':'application/json'};
+    if(auth && auth.token) headers['Authorization']='Bearer '+auth.token;
+    var res=await fetch(API+path,{method:opts.method||'POST',headers:headers,body:opts.body?JSON.stringify(opts.body):undefined});
+    var data=null; try { data=await res.json(); } catch(e) {}
+    if(!res.ok){ var err=new Error((data&&data.error)||('请求失败（'+res.status+'）')); err.status=res.status; throw err; }
+    return data||{};
+  }
+  function mergeFromServer(records){
+    var changed=false;
+    (records||[]).forEach(function(r){
+      var local=APPLY[r.jobId], u=Number(r.updated)||0;
+      if(!local || u>(Number(local.u)||0)){
+        APPLY[r.jobId]={status:r.status||'',at:r.at||'',note:r.note||'',u:u,deleted:r.deleted?1:0};
+        changed=true;
+      }
+    });
+    if(changed){ saveApply(); applyState(); render(); }
+  }
+  async function syncNow(manual){
+    if(!API){ if(manual) toast('云端同步尚未配置'); return; }
+    if(!auth || !auth.token){ if(manual) openAuth(); return; }
+    if(busy){ queued=true; return; }
+    busy=true; renderCloud();
+    try{
+      var data=await api('/api/sync',{body:{records:payload()}});
+      mergeFromServer(data.records||[]);
+      lastSync=Date.now();
+      if(manual) toast('云端同步完成，共 '+activeCount()+' 条投递记录');
+    }catch(err){
+      if(err.status===401){ auth=null; saveAuth(); lastSync=0; setStatus('⚠ 登录已过期，请重新登录','err'); if(manual) openAuth(); }
+      else setStatus('⚠ 同步失败：'+(err.message||'网络异常')+'，点此重试','err');
+    }finally{
+      busy=false; renderCloud();
+      if(auth && lastSync) setStatus('☁ '+auth.email+' · 已同步 '+fmtTime(lastSync),'ok');
+      if(queued){ queued=false; syncNow(false); }
+    }
+  }
+  window.cloudOnChange=function(){
+    if(!auth || !auth.token) return;
+    clearTimeout(timer);
+    timer=setTimeout(function(){ syncNow(false); }, 700);
+  };
+  window.cloudTap=function(){ if(!auth || !auth.token){ openAuth(); return; } if(busy) return; syncNow(true); };
+  window.openAuth=function(){
+    $('authMask').classList.add('show');
+    $('authEmail').value=(auth && auth.email)||'';
+    $('authMsg').textContent=''; $('authPwd').value='';
+    setTimeout(function(){ try{ $('authEmail').focus(); }catch(e){} },60);
+  };
+  window.closeAuth=function(){ $('authMask').classList.remove('show'); };
+  window.authMode='login';
+  window.switchAuth=function(mode){
+    window.authMode=mode;
+    $('authTitle').textContent=mode==='register'?'首次使用：创建账号':'登录云端同步';
+    $('authSubmit').textContent=mode==='register'?'创建账号并同步':'登录并同步';
+    $('authSwitch').textContent=mode==='register'?'已有账号？直接登录':'首次使用？创建账号';
+    $('authMsg').textContent='';
+  };
+  window.submitAuth=async function(ev){
+    if(ev) ev.preventDefault();
+    var email=($('authEmail').value||'').trim(), pwd=$('authPwd').value||'', mode=window.authMode;
+    if(!email || !pwd){ $('authMsg').textContent='请输入邮箱和密码'; return; }
+    if(pwd.length<8){ $('authMsg').textContent='密码至少 8 位'; return; }
+    $('authSubmit').disabled=true; $('authMsg').textContent='处理中…';
+    try{
+      var data=await api(mode==='register'?'/api/register':'/api/login',{body:{email:email,password:pwd}});
+      auth={token:data.token,email:data.email}; saveAuth(); closeAuth();
+      toast(mode==='register'?'账号已创建，正在同步…':'登录成功，正在同步…');
+      await syncNow(true);
+    }catch(err){ $('authMsg').textContent=err.message||'操作失败，请重试'; }
+    finally{ $('authSubmit').disabled=false; }
+  };
+  window.logoutCloud=async function(){
+    var cur=auth;
+    if(cur && cur.token){ try{ await api('/api/logout',{body:{}}); }catch(e){} }
+    auth=null; lastSync=0; saveAuth(); renderCloud(); window.authMode='login'; toast('已退出登录，本机记录仍保留');
+  };
+  window.cloudBtnTap=function(){ if($('cloudBtn').getAttribute('data-act')==='logout') logoutCloud(); else openAuth(); };
+  if(!API){ var row=$('cloudRow'); if(row) row.style.display='none'; return; }
+  if(normalizeLocal()) saveApply();
+  renderCloud();
+  if(auth && auth.token) syncNow(false);
+  document.addEventListener('visibilitychange',function(){ if(!document.hidden && auth && auth.token) syncNow(false); });
+})();
+""".replace("__CLOUD_API__", json.dumps(CLOUD_API))
     page = f"""<!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -356,6 +520,7 @@ footer{{text-align:center;font-size:11px;color:var(--muted);padding:0 16px 24px}
 .guide-mask.show{{display:flex}}
 .guide-box{{background:#fff;border-radius:16px;padding:16px;width:100%;max-width:340px;box-shadow:0 12px 40px rgba(16,36,40,.25);box-sizing:border-box}}
 .guide-box .sh-opt{{text-decoration:none;box-sizing:border-box}}
+{cloud_css}
 </style></head><body>
 <div class="appbar">
 <div class="ab-row"><div class="brand"><div class="logo">职</div><div><div class="ab-title">太原职位看板</div><div class="ab-sub">ENGLISH TEACHING · TAIYUAN</div></div></div>
@@ -370,7 +535,8 @@ footer{{text-align:center;font-size:11px;color:var(--muted);padding:0 16px 24px}
 <div class="k"><div class="kv">{boss}</div><div class="kl">BOSS岗位</div></div>
 </div>
 <div class="funnel" id="funnel">
-<div class="fn-title">我的投递 <span id="fnTip">记录保存在本机浏览器，换手机请先导出备份</span></div>
+<div class="fn-title">我的投递 <span id="fnTip">本机保存，登录后可跨设备同步</span></div>
+{cloud_row_html}
 <div class="fn-grid">
 <div><b id="fnApplied">0</b><i>已投递</i></div>
 <div><b id="fnTalked">0</b><i>已沟通</i></div>
@@ -443,12 +609,13 @@ footer{{text-align:center;font-size:11px;color:var(--muted);padding:0 16px 24px}
 </div>
 </div>
 <div class="toast" id="toast"></div>
+{auth_html}
 <script>
 const GREET={greet_json};
 const KEY='ty_apply_v1';
 let APPLY={{}};
 try{{APPLY=JSON.parse(localStorage.getItem(KEY)||'{{}}')||{{}};}}catch(e){{APPLY={{}};}}
-function saveApply(){{try{{localStorage.setItem(KEY,JSON.stringify(APPLY));}}catch(e){{}}}}
+function saveApply(){{try{{localStorage.setItem(KEY,JSON.stringify(APPLY));}}catch(e){{}}if(typeof cloudOnChange==='function')cloudOnChange();}}
 const ST={{applied:{{t:'已投递',c:'st-applied'}},talked:{{t:'已沟通',c:'st-talked'}},interview:{{t:'面试中',c:'st-interview'}},closed:{{t:'不合适',c:'st-closed'}}}};
 function hasApply(id){{const r=APPLY[id];return !!(r&&ST[r.status]);}}
 let curId=null;
@@ -487,10 +654,10 @@ function setSt(st){{
  if(!curId)return;
  const note=document.getElementById('shNote').value.trim();
  const d=new Date();const pad=n=>String(n).padStart(2,'0');
- APPLY[curId]={{status:st,at:(d.getMonth()+1)+'-'+pad(d.getDate()),note:note}};
+ APPLY[curId]={{status:st,at:(d.getMonth()+1)+'-'+pad(d.getDate()),note:note,u:Date.now(),deleted:0}};
  saveApply();applyState();render();closeSheet();toast('已标记为「'+ST[st].t+'」，刷新不会丢');
 }}
-function clearSt(){{if(!curId)return;delete APPLY[curId];saveApply();applyState();render();closeSheet();toast('已取消标记');}}
+function clearSt(){{if(!curId)return;APPLY[curId]={{status:'',at:'',note:'',u:Date.now(),deleted:1}};saveApply();applyState();render();closeSheet();toast('已取消标记');}}
 function copyGreet(id){{
  const text=GREET[id]||'';
  if(!text){{toast('该岗位暂无打招呼语');return;}}
@@ -567,7 +734,8 @@ function openJobApp(e){{
 }}
 document.addEventListener('click',openJobApp);
 function exportApply(){{
- const data=JSON.stringify({{version:1,exported_at:new Date().toISOString(),records:APPLY}},null,2);
+ const clean={{}};Object.keys(APPLY).forEach(k=>{{const r=APPLY[k];if(r&&ST[r.status]&&!r.deleted)clean[k]=r;}});
+ const data=JSON.stringify({{version:1,exported_at:new Date().toISOString(),records:clean}},null,2);
  const blob=new Blob([data],{{type:'application/json'}});
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
  const d=new Date();a.download='投递记录-'+d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'.json';
@@ -580,7 +748,7 @@ function importApply(input){{
   try{{
    const obj=JSON.parse(r.result);const recs=obj.records||obj;
    let n=0;
-   Object.keys(recs).forEach(k=>{{if(recs[k]&&ST[recs[k].status]){{APPLY[k]=recs[k];n++;}}}});
+   Object.keys(recs).forEach(k=>{{if(recs[k]&&ST[recs[k].status]){{APPLY[k]=Object.assign({{}},recs[k],{{u:recs[k].u||Date.now(),deleted:0}});n++;}}}});
    saveApply();applyState();render();toast('已导入 '+n+' 条投递记录');
   }}catch(e){{toast('备份文件格式不对');}}
   input.value='';
@@ -623,6 +791,9 @@ function doInstall(){{
 }}
 document.getElementById('installBtn').onclick=doInstall;
 if('serviceWorker' in navigator){{window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{{}}));}}
+</script>
+<script>
+{cloud_js}
 </script>
 </body></html>
 """
