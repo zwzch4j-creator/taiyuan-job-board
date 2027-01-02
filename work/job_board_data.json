@@ -1,17 +1,17 @@
 {
   "meta": {
     "date": "2027-01-02",
-    "generated_at": "2027-01-02 09:29:24",
+    "generated_at": "2027-01-02 09:39:40",
     "source": "智联招聘移动端（太原全量关键词）+ BOSS直聘（公开推荐位 + 浏览器登录态）",
     "home": "太原理工大学长风住宅小区",
     "source_counts": {
       "智联招聘": 103,
-      "BOSS直聘": 51
+      "BOSS直聘": 53
     },
-    "near_count": 92,
+    "near_count": 94,
     "manual_count": 0,
-    "browser_count": 46,
-    "advice_count": 154,
+    "browser_count": 48,
+    "advice_count": 156,
     "keywords": [
       "英语老师",
       "英语教师",
@@ -23,9 +23,9 @@
       "英语助教",
       "少儿英语"
     ],
-    "today_count": 154,
-    "new_count": 37,
-    "history_count": 188,
+    "today_count": 156,
+    "new_count": 39,
+    "history_count": 190,
     "fetch_errors": 0,
     "alerts": []
   },
@@ -5820,40 +5820,6 @@
       "advice_source": "rule"
     },
     {
-      "jobId": "BOSS-65c3e3532954",
-      "title": "教务老师",
-      "company": "山西新启承教育科技",
-      "salary": "4-8K",
-      "district": "太原",
-      "education": "大专",
-      "experience": "1-3年",
-      "industry": "培训/辅导机构",
-      "companySize": "20-99人",
-      "tags": [
-        "1-3年",
-        "大专"
-      ],
-      "publishTime": "",
-      "url": "https://www.zhipin.com/job_detail/673c87aa01a5999e03R_3ty-GFJU.html",
-      "role": "督导/学管",
-      "score": 79,
-      "plus": [
-        "经验年限匹配"
-      ],
-      "risks": [],
-      "resume": "英语督导学管师",
-      "keyword": "BOSS浏览器",
-      "source": "BOSS直聘",
-      "first_seen": "2027-01-02",
-      "last_seen": "2027-01-02",
-      "live": true,
-      "commute": "地点需在原链接核对",
-      "near": false,
-      "browser": true,
-      "advice": "结论：可尝试。匹配：经验年限匹配。风险：需面试核实薪资、排课和销售KPI。投：英语督导学管师。",
-      "advice_source": "rule"
-    },
-    {
       "jobId": "BOSS-af0b55eebf5b",
       "title": "学而思教务专员（双休五险一金）",
       "company": "好未来",
@@ -6543,42 +6509,6 @@
       "advice_source": "rule"
     },
     {
-      "jobId": "BOSS-8e4a9b30e2ed",
-      "title": "少儿英语教师",
-      "company": "乐融儿童之家",
-      "salary": "4-8K",
-      "district": "太原·小店区·坞城路",
-      "education": "本科",
-      "experience": "1-3年",
-      "industry": "学前教育",
-      "companySize": "20-99人",
-      "tags": [
-        "1-3年",
-        "本科"
-      ],
-      "publishTime": "",
-      "url": "https://www.zhipin.com/job_detail/f5ae5c45df5faff60nd90tS_FFFQ.html",
-      "role": "英语教师",
-      "score": 80,
-      "plus": [
-        "邻近区·通勤较便",
-        "本科匹配",
-        "经验年限匹配"
-      ],
-      "risks": [],
-      "resume": "英语教师",
-      "keyword": "BOSS浏览器",
-      "source": "BOSS直聘",
-      "first_seen": "2027-01-02",
-      "last_seen": "2027-01-02",
-      "live": true,
-      "commute": "邻近区·通勤较便",
-      "near": true,
-      "browser": true,
-      "advice": "结论：可尝试。匹配：邻近区·通勤较便。风险：需面试核实薪资、排课和销售KPI。投：英语教师。",
-      "advice_source": "rule"
-    },
-    {
       "jobId": "BOSS-ef24c0458d84",
       "title": "少儿英语教师",
       "company": "金腾国旅",
@@ -6794,43 +6724,6 @@
       "advice_source": "rule"
     },
     {
-      "jobId": "BOSS-492895c94675",
-      "title": "小初英语老师",
-      "company": "太原市小店区珍妮...",
-      "salary": "60-150元/时",
-      "district": "太原·小店区·坞城路",
-      "education": "大专",
-      "experience": "1-3年",
-      "industry": "培训/辅导机构",
-      "companySize": "0-20人",
-      "tags": [
-        "1-3年",
-        "大专"
-      ],
-      "publishTime": "",
-      "url": "https://www.zhipin.com/job_detail/1ab4672c0dfe1a090nZ709S7FVFY.html",
-      "role": "英语教师",
-      "score": 50,
-      "plus": [
-        "邻近区·通勤较便",
-        "经验年限匹配"
-      ],
-      "risks": [
-        "兼职/非全职，需核实"
-      ],
-      "resume": "英语教师",
-      "keyword": "BOSS浏览器",
-      "source": "BOSS直聘",
-      "first_seen": "2027-01-02",
-      "last_seen": "2027-01-02",
-      "live": true,
-      "commute": "邻近区·通勤较便",
-      "near": true,
-      "browser": true,
-      "advice": "结论：谨慎。匹配：邻近区·通勤较便。风险：兼职/非全职，需核实。投：英语教师。",
-      "advice_source": "rule"
-    },
-    {
       "jobId": "BOSS-a1d26ecc3dc4",
       "title": "高课时费急招英语老师",
       "company": "太原市小店区博睿...",
@@ -6863,6 +6756,187 @@
       "browser": true,
       "advice": "结论：谨慎。匹配：经验年限匹配。风险：需面试核实薪资、排课和销售KPI。投：英语教师。",
       "advice_source": "rule"
+    },
+    {
+      "jobId": "BOSS-f42e5221b95c",
+      "title": "线上智能英语伴学师",
+      "company": "乐秀云教育科技有...",
+      "salary": "30-50元/时",
+      "district": "太原·万柏林区·下元",
+      "education": "本科",
+      "experience": "1年以内",
+      "industry": "培训/辅导机构",
+      "companySize": "20-99人",
+      "tags": [
+        "1年以内",
+        "本科"
+      ],
+      "publishTime": "",
+      "url": "https://www.zhipin.com/job_detail/811120c0f9d0ac360n1939m7E1tW.html",
+      "role": "英语教师",
+      "score": 55,
+      "plus": [
+        "同区·通勤近（万柏林）",
+        "本科匹配"
+      ],
+      "risks": [
+        "兼职/非全职，需核实"
+      ],
+      "resume": "英语教师",
+      "keyword": "BOSS浏览器",
+      "source": "BOSS直聘",
+      "first_seen": "2027-01-02",
+      "last_seen": "2027-01-02",
+      "live": true,
+      "commute": "同区·通勤近（万柏林）",
+      "near": true,
+      "browser": true,
+      "advice": "结论：谨慎。匹配：同区·通勤近（万柏林）。风险：兼职/非全职，需核实。投：英语教师。",
+      "advice_source": "rule"
+    },
+    {
+      "jobId": "BOSS-6f08df363caa",
+      "title": "教学管理",
+      "company": "联航文化艺术",
+      "salary": "40-80元/时",
+      "district": "太原·杏花岭区·北大街",
+      "education": "本科",
+      "experience": "经验不限",
+      "industry": "广告/公关/会展",
+      "companySize": "20-99人",
+      "tags": [
+        "经验不限",
+        "本科"
+      ],
+      "publishTime": "",
+      "url": "https://www.zhipin.com/job_detail/980a5265739eb2120n1z2NW5GVZW.html",
+      "role": "督导/学管",
+      "score": 54,
+      "plus": [
+        "本科匹配",
+        "经验年限匹配"
+      ],
+      "risks": [
+        "兼职/非全职，需核实"
+      ],
+      "resume": "英语督导学管师",
+      "keyword": "BOSS浏览器",
+      "source": "BOSS直聘",
+      "first_seen": "2027-01-02",
+      "last_seen": "2027-01-02",
+      "live": true,
+      "commute": "跨区·市中心通勤",
+      "near": false,
+      "browser": true,
+      "advice": "结论：谨慎。匹配：本科匹配。风险：兼职/非全职，需核实。投：英语督导学管师。",
+      "advice_source": "rule"
+    },
+    {
+      "jobId": "BOSS-60fa0ddd1047",
+      "title": "英语助教",
+      "company": "山西舟寻文化传播",
+      "salary": "3-5K",
+      "district": "太原·小店区·平阳",
+      "education": "本科",
+      "experience": "经验不限",
+      "industry": "培训/辅导机构",
+      "companySize": "20-99人",
+      "tags": [
+        "经验不限",
+        "本科"
+      ],
+      "publishTime": "",
+      "url": "https://www.zhipin.com/job_detail/e452b4adf7dc5e990nN72NS8EFFU.html",
+      "role": "督导/学管",
+      "score": 90,
+      "plus": [
+        "邻近区·通勤较便",
+        "本科匹配",
+        "助教带训经验对口",
+        "经验年限匹配"
+      ],
+      "risks": [],
+      "resume": "英语督导学管师",
+      "keyword": "BOSS浏览器",
+      "source": "BOSS直聘",
+      "first_seen": "2027-01-02",
+      "last_seen": "2027-01-02",
+      "live": true,
+      "commute": "邻近区·通勤较便",
+      "near": true,
+      "browser": true,
+      "advice": "结论：建议投递。匹配：邻近区·通勤较便。风险：需面试核实薪资、排课和销售KPI。投：英语督导学管师。",
+      "advice_source": "rule"
+    },
+    {
+      "jobId": "BOSS-c516c1281dfd",
+      "title": "少儿英语老师",
+      "company": "华师教育",
+      "salary": "4-9K",
+      "district": "太原·晋源区·金胜",
+      "education": "大专",
+      "experience": "1-3年",
+      "industry": "培训/辅导机构",
+      "companySize": "100-499人",
+      "tags": [
+        "1-3年",
+        "大专"
+      ],
+      "publishTime": "",
+      "url": "https://www.zhipin.com/job_detail/76c397eb050dcf820n1-0t66ElRY.html",
+      "role": "英语教师",
+      "score": 78,
+      "plus": [
+        "邻近区·通勤较便",
+        "经验年限匹配"
+      ],
+      "risks": [],
+      "resume": "英语教师",
+      "keyword": "BOSS浏览器",
+      "source": "BOSS直聘",
+      "first_seen": "2027-01-02",
+      "last_seen": "2027-01-02",
+      "live": true,
+      "commute": "邻近区·通勤较便",
+      "near": true,
+      "browser": true,
+      "advice": "结论：可尝试。匹配：邻近区·通勤较便。风险：需面试核实薪资、排课和销售KPI。投：英语教师。",
+      "advice_source": "rule"
+    },
+    {
+      "jobId": "BOSS-1b928cc3b78d",
+      "title": "初中英语老师",
+      "company": "华师教育",
+      "salary": "4-9K",
+      "district": "太原·晋源区·金胜",
+      "education": "初中及以下",
+      "experience": "经验不限",
+      "industry": "培训/辅导机构",
+      "companySize": "100-499人",
+      "tags": [
+        "经验不限",
+        "初中及以下"
+      ],
+      "publishTime": "",
+      "url": "https://www.zhipin.com/job_detail/c46f9f7ac5c09fda0n143du0FVpR.html",
+      "role": "英语教师",
+      "score": 84,
+      "plus": [
+        "邻近区·通勤较便",
+        "初中英语教学经验对口",
+        "经验年限匹配"
+      ],
+      "risks": [],
+      "resume": "英语教师",
+      "keyword": "BOSS浏览器",
+      "source": "BOSS直聘",
+      "first_seen": "2027-01-02",
+      "last_seen": "2027-01-02",
+      "live": true,
+      "commute": "邻近区·通勤较便",
+      "near": true,
+      "browser": true,
+      "advice": "结论：可尝试。匹配：初中英语教学对口，邻近区通勤较便。风险：需面试核实薪资、排课和续费KPI。投：英语教师。"
     }
   ]
 }
