@@ -6,7 +6,7 @@ workers_dev = true
 [[d1_databases]]
 binding = "DB"
 database_name = "ty_job_board"
-database_id = "REPLACE_WITH_D1_DATABASE_ID"
+database_id = "bf8d45de-dcba-4c98-b4e0-a3a41046b215"
 
 # 允许跨域访问的看板来源（逗号分隔）。默认已包含 GitHub Pages 与本地调试端口。
 # [vars]

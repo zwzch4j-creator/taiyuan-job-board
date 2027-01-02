@@ -13,8 +13,8 @@ ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "work" / "job_board_data.json"
 OUT = ROOT / "output"
 
-# 云端投递记录 API（Cloudflare Worker）；留空则隐藏登录同步入口
-CLOUD_API = os.environ.get("TY_CLOUD_API", "")
+# 云端投递记录 API（Cloudflare Pages Functions + D1）；设空字符串可隐藏登录同步入口
+CLOUD_API = os.environ.get("TY_CLOUD_API", "https://ty-job-board-api.pages.dev").rstrip("/")
 
 RESUMES = [
     ("英语教师版", "初中英语教学 / 试听授课 / 家校沟通", "english-teacher"),
