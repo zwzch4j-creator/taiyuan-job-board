@@ -34,6 +34,158 @@ GREET_TPL = {
     "电商运营": "您好，我是张小林，做过学员回访、打卡督促和学情台账，沟通跟进和数据记录比较扎实。看到「{title}」很感兴趣，方便聊一下吗？",
 }
 
+# 打招呼 / 跟进话术数据层：逐字搬自设计稿 greeting-scripts-design.html（只读数据 + 推荐规则）
+greet_js = r"""
+var TPL = {
+  steady: {
+    teacher: '您好，我是张小林，商务英语本科，持初中教师资格证、英语专四和普通话二甲。做过初中英语1对1老师，也在培训学校做过一年多英语督导。看到{公司}在招「{岗位名}」，想应聘试试，方便的话我把简历发您看看？',
+    sup: '您好，我是张小林，商务英语本科，持初中教师资格证、英语专四和普通话二甲。在世纪启航做过一年多英语督导，管试听授课、课堂督查、学员打卡和家长回访；此前做过一年多人事。看到{公司}在招「{岗位名}」，想应聘试试，简历发您看看？'
+  },
+  warm: {
+    teacher: '您好，我是张小林，商务英语本科，有初中教资。做过初中英语1对1老师，也在培训学校做过一年多的英语督导。看到「{岗位名}」觉得挺对口，方便聊聊吗？',
+    sup: '您好，我是张小林，有初中教资。做过一年多的英语督导，打卡督促、家长回访、学情台账都是日常；也做过一年多人事，沟通和档案这块比较细。看到「{岗位名}」觉得挺合适，方便聊聊吗？'
+  },
+  score: {
+    teacher: '您好，我是张小林。之前在上海做初中英语1对1老师，带的多是基础薄弱的学生，从单词、句型一点点补起，帮他们把成绩从二三十分带到及格线。看到{公司}在招「{岗位名}」，1对1教学和学情诊断我有实际案例，可以说给您听。',
+    sup: '您好，我是张小林。之前做过初中英语1对1老师，专门带基础薄弱的学生，从二三十分一点点补到及格线，所以对学员的薄弱点和学习习惯比较敏感。看到{公司}在招「{岗位名}」，督学、回访时也更能抓到点上，想跟您聊聊。'
+  },
+  study: {
+    both: '您好，我是张小林。在世纪启航做过一年多英语督导：试听授课、课堂督查、单词助教培训、学员打卡监督、家长回访和学情台账；也做过一年多人事，招聘、档案、考勤都经手过。看到{公司}在招「{岗位名}」，这些我上手就能做，方便聊聊吗？'
+  },
+  short: {
+    teacher: '您好，张小林，初中英语1对1老师，持初中教资，想应聘该岗位。',
+    sup: '您好，张小林，做过英语督导和人事，想应聘「{岗位名}」。',
+    wechat: '您好，我是张小林，应聘「{岗位名}」，简历发您看看？'
+  }
+};
+
+var VERSIONS = [
+  { k: 'steady', no: 'A', name: '稳妥专业版', color: '#0E9B98',
+    one: '证书 + 对口经历，把“我是谁、做过什么、为什么投”一次说清',
+    fit: '英语教师岗（尤其写明教资 / 专四的）、学校与正规机构；拿不准 HR 偏好时的默认款',
+    len: '102–112 字', def: '英语教师岗，标题 / 标签没有明显的“提分 / 少儿”指向',
+    tip: '证书只挑和岗位最相关的三个；不写“精通”“多年经验”，事实自己会说话。教师岗、学管岗各一套模板，学管岗把篇幅让给督导与人事经历。',
+    tpls: [['teacher', '教师方向（英语教师岗）'], ['sup', '学管方向（督导 / 学管 / 班主任岗）']] },
+  { k: 'warm', no: 'B', name: '亲和简短版', color: '#E07A2E',
+    one: '3 句话、口语化，像真人打招呼，而不是投简历',
+    fit: '少儿英语、督导 / 学管岗；也适合加微信后的第一句',
+    len: '75–86 字', def: '少儿 / 小学 / 幼儿 / 启蒙方向；学管岗未命中“学情督学”关键词时',
+    tip: '每句都短，不用“贵司”“本人”；emoji 最多 1 个，可以不用。目标是在手机一屏内读完，不折叠。',
+    tpls: [['teacher', '教师方向（英语教师岗）'], ['sup', '学管方向（督导 / 学管 / 班主任岗）']] },
+  { k: 'score', no: 'C', name: '提分成果版', color: '#2E6BC4',
+    one: '用真实的 1 对 1 提分案例开头，先给证据再提问',
+    fit: '初中英语教师、1 对 1 / 精品班、看重提分与学情的教培机构',
+    len: '103–119 字', def: '标题 / 标签命中 初中、中考、提分、1对1、学情 任一词',
+    tip: '只说“帮多名基础薄弱的学生从二三十分带到及格线”，不写人数、不写提分率、不说“保证提分”；学管岗换“对学员薄弱点敏感”的角度衔接。',
+    tpls: [['teacher', '教师方向（英语教师岗）'], ['sup', '学管方向（督导 / 学管 / 班主任岗）']], polish: true },
+  { k: 'study', no: 'D', name: '学情督学版', color: '#6A4BC7',
+    one: '把督学、回访、台账、助教带训和人事经历一次摆出来',
+    fit: '班主任、学管师、督导、教务、助教',
+    len: '111–120 字', def: '督导 / 学管岗，且标题含 班主任、学管、督导、教务、助教、教学管理、学习管理',
+    tip: '职责名词照实写：试听授课、课堂督查、单词助教培训、学员打卡监督、家长回访、学情台账——HR 对着 JD 一眼能对上；人事经历放最后一句，用来补“沟通细、档案齐”。',
+    tpls: [['both', '通用（教师岗 / 学管岗都可）']] },
+  { k: 'short', no: 'S', name: '短版（≤30 字）', color: '#5A747B',
+    one: '一句话报名字、方向和来意，不占屏幕',
+    fit: '已在微信聊过、换平台补发、只想快速冒个泡',
+    len: '27–30 字', def: '不自动推荐，手动切换',
+    tip: '岗位名超过 6 个字时可只写主干（如「教务班主任」）；不要为了压字数删掉“我是谁”。',
+    tpls: [['teacher', '教师岗'], ['sup', '学管岗'], ['wechat', '加微信 / 换平台第一句']] }
+];
+
+var NODES = [
+  { k: 'f1', no: '①', chip: '2–3 天无回复', name: '投递后 2–3 天无回复',
+    when: '已投递满 2–3 个工作日、还没有任何回复。工作日上午 10:00–11:30 或下午 15:00–17:00 发；同一岗位只发这一次，之后等对方或把精力放到别的岗位。',
+    forbid: '不写“在吗”“怎么不回”；不连发两条；刚投递当天不催；不把打招呼语原样再粘一遍。',
+    simple: '您好，我是前几天投递「{岗位名}」的张小林。想确认下简历您是否方便看到？如果岗位还在招，我可以补充一段初中英语1对1的教学案例，或按您方便的时间到校区面谈。',
+    active: '您好，打扰了。前几天我投了{公司}的「{岗位名}」，暂时还没收到回复，想跟进一下。我住长风住宅小区，到{区域}通勤方便；初中英语1对1和英语督导都做过，随时可以到校区面谈或试讲。您看这周哪天方便？' },
+  { k: 'f2', no: '②', chip: '已读不回', name: '已读不回 · 换一条新信息',
+    when: 'BOSS / 智联显示“已读”但 24–48 小时没有回复。只补发 1 次，而且必须带一条新信息（案例、到岗时间、可试讲），不是把打招呼语再发一遍。',
+    forbid: '不质问“为什么已读不回”；不换小号、换平台重复发；对方回了“不合适”就到此为止。',
+    simple: '您好，看到您已读了，估计最近比较忙。补充一句：我带过基础薄弱学生从二三十分到及格线，也有初中教资和专四。如果「{岗位名}」还在招，我随时可以过来面谈；不合适也没关系，麻烦您告知一声，谢谢。',
+    active: '您好，不占用您太多时间。针对「{岗位名}」，我再补充一段经历：在世纪启航做过一年多英语督导，试听授课、课堂督查、家长回访、学情台账都独立负责过。需要的话我可以具体说说怎么做台账、做回访；如果已经招到人，也麻烦说一声，我好调整投递安排。' },
+  { k: 'f3', no: '③', chip: '再看看 / 等通知', name: 'HR 说“再看看 / 等通知”后的回应',
+    when: 'HR 回了“再看看”“等通知”“再考虑一下”。当天或次日回复 1 次即可：先接住（理解），再补一句价值，最后给一个下次联系的时间点。',
+    forbid: '不追问“大概几天出结果”“是不是没戏了”；不当天连发；没到约定时间不提前再问；不表现出失望或情绪。',
+    simple: '好的，谢谢您告诉我。那我先不打扰，后面需要补充材料随时联系我。我这边可随时到岗，期待有机会加入{公司}。',
+    active: '好的，理解，您先综合比较。我这边可随时到岗，也可以先到校区试讲一次，您听完再决定。如果下周有进一步安排，我下周二再跟您确认一次进度，可以吗？' },
+  { k: 'f4', no: '④', chip: '约面试确认', name: '约面试后的确认回复',
+    when: '收到面试 / 试讲邀约后 30 分钟–2 小时内回复，把时间、地点、联系人、带什么材料一次确认清；面试前一天下午再发一条「临行提醒」。',
+    forbid: '不只回“好的”两个字就结束（容易漏材料、走错校区）；不临时改期；改时间要重新确认一遍。',
+    simple: '好的，谢谢您！我再确认一下：{时间}到{地点}，联系{联系人}，对吗？我会带上纸质简历、教资和专四证书复印件，提前 10 分钟到。',
+    active: '收到，谢谢您给我这次机会。想再确认三点：1）面试是面谈还是需要试讲？如需试讲，能否提前告知学段和教材版本；2）需要带哪些材料（简历、教资、专四证书原件）；3）到校区后联系哪位老师。我会提前 10 分钟到，时间有变动请随时告诉我。',
+    extraLabel: '附 · 面试前一天下午的临行提醒（短句）',
+    extra: '您好，提醒您一下：我明天{时间}到{地点}参加「{岗位名}」的面试，材料已备好，明天见。' },
+  { k: 'f5', no: '⑤', chip: '面试后感谢', name: '面试后感谢 + 补充',
+    when: '面试当天 2–6 小时内发，最晚不超过 21:00；只发 1 次，不催结果。HR 说了“几天内给答复”，就等到期限过后再问。',
+    forbid: '不发长篇感谢信；不重复简历内容；不在深夜发；不问“我表现怎么样”。',
+    simple: '您好，我是今天面试「{岗位名}」的张小林，谢谢您的时间。今天聊到{面试话题}，我回来又整理了一下思路，后续需要补充随时联系我。期待有机会加入{公司}。',
+    active: '您好，我是今天面试的张小林，谢谢您今天的介绍。您提到{岗位关注点}，我在世纪启航做家长回访和学情台账时，习惯把学员情况整理成反馈发给家长，入职后这块能很快接上。我住长风住宅小区，到校区通勤方便，排班和晚辅都能配合。期待您的消息。' },
+  { k: 'f6', no: '⑥', chip: '待投 / 收藏激活', name: '待投 / 收藏岗位的二次激活',
+    when: '收藏 / 待投 3–7 天后、岗位还在招时发；也适用于之前没投、现在材料（简历、试讲）准备好了的岗位。',
+    forbid: '不一次群发多个收藏岗位；同一岗位超过 2 次没回复就放下；不写“之前忘了投”。',
+    simple: '您好，之前看到{公司}的「{岗位名}」一直有关注，想确认下现在还在招吗？',
+    active: '您好，前几天看到「{岗位名}」，当时在准备材料就先收藏了。现在简历和材料都准备好了，我住长风住宅小区，到{区域}通勤方便，随时可以到岗。如果岗位还在招，想投递试试；已经招满的话也麻烦您说一声，谢谢。' },
+  { k: 'f7', no: '⑦', chip: '发简历 / 荐版本', name: '发简历 · 简历版本推荐',
+    when: 'HR 说“发份简历”或“加微信发简历”时，随简历附一句，告诉对方这份该看哪里；HR 问“有没有教学经验 / 做过学管吗”时也能用。',
+    forbid: '不一次甩 4 个版本让对方挑；不只丢一个 PDF 不说话；PDF 命名统一「张小林-岗位方向-简历」。',
+    simple: '好的，我先发您「{版本名}」这份，重点在{关键词1}和{关键词2}。如果您也想了解{另一方向}，我再把「{另一版本名}」发您。',
+    active: '好的，发您之前说明一下：我准备了两个版本——「英语教师版」突出初中英语1对1提分和试听授课，「英语督导学管师版」突出打卡督促、家长回访和学情台账。应聘「{岗位名}」我先发您{版本名}，后续想看另一块我随时补发。' }
+];
+
+var VKEYS = ['steady', 'warm', 'score', 'study', 'short'];
+function verName(k) { for (var i = 0; i < VERSIONS.length; i++) { if (VERSIONS[i].k === k) return VERSIONS[i].name; } return k; }
+function nodeOf(k) { for (var i = 0; i < NODES.length; i++) { if (NODES[i].k === k) return NODES[i]; } return NODES[0]; }
+
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function cnt(s) { return String(s || '').replace(/\s/g, '').length; }
+function plainOf(s) { return String(s || '').replace(/[\u0001\u0002]/g, ''); }
+
+function fill(text, map) {
+  return String(text || '').replace(/\{([^{}]+)\}/g, function (m, k) {
+    return (map && Object.prototype.hasOwnProperty.call(map, k)) ? ('\u0001' + map[k] + '\u0002') : m;
+  });
+}
+function marked(text) {
+  var s = esc(text);
+  s = s.replace(/\u0001([\s\S]*?)\u0002/g, '<mark class="fx">$1</mark>');
+  s = s.replace(/\{([^{}]+)\}/g, '<span class="var">{$1}</span>');
+  return s;
+}
+function storeGet(k, d) { try { var v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }
+function storeSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }
+
+function pickRec(job) {
+  var t = job.title + ' ' + (job.tags || []).join(' ');
+  if (job.role === '督导/学管') {
+    if (/班主任|学管|督导|教务|助教|教学管理|学习管理/.test(t)) return { v: 'study', why: '学管 / 督导类岗位，职责和督学、回访、台账经历直接对应' };
+    return { v: 'warm', why: '学管类岗位以沟通为主，简短开场更好读' };
+  }
+  if (/初中|中考|提分|1对1|一对一|学情/.test(t)) return { v: 'score', why: '初中授课岗，岗位里看重学情诊断 / 提分' };
+  if (/少儿|小学|幼儿|启蒙|学前/.test(t)) return { v: 'warm', why: '少儿方向更看重亲和力和耐心，短一点更像真人' };
+  return { v: 'steady', why: '常规英语教师岗，证书 + 对口经历最稳妥' };
+}
+function templateOf(ver, dir) {
+  if (dir === 'both') return TPL[ver].both;
+  return TPL[ver][dir] || TPL[ver].teacher || TPL[ver].both;
+}
+
+function greetFor(job, ver) {
+  var dir;
+  if (ver === 'short') dir = (job.role === '督导/学管') ? 'sup' : 'teacher';
+  else if (ver === 'study') dir = 'both';
+  else dir = (job.role === '督导/学管') ? 'sup' : 'teacher';
+  var tpl = templateOf(ver, dir);
+  var filled = fill(tpl, { '岗位名': job.title, '公司': job.co });
+  return { marked: marked(filled), plain: plainOf(filled), dir: dir, tpl: tpl };
+}
+function countBadge(n, mode) {
+  if (mode === 'short') return n <= 30 ? { cls: 'short', txt: n + ' 字 · 短版' } : { cls: 'warn', txt: n + ' 字 · 超 30 字' };
+  if (n > 120) return { cls: 'warn', txt: n + ' 字 · 偏长' };
+  if (n < 60) return { cls: 'warn', txt: n + ' 字 · 偏短' };
+  return { cls: 'ok', txt: n + ' 字 · 适中' };
+}
+"""
+
 # 简历关键词覆盖度：标签 -> (状态, 说明)
 TAG_STATUS = {
     "教师资格证书": ("✓ 已具备", "初中教师资格证"),
@@ -323,6 +475,9 @@ def build():
             f'data-role="{esc(j.get("role") or "")}" data-high="{1 if j["score"]>=85 else 0}" '
             f'data-new="{1 if is_new else 0}" data-near="{1 if j.get("near") else 0}" '
             f'data-source="{esc(src)}" data-s="{esc(blob)}" '
+            f'data-tags="{esc(",".join(str(t) for t in (j.get("tags") or [])))}" '
+            f'data-district="{esc(j.get("district") or "")}" data-commute="{esc(commute)}" '
+            f'data-resume="{esc(j.get("resume") or "")}" '
             f'data-score="{j["score"]}" data-sal="{-1 if sal_num is None else sal_num}" data-salg="{salary_group(sal_txt)}" '
             f'data-pub="{publish_rank(j.get("publishTime"))}" data-cm="{commute_rank(j)}" data-ord="{order}">'
             f'<div class="card-top"><div class="ttl">{esc(title_txt)}'
@@ -336,7 +491,7 @@ def build():
             f'{advice_txt}{note_txt}'
             + (f'<div class="tags">{tags}</div>' if tags else "")
             + (f'<a class="go" href="{url}" data-src="{esc(src)}" target="_blank" rel="noopener">查看原职位 <span>↗</span></a>' if url else "")
-            + f'<div class="act-row"><button class="act-btn greet" type="button" onclick="copyGreet(\'{jid}\')">💬 复制打招呼语</button>'
+            + f'<div class="act-row"><button class="act-btn greet" type="button" onclick="openGreet(\'{jid}\')">💬 复制打招呼语</button>'
               f'<button class="act-btn mark" data-mk="{jid}" onclick="openSheet(\'{jid}\')">📌 标记投递</button>'
               f'<button class="act-btn sv" type="button" data-sv="{jid}" aria-pressed="false" onclick="toggleSaved(\'{jid}\')">☆ 收藏</button></div>'
             + "</article>"
@@ -909,6 +1064,7 @@ function sheetTitle(id){
  return t||'岗位信息未缓存';
 }
 function openSheet(id){
+ if(typeof closeGreetTop==='function')closeGreetTop();
  curId=id;
  const c=cardOf(id);
  document.getElementById('shJob').textContent=sheetTitle(id);
@@ -924,9 +1080,10 @@ function closeSheet(){
  const sh=document.getElementById('sheet');sh.classList.remove('show');sh.setAttribute('aria-hidden','true');
  if(!document.getElementById('drawer').classList.contains('show')){
   document.getElementById('overlay').classList.remove('show');
-  if(!(typeof applyPanelOpen==='function'&&applyPanelOpen()))document.body.style.overflow='';
  }
  curId=null;
+ if(typeof syncLock==='function')syncLock();
+ else if(!(typeof applyPanelOpen==='function'&&applyPanelOpen()))document.body.style.overflow='';
 }
 function setSt(st){
  if(!curId)return;
@@ -938,6 +1095,7 @@ function setSt(st){
  const at=had?old.at:ymd(new Date());   // 首次标记才写 at，之后改状态保留原投递日期
  const rec=Object.assign({},old,snap,{status:st,at:at,note:note,u:now,upd:now,deleted:0});
  APPLY[curId]=rec;
+ if((st==='talked'||st==='interview')&&typeof greetReplyBump==='function')greetReplyBump(curId);
  if(SAVED[curId]){delete SAVED[curId];saveSaved();}   // 已收藏岗位标记投递后自动移出待投清单
  saveApply();applyState();render();closeSheet();
  toast((old.status&&ST[old.status]?'已更新为「':'已标记为「')+ST[st].t+'」');
@@ -949,8 +1107,8 @@ function clearSt(){
  APPLY[curId]=Object.assign(keep,{status:'',at:'',note:'',u:Date.now(),upd:Date.now(),deleted:1});
  saveApply();applyState();render();closeSheet();toast('已取消标记');
 }
-function copyText(text,okMsg){
- const done=()=>{if(okMsg)toast(okMsg);};
+function copyText(text,okMsg,cb){
+ const done=()=>{if(okMsg)toast(okMsg);if(cb)cb();};
  if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(text).then(done,()=>fallbackCopy(text,done));}
  else fallbackCopy(text,done);
 }
@@ -1027,13 +1185,18 @@ function openExtLink(href,src){
  },1800);
  try{window.location.href=deep;}catch(err){cleanup();window.location.href=href;}
 }
+function openJobUrl(href,src){
+ if(!href)return;
+ if(!IS_MOBILE){try{window.open(href,'_blank','noopener');}catch(e){}return;}
+ openExtLink(href,src||'');
+}
 function openJobApp(e){
  const t=e.target;
  if(!t||!t.closest)return;
  const a=t.closest('a.go, a.ap-link');
  if(!a||!IS_MOBILE)return;
  e.preventDefault();
- openExtLink(a.href,a.dataset.src||'');
+ openJobUrl(a.href,a.dataset.src||'');
 }
 document.addEventListener('click',openJobApp);
 function exportApply(){
@@ -1209,13 +1372,15 @@ function toggleAdv(el){
 })();
 loadFilter();syncChips();syncSort();applyState();render();
 function openDrawer(){document.getElementById('drawer').classList.add('show');document.getElementById('overlay').classList.add('show');document.getElementById('drawer').setAttribute('aria-hidden','false');document.body.style.overflow='hidden';}
-function closeDrawer(){document.getElementById('drawer').classList.remove('show');document.getElementById('overlay').classList.remove('show');document.getElementById('drawer').setAttribute('aria-hidden','true');if(!(typeof applyPanelOpen==='function'&&applyPanelOpen()))document.body.style.overflow='';}
+function closeDrawer(){document.getElementById('drawer').classList.remove('show');document.getElementById('overlay').classList.remove('show');document.getElementById('drawer').setAttribute('aria-hidden','true');if(typeof syncLock==='function')syncLock();else if(!(typeof applyPanelOpen==='function'&&applyPanelOpen()))document.body.style.overflow='';}
 function overlayTap(){
  if(document.getElementById('sheet').classList.contains('show')){closeSheet();return;}
  closeDrawer();
 }
 document.addEventListener('keydown',e=>{
  if(e.key!=='Escape')return;
+ if(document.getElementById('followSheet').classList.contains('show')){closeFollow();return;}
+ if(document.getElementById('greetSheet').classList.contains('show')){closeGreet();return;}
  if(document.getElementById('sheet').classList.contains('show')){closeSheet();return;}
  if(document.getElementById('openGuide').classList.contains('show')){closeOpenGuide();return;}
  if(typeof closeAuth==='function'&&document.getElementById('authMask').classList.contains('show')){closeAuth();return;}
@@ -1270,9 +1435,10 @@ if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.se
    +'<div class="ap-meta"><span>收藏于 '+escHtml(s.at||'日期未知')+'</span></div>'
    +(tags?'<div class="ap-tagrow">'+tags+'</div>':'')
    +'<div class="ap-btns">'
-    +'<button type="button" class="ap-btn svapply" data-act="savedApply" data-id="'+id+'">✅ 标记已投递</button>'
+    +'<button type="button" class="ap-btn" data-act="follow" data-id="'+id+'">🔁 跟进话术</button>'
     +(s.u2?'<a class="ap-btn link ap-link" href="'+escHtml(s.u2)+'" target="_blank" rel="noopener" data-src="'+escHtml(s.src||'')+'">查看原职位 ↗</a>':'<span class="ap-btn dis">原职位未缓存</span>')
-    +'<button type="button" class="ap-btn danger" data-act="savedDel" data-id="'+id+'">移除</button>'
+    +'<button type="button" class="ap-btn svapply" data-act="savedApply" data-id="'+id+'">✅ 标记已投递</button>'
+    +'<button type="button" class="ap-btn danger" style="grid-column:1/-1" data-act="savedDel" data-id="'+id+'">移除</button>'
    +'</div></div>';
  }
  function syncTabs(){
@@ -1328,7 +1494,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.se
    +(it.note?'<div class="ap-note">📝 '+escHtml(it.note)+'</div>':'')
    +'<div class="ap-btns">'
     +'<button type="button" class="ap-btn" data-act="edit" data-id="'+id+'">改状态</button>'
-    +'<button type="button" class="ap-btn" data-act="copy" data-id="'+id+'">复制跟进话术</button>'
+    +(it.status==='closed'?'':('<button type="button" class="ap-btn" data-act="copy" data-id="'+id+'">🔁 跟进话术</button>'))
     +(it.url?'<a class="ap-btn link ap-link" href="'+escHtml(it.url)+'" target="_blank" rel="noopener" data-src="'+escHtml(it.src)+'">打开原职位 ↗</a>':'<span class="ap-btn dis">原职位未缓存</span>')
     +'<button type="button" class="ap-btn danger" data-act="del" data-id="'+id+'">删除标记</button>'
    +'</div></div>';
@@ -1362,7 +1528,9 @@ if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.se
   d.classList.remove('show');d.setAttribute('aria-hidden','true');m.classList.remove('show');
   var drawerOpen=document.getElementById('drawer').classList.contains('show');
   var sheetOpen=document.getElementById('sheet').classList.contains('show');
-  if(!drawerOpen&&!sheetOpen){document.getElementById('overlay').classList.remove('show');document.body.style.overflow='';}
+  if(!drawerOpen&&!sheetOpen)document.getElementById('overlay').classList.remove('show');
+  if(typeof syncLock==='function')syncLock();
+  else if(!drawerOpen&&!sheetOpen)document.body.style.overflow='';
  };
  window.applyMaskTap=function(){
   if(document.getElementById('sheet').classList.contains('show')){closeSheet();return;}
@@ -1374,7 +1542,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.se
   return '您好，之前和您沟通过「'+title+'」这个岗位，想再确认下是否还在招，期待您的回复～';
  }
  window.applyCopyFollow=function(id){
-  if(typeof copyText==='function')copyText(followText(id),'已复制跟进话术，去招聘平台粘贴发送');
+  if(typeof openFollow==='function')openFollow(id);
  };
  window.applyDelete=function(id){
   var r=APPLY[id];if(!r)return;
@@ -1388,11 +1556,333 @@ if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.se
   var b=e.target&&e.target.closest?e.target.closest('[data-act]'):null;if(!b)return;
   var id=b.dataset.id,act=b.dataset.act;
   if(act==='edit')openSheet(id);
-  else if(act==='copy')applyCopyFollow(id);
+  else if(act==='copy'||act==='follow'){if(typeof openFollow==='function')openFollow(id,!!SAVED[id]);}
   else if(act==='del')applyDelete(id);
   else if(act==='savedApply'){if(typeof markSavedApplied==='function')markSavedApplied(id);}
   else if(act==='savedDel'){if(typeof removeSaved==='function')removeSaved(id);}
  });
+})();
+"""
+    script_css = r"""/* ===== 打招呼语 / 跟进话术 Sheet（iOS 风格，层级高于抽屉） ===== */
+.gs-mask{z-index:40}.fs-mask{z-index:42}.gs-sheet{z-index:41}.fs-sheet{z-index:43}
+.toast{z-index:60}.guide-mask{z-index:55}
+.gs-sheet,.fs-sheet{max-height:88vh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.gs-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.gs-x{border:1px solid var(--line);background:#F4F8F8;color:#5B7075;border-radius:50%;width:36px;height:36px;font-size:15px;line-height:1;cursor:pointer;flex:0 0 auto;font-family:inherit}
+.gs-job,.fs-job{background:linear-gradient(180deg,#F7FBFC,#F1F8F9);border:1px solid #E2EFF0;border-radius:14px;padding:10px 12px;margin-top:8px}
+.js-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.js-top b{min-width:0;font-size:13.5px;font-weight:800;color:var(--ink);line-height:1.45;word-break:break-word}
+.js-sal{font-size:14px;font-weight:800;color:var(--sal);white-space:nowrap;flex:0 0 auto}
+.js-meta{font-size:11px;color:#5F7479;margin-top:3px;line-height:1.55;word-break:break-word}
+.js-pills{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.js-pills .pill{font-size:10px;padding:2px 8px}
+.gs-rec,.fs-rec{font-size:11.5px;line-height:1.6;color:#4A656B;background:rgba(15,181,178,.07);border-radius:10px;padding:7px 10px;margin-top:8px}
+.lnk{border:0;background:none;color:#008E8C;font-weight:800;font-size:11.5px;cursor:pointer;padding:0 2px;text-decoration:underline;text-underline-offset:2px;min-height:36px;line-height:1.4;font-family:inherit}
+.gs-chips,.fs-nodes{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.vchip{flex:0 0 auto;border:1px solid #DDE8EA;background:#F8FBFC;color:#33505A;border-radius:999px;padding:7px 11px;font-size:12px;font-weight:700;cursor:pointer;line-height:1.35;white-space:nowrap;display:inline-flex;align-items:center;gap:4px;min-height:36px;font-family:inherit}
+.vchip i{font-style:normal;font-size:9.5px;font-weight:800;color:#C88A12}
+.vchip.on{background:linear-gradient(180deg,#0BC3C0,#04A9A6);border-color:transparent;color:#fff;box-shadow:0 6px 12px -7px rgba(4,169,166,.85)}
+.vchip.on i{color:#FFE28A}
+.vchip.dash{border-style:dashed}
+.gs-tools{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.gs-mini{border:1px solid rgba(15,181,178,.28);background:rgba(255,255,255,.8);color:#087F7E;border-radius:10px;padding:7px 11px;font-size:12px;font-weight:700;min-height:36px;cursor:pointer;font-family:inherit}
+.gs-mini:active{background:rgba(15,181,178,.12)}
+.pv-head{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:10.5px;font-weight:800;color:#6A7E83;letter-spacing:.04em;margin-top:10px}
+.badge-cnt{font-size:11.5px;font-weight:800;border-radius:999px;padding:2px 9px;white-space:nowrap;line-height:1.6}
+.badge-cnt.ok{background:#E4F7EF;color:#0D7659}
+.badge-cnt.warn{background:#FFF0D9;color:#A65205}
+.badge-cnt.short{background:#EAF1FB;color:#2B57A3}
+.pv-text{margin-top:6px;font-size:14px;line-height:1.8;color:#1D3339;word-break:break-word;background:#FAFEFE;border:1px solid #E6F0F1;border-radius:12px;padding:10px 12px;max-height:210px;overflow-y:auto}
+mark.fx{background:transparent;color:#00716F;font-weight:800;border-bottom:2px solid #8CE0DE;padding:0 1px}
+.var{background:#FFF1CF;color:#8E5203;border-radius:5px;padding:0 3px;font-weight:800;font-size:.92em;white-space:nowrap}
+.pv-edit{width:100%;margin-top:6px;border:1px solid #BFE3E2;border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.8;color:#1D3339;font-family:inherit;outline:none;resize:vertical;min-height:150px;background:#FAFEFE}
+.pv-edit:focus{border-color:var(--brand)}
+.gs-note{font-size:11px;color:#B45309;margin-top:6px;line-height:1.5}
+.gs-note:empty{display:none}
+.pv-foot{display:flex;justify-content:space-between;align-items:center;gap:6px 10px;flex-wrap:wrap;margin-top:8px;padding-top:7px;border-top:1px dashed #E3EDEE;font-size:10.5px;color:#84969A;line-height:1.55}
+.gs-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.gs-primary,.gs-second{min-height:44px;border-radius:12px;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit;padding:9px 6px;line-height:1.3}
+.gs-primary{background:linear-gradient(180deg,#1AC4C0,#05A8A6);color:#fff;border:0;box-shadow:0 4px 12px rgba(5,168,166,.22)}
+.gs-second{background:rgba(15,181,178,.08);color:#087F7E;border:1px solid rgba(15,181,178,.28)}
+.gs-primary:active,.gs-second:active{transform:scale(.98)}
+.gs-stats{font-size:10.5px;color:#84969A;margin-top:8px;text-align:center}
+.fs-seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#EEF4F5;border-radius:11px;padding:3px;margin-top:10px}
+.fs-seg button{border:0;background:transparent;border-radius:9px;padding:8px 4px;font-size:12.5px;font-weight:700;color:#5A7076;cursor:pointer;min-height:36px;line-height:1.3;font-family:inherit}
+.fs-seg button.on{background:#fff;color:#077C79;box-shadow:0 2px 8px rgba(20,70,75,.12)}
+.fs-tips{margin-top:8px;display:flex;flex-direction:column;gap:5px}
+.t-when,.t-no{font-size:10.5px;line-height:1.55;border-radius:9px;padding:6px 9px;color:#4F6A6E}
+.t-when{background:#EFFAF9;border:1px solid #D5EFEE}
+.t-no{background:#FFF5EF;border:1px solid #F8DDD0}
+.t-when b{color:#077C79}.t-no b{color:#B5410C}
+.fs-fills-box{margin-top:8px;border:1px solid var(--line);border-radius:10px;background:#FAFEFE;padding:0 10px}
+.fs-fills-box summary{font-size:11.5px;font-weight:700;color:#087F7E;min-height:36px;display:flex;align-items:center;cursor:pointer;list-style:none}
+.fs-fills-box summary::-webkit-details-marker{display:none}
+.fs-fills-box summary::before{content:"▸";margin-right:6px;font-size:11px}
+.fs-fills-box[open] summary::before{content:"▾"}
+.fs-fills{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding-bottom:8px}
+.fs-fill label{display:block;font-size:10.5px;font-weight:700;color:#5F7479;margin-bottom:2px}
+.fs-fill input{width:100%;border:1px solid var(--line);border-radius:9px;padding:7px 9px;font-size:12px;min-height:36px;background:#FAFEFE;outline:none;font-family:inherit}
+.fs-fill input:focus{border-color:var(--brand)}
+.fs-extra{margin-top:8px;background:#F0FBF7;border:1px solid #CDEEE3;border-radius:11px;padding:8px 10px}
+.fs-extra .fs-extra-h{font-size:11px;font-weight:800;color:#077C79;margin-bottom:4px}
+.fs-extra .fs-extra-t{font-size:12px;line-height:1.7;color:#1D3339;word-break:break-word}
+.fs-extra button{margin-top:6px}
+.ap-foot-stats{font-size:10.5px;color:#7A8A90;margin-top:5px;line-height:1.5}
+@media(max-width:340px){
+ .gs-actions{grid-template-columns:1fr}
+ .vchip{padding:6px 9px;font-size:11.5px}
+ .fs-fills{grid-template-columns:1fr}
+}
+"""
+    script_js = r"""/* ===== 打招呼语 / 跟进话术多版本 Sheet（本机偏好与统计，不进云端） ===== */
+(function(){
+ var PREF_KEY='ty_greet_pref_v1',USED_KEY='ty_greet_used_v1',STAT_KEY='ty_greet_stats_v1';
+ function mapGet(k){var o=null;try{o=JSON.parse(localStorage.getItem(k)||'null');}catch(e){o=null;}return (o&&typeof o==='object'&&!Array.isArray(o))?o:{};}
+ function mapSet(k,o){try{localStorage.setItem(k,JSON.stringify(o));}catch(e){}}
+ function prefGet(){var v='';try{v=localStorage.getItem(PREF_KEY)||'';}catch(e){return '';}
+  if(v.charAt(0)==='"'){try{v=JSON.parse(v)||'';}catch(e){v=v.replace(/^"|"$/g,'');}}
+  return VKEYS.indexOf(v)>=0?v:'';}
+ function prefSet(v){try{localStorage.setItem(PREF_KEY,v);}catch(e){}}
+ var USED=mapGet(USED_KEY),STATS=mapGet(STAT_KEY),REPLIED=mapGet('ty_greet_reply_v1');
+ function statOf(v){var s=STATS[v];if(!s||typeof s!=='object')s={用过:0,收到回复:0,u:0,r:0};
+  s.用过=Number(s.用过)||0;s.收到回复=Number(s.收到回复)||0;s.u=s.用过;s.r=s.收到回复;STATS[v]=s;return s;}
+ function statLine(v){var s=statOf(v);return '本机：'+verName(v)+' 用过 '+s.用过+' 次 · 收到回复 '+s.收到回复+' 次';}
+ function bumpUse(id,v){var s=statOf(v);s.用过++;s.u=s.用过;USED[id]=v;mapSet(USED_KEY,USED);mapSet(STAT_KEY,STATS);renderStatLines();}
+ window.greetReplyBump=function(id){
+  var v=USED[id];if(!v||VKEYS.indexOf(v)<0||REPLIED[id])return;
+  REPLIED[id]=1;mapSet('ty_greet_reply_v1',REPLIED);
+  var s=statOf(v);s.收到回复++;s.r=s.收到回复;mapSet(STAT_KEY,STATS);renderStatLines();
+ };
+ function shortCo(s){
+  var raw=String(s||'').trim();
+  var t=raw.replace(/^(太原市|太原|山西)/,'').replace(/^(小店区|万柏林区|迎泽区|杏花岭区|尖草坪区|晋源区|清徐县|阳曲县|娄烦县|古交市|小店|万柏林|迎泽|杏花岭|尖草坪|晋源)/,'');
+  t=t.replace(/(教育科技有限公司|科技有限公司|文化传播有限公司|有限责任公司|有限公司)$/,'').replace(/(教育科技|文化传播)$/,'').trim();
+  return t||raw||'贵司';
+ }
+ function snapTitle(id){
+  var c=cardOf(id),r=APPLY[id]||{},s=SAVED[id]||{};
+  var t=(c&&c.dataset.title)||r.t||s.t||'';
+  if(!t&&GREET[id]){var m=/「([^」]+)」/.exec(GREET[id]);if(m)t=m[1];}
+  return t||'该岗位';
+ }
+ function greetJobOf(id){
+  var c=cardOf(id),r=APPLY[id]||{},s=SAVED[id]||{};
+  var tags=[];if(c&&c.dataset.tags)tags=c.dataset.tags.split(',').filter(Boolean);
+  var se=c&&c.querySelector('.sal');
+  var company=(c&&c.dataset.company)||r.c||s.c||'';
+  return {id:id,title:snapTitle(id),company:company,co:shortCo(company),
+   url:(c&&c.dataset.url)||r.u2||s.u2||'',src:(c&&c.dataset.source)||r.src||s.src||'',
+   tags:tags,role:(c&&c.dataset.role)||s.role||(/班主任|学管|督导|教务|助教|教学管理|学习管理/.test(snapTitle(id))?'督导/学管':'英语教师'),
+   salary:se?se.textContent.trim():(s.sal||''),score:(c&&c.dataset.score)||s.score||'',
+   district:(c&&c.dataset.district)||'',commute:(c&&c.dataset.commute)||'',resume:(c&&c.dataset.resume)||''};
+ }
+ function followRecOf(id,isSaved){
+  var c=cardOf(id),r=APPLY[id]||{},s=SAVED[id]||{};
+  var tags=[];if(c&&c.dataset.tags)tags=c.dataset.tags.split(',').filter(Boolean);
+  var title=snapTitle(id);
+  return {id:id,status:isSaved?'saved':(r.status||''),at:isSaved?(s.at||''):(r.at||''),note:isSaved?'':(r.note||''),
+   title:title,company:(c&&c.dataset.company)||r.c||s.c||'',url:(c&&c.dataset.url)||r.u2||s.u2||'',
+   src:(c&&c.dataset.source)||r.src||s.src||'',district:(c&&c.dataset.district)||'',commute:(c&&c.dataset.commute)||'',
+   role:(c&&c.dataset.role)||s.role||(/班主任|学管|督导|教务|助教|教学管理|学习管理/.test(title)?'督导/学管':'英语教师'),
+   tags:tags,score:(c&&c.dataset.score)||s.score||''};
+ }
+ function syncLock(){
+  var ids=['overlay','applyMask','greetMask','followMask'];
+  var open=ids.some(function(id){var e=document.getElementById(id);return e&&e.classList.contains('show');});
+  document.body.style.overflow=open?'hidden':'';
+ }
+ window.syncLock=syncLock;
+ function renderStatLines(){
+  var g=document.getElementById('gsStats');if(g)g.textContent=statLine(G.ver||prefGet()||'steady');
+  var a=document.getElementById('apFootStats');if(a)a.textContent=statLine(prefGet()||'steady');
+ }
+ var G={open:false,id:null,ver:'steady',rec:'steady',custom:false,edited:null};
+ var F={open:false,id:null,node:'f1',recNode:null,variant:'simple',fills:{},isSaved:false};
+ function greetText(){
+  var job=greetJobOf(G.id),g=greetFor(job,G.ver);
+  if(G.edited!==null)return {plain:G.edited,marked:marked(G.edited),dir:g.dir,job:job};
+  return {plain:g.plain,marked:g.marked,dir:g.dir,job:job};
+ }
+ function renderGreet(){
+  var job=greetJobOf(G.id),rec=pickRec(job),cur=greetText(),n=cnt(cur.plain),b=countBadge(n,G.ver==='short'?'short':'main');
+  document.getElementById('gsJob').innerHTML=
+   '<div class="js-top"><b>'+esc(job.title)+'</b><span class="js-sal">'+esc(job.salary||'薪资未公开')+'</span></div>'+
+   '<div class="js-meta">'+esc(job.company||'公司未缓存')+' · '+esc([job.district,job.commute].filter(Boolean).join(' · ')||'区域详见原职位')+'</div>'+
+   '<div class="js-pills"><span class="pill role">投 '+esc(job.resume||'英语教师')+'版</span><span class="pill resume">匹配 '+esc(job.score)+' 分</span>'+(job.src?'<span class="pill zl">'+esc(job.src)+'</span>':'')+'</div>';
+  document.getElementById('gsRec').innerHTML=(G.ver===rec.v
+   ? '🌟 <b>本岗位推荐「'+esc(verName(rec.v))+'」</b>：'+esc(rec.why)
+   : '🧠 已记住你选的「'+esc(verName(G.ver))+'」 · 本岗位推荐「'+esc(verName(rec.v))+'」 <button type="button" class="lnk" onclick="useGreetRec()">改用推荐版</button>');
+  document.getElementById('gsChips').innerHTML=VKEYS.map(function(k){
+   var tag=k===rec.v?'★ 推荐':(k==='short'?'≤30字':'');
+   return '<button type="button" class="vchip'+(k===G.ver?' on':'')+(k==='short'?' dash':'')+'" onclick="chooseGreetVer(\''+k+'\')">'+esc(verName(k))+(tag?'<i>'+tag+'</i>':'')+'</button>';
+  }).join('');
+  document.getElementById('gsCustomBtn').textContent=G.custom?'✓ 完成编辑':'✎ 自定义';
+  var rs=document.getElementById('gsRestoreBtn');rs.hidden=(G.edited===null);rs.style.display=(G.edited===null?'none':'inline-flex');
+  document.getElementById('gsPvLabel').textContent='话术预览 · '+verName(G.ver);
+  var c=document.getElementById('gsCount');c.className='badge-cnt '+b.cls;c.textContent=b.txt;
+  var textEl=document.getElementById('gsText'),ed=document.getElementById('gsEdit');
+  if(G.custom){textEl.style.display='none';ed.hidden=false;ed.style.display='block';if(ed.value!==cur.plain&&document.activeElement!==ed)ed.value=cur.plain;}
+  else{textEl.style.display='block';textEl.innerHTML=cur.marked;ed.hidden=true;ed.style.display='none';}
+  var note='';
+  if(G.custom)note='✎ 编辑中：仅本次生效，不保存、不进统计；关闭即弃。';
+  else if(G.ver==='short'&&n>30)note='当前 '+n+' 字，超过短版 30 字——可只写岗位名主干（如「教务班主任」）。';
+  else if(n>120)note='当前 '+n+' 字，超过 120 字，建议删掉括号备注或一句修饰；也可点「✎ 自定义」自行精简。';
+  else if(/\{[^{}]+\}/.test(cur.plain))note='还有 {…} 占位符未替换，发送前请确认。';
+  document.getElementById('gsNote').textContent=note;
+  var dirTxt=cur.dir==='both'?'通用':(cur.dir==='sup'?'学管方向':(cur.dir==='wechat'?'微信第一句':'教师方向'));
+  document.getElementById('gsFoot').textContent=G.custom?'✎ 自定义中 · 仅本次生效，关闭即弃，不保存、不进统计':'模板：'+verName(G.ver)+'（'+dirTxt+'）· 已替换：岗位名、公司简称';
+  document.getElementById('gsCopyOpen').textContent=job.url?'📋 复制并打开原职位':'📋 复制话术（原职位未缓存）';
+  renderStatLines();
+ }
+ window.openGreet=function(id){
+  if(!id)return;
+  var job=greetJobOf(id),rec=pickRec(job),p=prefGet();
+  G.open=true;G.id=id;G.rec=rec.v;G.ver=p||rec.v;G.custom=false;G.edited=null;
+  renderGreet();
+  var sh=document.getElementById('greetSheet'),m=document.getElementById('greetMask');
+  sh.classList.add('show');sh.setAttribute('aria-hidden','false');m.classList.add('show');syncLock();
+ };
+ window.closeGreet=function(){
+  G.open=false;G.custom=false;G.edited=null;
+  var sh=document.getElementById('greetSheet'),m=document.getElementById('greetMask');
+  sh.classList.remove('show');sh.setAttribute('aria-hidden','true');m.classList.remove('show');syncLock();
+ };
+ window.greetMaskTap=function(){closeGreet();};
+ window.closeGreetTop=function(){if(G.open)closeGreet();if(F.open)closeFollow();};
+ window.chooseGreetVer=function(k){
+  if(VKEYS.indexOf(k)<0)return;
+  G.ver=k;G.custom=false;G.edited=null;prefSet(k);renderGreet();
+ };
+ window.useGreetRec=function(){chooseGreetVer(G.rec);toast('已切到本岗位推荐：'+verName(G.rec));};
+ window.nextGreetVer=function(){chooseGreetVer(VKEYS[(VKEYS.indexOf(G.ver)+1)%VKEYS.length]);};
+ window.toggleGreetCustom=function(){
+  G.custom=!G.custom;
+  renderGreet();
+  if(G.custom){var ed=document.getElementById('gsEdit');setTimeout(function(){try{ed.focus();ed.setSelectionRange(ed.value.length,ed.value.length);}catch(e){}},30);}
+ };
+ window.onEditGreet=function(val){
+  G.edited=val;
+  var b=countBadge(cnt(val),G.ver==='short'?'short':'main'),c=document.getElementById('gsCount');
+  c.className='badge-cnt '+b.cls;c.textContent=b.txt;
+  var rs=document.getElementById('gsRestoreBtn');rs.hidden=false;rs.style.display='inline-flex';
+  var note=document.getElementById('gsNote');note.textContent='✎ 编辑中：仅本次生效，不保存、不进统计；关闭即弃。';
+ };
+ window.restoreGreet=function(){G.edited=null;G.custom=false;renderGreet();toast('已恢复模板成稿');};
+ window.greetCopyOnly=function(){
+  var cur=greetText(),job=cur.job;
+  copyText(cur.plain,'已复制「'+verName(G.ver)+'」，去 BOSS / 智联粘贴发送',function(){bumpUse(job.id,G.ver);});
+ };
+ window.greetCopyOpen=function(){
+  var cur=greetText(),job=cur.job;
+  copyText(cur.plain,'已复制「'+verName(G.ver)+'」，'+(job.url?'正在打开原职位…':'去招聘平台粘贴发送'),function(){
+   bumpUse(job.id,G.ver);
+   if(job.url)openJobUrl(job.url,job.src);
+  });
+ };
+ function pickFollowNode(rec){
+  var note=String(rec.note||'');
+  if(/发简历/.test(note))return 'f7';
+  if(rec.status==='saved')return 'f6';
+  if(rec.status==='applied'){var d=daysSince(rec.at);return (d!==null&&d>=3)?'f1':null;}
+  if(rec.status==='talked')return /再看看|等通知|考虑/.test(note)?'f3':'f2';
+  if(rec.status==='interview')return /面完|面试完|等通知/.test(note)?'f5':'f4';
+  return null;
+ }
+ function followFills(rec){
+  var m={'岗位名':rec.title,'公司':shortCo(rec.company),'区域':rec.district||((rec.commute||'').match(/（([^）]+)）/)?RegExp.$1:'')||'',
+   '版本名':'','关键词1':'','关键词2':'','另一方向':'','另一版本名':''};
+  if(rec.role==='督导/学管'){
+   m['版本名']='英语督导学管师版';m['关键词1']='打卡督促与家长回访';m['关键词2']='学情台账';m['另一方向']='教学';m['另一版本名']='英语教师版';
+  }else{
+   m['版本名']='英语教师版';m['关键词1']='初中英语1对1提分';m['关键词2']='试听授课';m['另一方向']='督学 / 学管';m['另一版本名']='英语督导学管师版';
+  }
+  Object.keys(F.fills).forEach(function(k){if(F.fills[k])m[k]=F.fills[k];});
+  return m;
+ }
+ function currentFollow(){
+  var rec=followRecOf(F.id,F.isSaved),n=nodeOf(F.node),tpl=n[F.variant]||n.simple,filled=fill(tpl,followFills(rec));
+  return {plain:plainOf(filled),marked:marked(filled),node:n,rec:rec};
+ }
+ function extraPlain(){
+  var n=nodeOf(F.node);if(!n.extra)return '';
+  return plainOf(fill(n.extra,followFills(followRecOf(F.id,F.isSaved))));
+ }
+ function renderFollow(){
+  var rec=followRecOf(F.id,F.isSaved),n=nodeOf(F.node),cur=currentFollow(),c=countBadge(cnt(cur.plain),'main');
+  if(F.node==='f6'&&cnt(cur.plain)<60)c={cls:'short',txt:cnt(cur.plain)+' 字 · 短句'};
+  if(F.node==='f4'&&F.variant==='extra')c={cls:'ok',txt:cnt(cur.plain)+' 字 · 短句'};
+  var st=rec.status==='saved'?'待投 · 收藏':(ST[rec.status]?ST[rec.status].t:'已投递');
+  var days=daysSince(rec.at);
+  document.getElementById('fsJob').innerHTML=
+   '<div class="js-top"><b>'+esc(rec.title)+'</b><span class="js-sal">'+esc(rec.score?'匹配 '+rec.score+' 分':'')+'</span></div>'+
+   '<div class="js-meta">'+esc(rec.company||'公司未缓存')+' · '+esc([rec.district,rec.src].filter(Boolean).join(' · '))+'</div>'+
+   '<div class="js-pills"><span class="pill role">'+esc(st)+'</span>'+
+   (rec.at?'<span class="pill resume">'+(rec.status==='saved'?'收藏于 ':'投于 ')+esc(shortAt(rec.at))+(days!==null?' · 已 '+days+' 天':'')+'</span>':'')+
+   (rec.note?'<span class="pill zl">📝 '+esc(rec.note)+'</span>':'')+'</div>';
+  var rEl=document.getElementById('fsRec');
+  if(F.recNode){var rn=nodeOf(F.recNode);
+   rEl.innerHTML='🌟 按状态与备注推荐：'+esc(rn.no+' '+rn.name)+' <button type="button" class="lnk" onclick="chooseFollowNode(\''+F.recNode+'\')">回到推荐节点</button>';
+  }else if(rec.status==='applied'){
+   rEl.innerHTML='⏳ 先等 2–3 个工作日，暂不推荐跟进；仍可在下方手动选节点。';
+  }else{rEl.innerHTML='可手动选择跟进节点。';}
+  document.getElementById('fsNodes').innerHTML=NODES.map(function(x){
+   return '<button type="button" class="vchip'+(x.k===F.node?' on':'')+'" onclick="chooseFollowNode(\''+x.k+'\')">'+x.no+' '+esc(x.chip)+(x.k===F.recNode?'<i>★</i>':'')+'</button>';
+  }).join('');
+  document.getElementById('fsSegS').classList.toggle('on',F.variant==='simple');
+  document.getElementById('fsSegA').classList.toggle('on',F.variant==='active');
+  var tips='<div class="t-when"><b>⏱ 时机：</b>'+esc(n.when)+'</div><div class="t-no"><b>🚫 禁忌：</b>'+esc(n.forbid)+'</div>';
+  if(n.extra)tips+='<div class="t-when"><b>📎 附 · 临行提醒（面试前一天下午）：</b>可在下方一键复制</div>';
+  document.getElementById('fsTips').innerHTML=tips;
+  var keys=['时间','地点','联系人','面试话题','岗位关注点'];
+  document.getElementById('fsFills').innerHTML=keys.map(function(k){
+   return '<div class="fs-fill"><label>{'+k+'} 填写后自动替换（仅本次）</label><input type="text" value="'+esc(F.fills[k]||'')+'" placeholder="'+esc(k)+'" oninput="followFillSet(\''+k+'\',this.value)"></div>';
+  }).join('');
+  var ex=document.getElementById('fsExtra');
+  if(F.node==='f4'&&n.extra){
+   ex.hidden=false;ex.style.display='block';
+   ex.innerHTML='<div class="fs-extra-h">📎 '+esc(n.extraLabel)+'</div><div class="fs-extra-t">'+marked(fill(n.extra,followFills(rec)))+'</div><button type="button" class="gs-mini" onclick="followCopyExtra()">📋 复制临行提醒</button>';
+  }else{ex.hidden=true;ex.style.display='none';ex.innerHTML='';}
+  var bc=document.getElementById('fsCount');bc.className='badge-cnt '+c.cls;bc.textContent=c.txt;
+  document.getElementById('fsText').innerHTML=cur.marked;
+  var left=[(F.variant==='simple'?'简洁版':'更主动版')+(F.variant==='extra'?' · 临行提醒':''),'节点 '+n.no+' '+n.name];
+  if(/\{[^{}]+\}/.test(cur.plain))left.push('含未填占位符（已标黄）');
+  document.getElementById('fsFoot').textContent=left.join(' · ');
+ }
+ window.openFollow=function(id,isSaved){
+  if(!id)return;
+  var rec=followRecOf(id,!!isSaved);
+  if(rec.status==='closed'){toast('已结束岗位不建议跟进');return;}
+  var node=pickFollowNode(rec);
+  F.open=true;F.id=id;F.isSaved=(!!isSaved||rec.status==='saved');F.recNode=node;F.node=node||'f1';F.variant='simple';F.fills={};
+  renderFollow();
+  var sh=document.getElementById('followSheet'),m=document.getElementById('followMask');
+  sh.classList.add('show');sh.setAttribute('aria-hidden','false');m.classList.add('show');syncLock();
+ };
+ window.closeFollow=function(){
+  F.open=false;F.fills={};
+  var sh=document.getElementById('followSheet'),m=document.getElementById('followMask');
+  sh.classList.remove('show');sh.setAttribute('aria-hidden','true');m.classList.remove('show');syncLock();
+ };
+ window.followMaskTap=function(){closeFollow();};
+ window.chooseFollowNode=function(k){
+  if(!nodeOf(k))return;
+  F.node=k;F.variant='simple';renderFollow();
+  toast('已切到节点 '+nodeOf(k).no+'（'+nodeOf(k).chip+'）');
+ };
+ window.setFollowVar=function(v){
+  if(v==='extra'&&!nodeOf(F.node).extra)v='active';
+  F.variant=v||'simple';renderFollow();
+ };
+ window.followFillSet=function(k,v){F.fills[k]=v;renderFollow();};
+ window.followCopy=function(){
+  var cur=currentFollow();
+  copyText(cur.plain,/\{[^{}]+\}/.test(cur.plain)?'已复制，但还有 {…} 没填（已标黄），发送前请替换':'已复制「'+cur.node.name+'」，去招聘平台粘贴发送');
+ };
+ window.followCopyExtra=function(){
+  var t=extraPlain();if(!t)return;
+  copyText(t,'已复制临行提醒，面试前一天下午发送');
+ };
+ renderStatLines();
 })();
 """
     page = f"""<!DOCTYPE html>
@@ -1553,6 +2043,7 @@ footer{{text-align:center;font-size:11px;color:var(--muted);padding:0 16px 24px}
 {ios_css}
 {apply_css}
 {saved_css}
+{script_css}
 </style></head><body>
 <div class="appbar">
 <div class="ab-row"><div class="brand"><div class="logo"><img src="logo-mark.svg" alt=""></div><div><div class="ab-title">太原职位看板</div><div class="ab-sub">TAIYUAN · ENGLISH</div></div></div>
@@ -1640,7 +2131,7 @@ footer{{text-align:center;font-size:11px;color:var(--muted);padding:0 16px 24px}
 <button type="button" class="ap-tab" data-tab="saved" role="tab" aria-selected="false" onclick="applyTabTap('saved')">待投清单 <b id="apSavedN">0</b></button>
 </div>
 <div class="dr-body ap-body" id="applyBody"></div>
-<div class="dr-foot ap-foot">按状态与最近更新排序 · 「该跟进了」= 已投递/已沟通满 3 天未更新状态<br>待投清单与岗位快照仅保存在本机，投递记录可登录同步</div>
+<div class="dr-foot ap-foot">按状态与最近更新排序 · 「该跟进了」= 已投递/已沟通满 3 天未更新状态<br>待投清单与岗位快照仅保存在本机，投递记录可登录同步<div class="ap-foot-stats" id="apFootStats"></div></div>
 </aside>
 <div class="sheet" id="sheet" aria-hidden="true">
 <div class="sh-title">标记投递状态</div>
@@ -1654,6 +2145,43 @@ footer{{text-align:center;font-size:11px;color:var(--muted);padding:0 16px 24px}
 <button class="sh-opt danger" onclick="clearSt()">↩️ 取消标记</button>
 <button class="sh-opt" onclick="closeSheet()">关闭</button>
 </div>
+<div class="overlay gs-mask" id="greetMask" onclick="greetMaskTap()"></div>
+<section class="sheet gs-sheet" id="greetSheet" aria-hidden="true" aria-label="打招呼语" role="dialog">
+<div class="gs-head"><div class="sh-title">打招呼语 · 选版本</div><button class="gs-x" type="button" onclick="closeGreet()" aria-label="关闭">✕</button></div>
+<div class="gs-job" id="gsJob"></div>
+<div class="gs-rec" id="gsRec"></div>
+<div class="gs-chips" id="gsChips"></div>
+<div class="gs-tools">
+<button type="button" class="gs-mini" onclick="nextGreetVer()">🔀 换一批</button>
+<button type="button" class="gs-mini" id="gsCustomBtn" onclick="toggleGreetCustom()">✎ 自定义</button>
+<button type="button" class="gs-mini" id="gsRestoreBtn" onclick="restoreGreet()" hidden>恢复默认</button>
+</div>
+<div class="pv-head"><span id="gsPvLabel">话术预览</span><span class="badge-cnt ok" id="gsCount"></span></div>
+<div class="pv-text" id="gsText"></div>
+<textarea class="pv-edit" id="gsEdit" hidden oninput="onEditGreet(this.value)" aria-label="自定义打招呼语"></textarea>
+<div class="gs-note" id="gsNote"></div>
+<div class="pv-foot"><span id="gsFoot"></span></div>
+<div class="gs-actions">
+<button type="button" class="gs-primary" id="gsCopyOpen" onclick="greetCopyOpen()">📋 复制并打开原职位</button>
+<button type="button" class="gs-second" onclick="greetCopyOnly()">📋 只复制</button>
+</div>
+<div class="gs-stats" id="gsStats"></div>
+</section>
+<div class="overlay fs-mask" id="followMask" onclick="followMaskTap()"></div>
+<section class="sheet fs-sheet" id="followSheet" aria-hidden="true" aria-label="跟进话术" role="dialog">
+<div class="gs-head"><div class="sh-title">跟进话术 · 选节点</div><button class="gs-x" type="button" onclick="closeFollow()" aria-label="关闭">✕</button></div>
+<div class="fs-job" id="fsJob"></div>
+<div class="fs-rec" id="fsRec"></div>
+<div class="fs-nodes" id="fsNodes"></div>
+<div class="fs-seg"><button type="button" class="on" id="fsSegS" onclick="setFollowVar('simple')">简洁版</button><button type="button" id="fsSegA" onclick="setFollowVar('active')">更主动</button></div>
+<div class="fs-tips" id="fsTips"></div>
+<details class="fs-fills-box"><summary>填入时间 / 地点 / 联系人等占位符（仅本次生效）</summary><div class="fs-fills" id="fsFills"></div></details>
+<div class="fs-extra" id="fsExtra" hidden></div>
+<div class="pv-head"><span>话术预览</span><span class="badge-cnt ok" id="fsCount"></span></div>
+<div class="pv-text" id="fsText"></div>
+<div class="pv-foot"><span id="fsFoot"></span></div>
+<div class="gs-actions"><button type="button" class="gs-primary" style="grid-column:1/-1" onclick="followCopy()">📋 复制跟进话术</button></div>
+</section>
 <div class="guide-mask" id="openGuide" onclick="closeOpenGuide()">
 <div class="guide-box" onclick="event.stopPropagation()">
 <div class="sh-title">在手机浏览器中打开可唤起 App</div>
@@ -1666,10 +2194,16 @@ footer{{text-align:center;font-size:11px;color:var(--muted);padding:0 16px 24px}
 <div class="toast" id="toast"></div>
 {auth_html}
 <script>
+{greet_js}
+</script>
+<script>
 {main_js}
 </script>
 <script>
 {apply_js}
+</script>
+<script>
+{script_js}
 </script>
 <script>
 {cloud_js}
