@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="太原职位看板 标记">
+  <title>太原职位看板 · 白色标记（用于 App 顶部栏的 38px 圆角玻璃底）</title>
+  <!--
+    与 logo-app-icon.svg 同一套几何（等比 1/8），透明背景、纯白单色。
+    图钉中心的圆孔为镂空（evenodd），放进 .logo 圆角底时会透出底下的青绿渐变；
+    书页略降不透明度（0.93）以保留图标里“白 → 薄荷白”的层次。
+    用法：<div class="logo"><img src="logo-mark.svg" width="38" height="38" alt=""></div>
+          并给 .logo 加 padding:0; overflow:hidden（图片铺满 38px 圆角底）。
+  -->
+  <g fill="#FFFFFF">
+    <!-- 定位图钉（带镂空针眼） -->
+    <path fill-rule="evenodd" d="M 22.97 28.31 A 10.875 10.875 0 1 1 41.03 28.31 Q 35.16 35.84 32 41.75 Q 28.84 35.84 22.97 28.31 Z M 28.25 22.25 a 3.75 3.75 0 1 0 7.5 0 a 3.75 3.75 0 1 0 -7.5 0 Z"/>
+    <!-- 展开的书页：左右各一叶，中间 3.25 的留白为书脊 -->
+    <path opacity="0.93" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round" d="M 28.375 45.75 C 22.55 45.3 17.275 41.25 14.5 41.25 L 14.5 47 C 18.66 47.325 22.55 49.99 28.375 50.25 Z"/>
+    <path opacity="0.93" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round" d="M 35.625 45.75 C 41.45 45.3 46.725 41.25 49.5 41.25 L 49.5 47 C 45.34 47.325 41.45 49.99 35.625 50.25 Z"/>
+  </g>
+</svg>

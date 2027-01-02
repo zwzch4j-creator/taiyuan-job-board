@@ -336,8 +336,9 @@ def build():
             f'{advice_txt}{note_txt}'
             + (f'<div class="tags">{tags}</div>' if tags else "")
             + (f'<a class="go" href="{url}" data-src="{esc(src)}" target="_blank" rel="noopener">查看原职位 <span>↗</span></a>' if url else "")
-            + f'<div class="act-row"><button class="act-btn" onclick="copyGreet(\'{jid}\')">💬 复制打招呼语</button>'
-              f'<button class="act-btn mark" data-mk="{jid}" onclick="openSheet(\'{jid}\')">📌 标记投递</button></div>'
+            + f'<div class="act-row"><button class="act-btn greet" type="button" onclick="copyGreet(\'{jid}\')">💬 复制打招呼语</button>'
+              f'<button class="act-btn mark" data-mk="{jid}" onclick="openSheet(\'{jid}\')">📌 标记投递</button>'
+              f'<button class="act-btn sv" type="button" data-sv="{jid}" aria-pressed="false" onclick="toggleSaved(\'{jid}\')">☆ 收藏</button></div>'
             + "</article>"
         )
 
@@ -562,7 +563,8 @@ input{-webkit-appearance:none;appearance:none}
 .appbar::before{content:"";position:absolute;width:220px;height:220px;right:-70px;top:-100px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.34),rgba(255,255,255,0) 68%);pointer-events:none}
 .ab-row{position:relative;z-index:1;gap:8px}
 .brand{gap:10px;min-width:0;flex:1}
-.logo{width:38px;height:38px;border-radius:12px;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font-size:18px;box-shadow:inset 0 1px 0 rgba(255,255,255,.35);flex:0 0 auto}
+.logo{width:38px;height:38px;border-radius:12px;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:inset 0 1px 0 rgba(255,255,255,.35);flex:0 0 auto;overflow:hidden;padding:0;display:flex;align-items:center;justify-content:center}
+.logo img{width:100%;height:100%;display:block}
 .ab-title{font-size:21px;font-weight:800;letter-spacing:-.4px;line-height:1.2;white-space:nowrap}
 .ab-sub{font-size:8.5px;letter-spacing:1px;font-weight:600;opacity:.72;margin-top:2px;white-space:nowrap}
 .ab-actions{gap:7px;flex:0 0 auto}
@@ -756,6 +758,40 @@ footer{padding:0 16px calc(20px + env(safe-area-inset-bottom));font-size:10.5px;
  .fn-more{padding:5px 9px;font-size:11.5px;min-height:32px}
 }
 """
+    saved_css = """/* ===== 收藏 / 待投清单（仅本机） ===== */
+.act-btn{white-space:nowrap}
+.act-btn.sv{flex:.92;border-color:rgba(217,154,11,.34);color:#8A6208;background:rgba(255,255,255,.7)}
+.act-btn.sv.on{background:#FFF6DE;border-color:rgba(217,154,11,.55);color:#845600;box-shadow:inset 0 0 0 1px rgba(217,154,11,.12)}
+.act-btn.sv:active{background:#FFF1CC}
+.card.saved{background:linear-gradient(180deg,rgba(255,253,246,.97),rgba(255,250,236,.93));border-color:rgba(226,176,58,.46)}
+.card.saved .ttl::before{content:"★";color:#E0A100;font-size:12.5px;margin-right:4px;vertical-align:1px}
+.card.saved .act-btn.sv{font-weight:700}
+@media(max-width:430px){
+ .act-row{gap:6px}
+ .act-btn{font-size:12px;padding:9px 4px}
+}
+@media(max-width:374px){
+ .act-row{flex-wrap:wrap;gap:6px}
+ .act-btn.greet{flex:1 0 100%}
+ .act-btn{flex:1 1 40%}
+}
+.ap-tabs{display:flex;gap:4px;padding:10px 12px 0;flex:0 0 auto}
+.ap-tab{flex:1;min-width:0;border:0;border-radius:12px;padding:9px 4px;min-height:40px;font-size:12.5px;font-weight:700;color:#5B6573;background:rgba(118,128,140,.13);cursor:pointer;font-family:inherit;white-space:nowrap;line-height:1.3;transition:background .18s ease,color .18s ease,box-shadow .18s ease}
+.ap-tab.on{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(16,24,40,.16)}
+.ap-tab b{font-size:11px;font-weight:800;opacity:.75;margin-left:2px}
+.ap-tab.on b{color:var(--brand-d);opacity:1}
+.ap-body{padding:10px 12px 8px}
+.ap-badge.sv{background:#FFF6DE;color:#8A5A00;border:1px solid rgba(217,154,11,.28)}
+.ap-sal{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin-top:6px;font-size:15px;font-weight:800;color:var(--sal);letter-spacing:-.2px}
+.ap-sc{font-size:11px;font-weight:700;color:#078A88;background:rgba(15,181,178,.1);border-radius:999px;padding:2px 8px;letter-spacing:0}
+.ap-tagrow{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.ap-tag{font-size:10.5px;font-weight:600;border-radius:999px;padding:2px 8px;background:rgba(15,181,178,.1);color:#078A88}
+.ap-tag.cm{background:#F0FBF7;color:#0F8A6E}
+.ap-btn.svapply{grid-column:1/-1;background:linear-gradient(180deg,#1AC4C0,#05A8A6);color:#fff;border-color:transparent;box-shadow:0 4px 10px rgba(5,168,166,.2)}
+@media(max-width:340px){
+ .ap-tab{font-size:11.5px;padding:8px 2px}
+}
+"""
     main_js = r"""const GREET=__GREET__;
 const KEY='ty_apply_v1';
 let APPLY={};
@@ -763,6 +799,43 @@ try{APPLY=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){APPLY={};}
 function saveApply(silent){try{localStorage.setItem(KEY,JSON.stringify(APPLY));}catch(e){}if(!silent&&typeof cloudOnChange==='function')cloudOnChange();}
 const ST={applied:{t:'已投递',c:'st-applied'},talked:{t:'已沟通',c:'st-talked'},interview:{t:'面试中',c:'st-interview'},closed:{t:'不合适',c:'st-closed'}};
 function hasApply(id){const r=APPLY[id];return !!(r&&ST[r.status]&&!r.deleted);}
+/* ---- 收藏 / 待投清单：仅保存本机，不同步云端 ---- */
+const SKEY='ty_saved_v1';
+function savedMap(){
+ let o=null;try{o=JSON.parse(localStorage.getItem(SKEY)||'{}');}catch(e){o=null;}
+ const out={};if(!o||typeof o!=='object'||Array.isArray(o))return out;
+ Object.keys(o).forEach(k=>{const r=o[k];if(r&&typeof r==='object'&&!Array.isArray(r))out[k]=r;});
+ return out;
+}
+var SAVED=savedMap();
+function saveSaved(){try{localStorage.setItem(SKEY,JSON.stringify(SAVED));}catch(e){}}
+function isSaved(id){return !!(id&&SAVED[id]&&typeof SAVED[id]==='object');}
+function savedPendingCount(){let n=0;Object.keys(SAVED).forEach(k=>{if(isSaved(k)&&!hasApply(k))n++;});return n;}
+function savedSnap(id){
+ const c=cardOf(id),old=SAVED[id]||{},base=jobSnap(id);
+ let sal='',score='',role='';
+ if(c){const se=c.querySelector('.sal');sal=se?(se.textContent||'').trim():'';score=c.dataset.score||'';role=c.dataset.role||'';}
+ return {t:base.t||old.t||'',c:base.c||old.c||'',u2:base.u2||old.u2||'',src:base.src||old.src||'',sal:sal||old.sal||'',score:score||old.score||'',role:role||old.role||''};
+}
+function toggleSaved(id){
+ if(!id)return false;
+ if(hasApply(id)){toast('该岗位已标记投递，无需加入待投清单');return false;}
+ if(isSaved(id)){delete SAVED[id];saveSaved();toast('已移出待投清单');}
+ else{SAVED[id]=Object.assign(savedSnap(id),{at:ymd(new Date())});saveSaved();toast('已加入待投清单');}
+ applyState();render();
+ return isSaved(id);
+}
+function removeSaved(id){
+ if(!isSaved(id))return;
+ delete SAVED[id];saveSaved();toast('已移出待投清单');applyState();render();
+}
+function markSavedApplied(id){
+ if(!isSaved(id)&&!hasApply(id))return;
+ const s=SAVED[id]||{},rec=APPLY[id]||{},snap=savedSnap(id),now=Date.now();
+ APPLY[id]=Object.assign({},rec,{status:'applied',at:ymd(new Date()),note:'',u:now,upd:now,deleted:0,t:snap.t||s.t||'',c:snap.c||s.c||'',u2:snap.u2||s.u2||'',src:snap.src||s.src||''});
+ delete SAVED[id];saveSaved();saveApply();applyState();render();
+ toast('已标记为「已投递」，并移出待投清单');
+}
 let curId=null;
 function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2200);}
 function pad2(n){return String(n).padStart(2,'0');}
@@ -796,10 +869,17 @@ function jobSnap(id){
  return snap;
 }
 function applyState(){
+ /* 已标记投递的岗位不再留在待投清单（含收藏后经由其它入口/云端变成已投递的情况） */
+ let purged=false;
+ Object.keys(SAVED).forEach(k=>{if(!isSaved(k)||hasApply(k)){delete SAVED[k];purged=true;}});
+ if(purged)saveSaved();
  let markedOnPage=0,applied=0,talked=0,interview=0;
  Object.keys(APPLY).forEach(k=>{const r=APPLY[k];if(r&&ST[r.status]&&!r.deleted){applied++;if(r.status==='talked'||r.status==='interview')talked++;if(r.status==='interview')interview++;}});
  document.querySelectorAll('.card').forEach(c=>{
   const id=c.dataset.id,rec=hasApply(id)?APPLY[id]:null,badge=c.querySelector('.st-badge'),btn=c.querySelector('.act-btn.mark');
+  const svd=isSaved(id),sb=c.querySelector('.act-btn.sv');
+  c.classList.toggle('saved',svd);
+  if(sb){sb.classList.toggle('on',svd);sb.setAttribute('aria-pressed',svd?'true':'false');sb.textContent=svd?'★ 已收藏':'☆ 收藏';}
   if(rec){
    badge.textContent=ST[rec.status].t+(rec.at?' '+shortAt(rec.at):'');badge.className='st-badge on '+ST[rec.status].c;
    c.classList.add('done');btn.classList.add('marked');btn.textContent='✓ '+ST[rec.status].t;
@@ -816,6 +896,9 @@ function applyState(){
  document.getElementById('cntAll').textContent=total-markedOnPage;
  document.getElementById('cntDone').textContent=markedOnPage;
  document.getElementById('cntTodo').textContent=total-markedOnPage;
+ const pend=savedPendingCount();
+ const cs=document.getElementById('cntSaved');if(cs)cs.textContent=pend;
+ const sn=document.getElementById('apSavedN');if(sn)sn.textContent=pend;
  if(typeof renderApplyList==='function'&&typeof applyPanelOpen==='function'&&applyPanelOpen())renderApplyList();
 }
 function sheetTitle(id){
@@ -855,6 +938,7 @@ function setSt(st){
  const at=had?old.at:ymd(new Date());   // 首次标记才写 at，之后改状态保留原投递日期
  const rec=Object.assign({},old,snap,{status:st,at:at,note:note,u:now,upd:now,deleted:0});
  APPLY[curId]=rec;
+ if(SAVED[curId]){delete SAVED[curId];saveSaved();}   // 已收藏岗位标记投递后自动移出待投清单
  saveApply();applyState();render();closeSheet();
  toast((old.status&&ST[old.status]?'已更新为「':'已标记为「')+ST[st].t+'」');
 }
@@ -954,21 +1038,32 @@ function openJobApp(e){
 document.addEventListener('click',openJobApp);
 function exportApply(){
  const clean={};Object.keys(APPLY).forEach(k=>{const r=APPLY[k];if(r&&ST[r.status]&&!r.deleted)clean[k]=r;});
- const data=JSON.stringify({version:1,exported_at:new Date().toISOString(),records:clean},null,2);
+ const sv={};Object.keys(SAVED).forEach(k=>{const r=SAVED[k];if(r&&typeof r==='object'&&!hasApply(k))sv[k]=r;});
+ const data=JSON.stringify({version:2,exported_at:new Date().toISOString(),records:clean,saved:sv},null,2);
  const blob=new Blob([data],{type:'application/json'});
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
  const d=new Date();a.download='投递记录-'+d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'.json';
- document.body.appendChild(a);a.click();document.body.removeChild(a);toast('已导出备份文件');
+ document.body.appendChild(a);a.click();document.body.removeChild(a);
+ toast('已导出备份：'+Object.keys(clean).length+' 条投递 · '+Object.keys(sv).length+' 个待投');
 }
 function importApply(input){
  const f=input.files&&input.files[0];if(!f)return;
  const r=new FileReader();
  r.onload=()=>{
   try{
-   const obj=JSON.parse(r.result);const recs=obj.records||obj;
-   let n=0;
+   const obj=JSON.parse(r.result)||{};const recs=obj.records||obj;
+   let n=0,m=0;
    Object.keys(recs).forEach(k=>{if(recs[k]&&ST[recs[k].status]){APPLY[k]=Object.assign({},recs[k],{u:recs[k].u||Date.now(),deleted:0});n++;}});
-   saveApply();applyState();render();toast('已导入 '+n+' 条投递记录');
+   const sv=(obj.saved&&typeof obj.saved==='object'&&!Array.isArray(obj.saved))?obj.saved:{};
+   Object.keys(sv).forEach(k=>{
+    const s=sv[k];if(!s||typeof s!=='object')return;
+    if(hasApply(k))return;   // 已有有效投递记录的岗位不进入待投清单
+    const old=SAVED[k]||{};
+    SAVED[k]={t:s.t||old.t||'',c:s.c||old.c||'',u2:s.u2||old.u2||'',src:s.src||old.src||'',sal:s.sal||old.sal||'',score:s.score||old.score||'',role:s.role||old.role||'',at:s.at||old.at||ymd(new Date())};
+    m++;
+   });
+   saveSaved();saveApply();applyState();render();
+   toast('已导入 '+n+' 条投递'+(m?' · '+m+' 个待投':''));
   }catch(e){toast('备份文件格式不对');}
   input.value='';
  };
@@ -1047,8 +1142,9 @@ function sortVal(c,k){
  return +c.dataset.cm;
 }
 function matchCard(c){
- const marked=hasApply(c.dataset.id),s=FILTER.chips;
+ const id=c.dataset.id,marked=hasApply(id),s=FILTER.chips;
  if(!s.size)return !marked;
+ if(s.has('saved:1')&&(marked||!isSaved(id)))return false;
  let applied=null,roles=[],srcs=[];
  s.forEach(k=>{
   if(k.indexOf('applied:')===0)applied=k.slice(8);
@@ -1142,6 +1238,54 @@ if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.se
 (function(){
  function escHtml(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
  var ORDER={interview:3,talked:2,applied:1,closed:0};
+ var curTab='records';
+ function savedList(){
+  var out=[],idx={},i=0;
+  Object.keys(SAVED||{}).forEach(function(id){idx[id]=i++;});
+  Object.keys(SAVED||{}).forEach(function(id){
+   var s=SAVED[id];if(!s||typeof s!=='object')return;
+   if(typeof hasApply==='function'&&hasApply(id))return;
+   var c=cardOf(id),t=s.t||(c&&c.dataset.title)||'';
+   if(!t&&typeof GREET!=='undefined'&&GREET[id]){var m=/「([^」]+)」/.exec(GREET[id]);if(m)t=m[1];}
+   out.push({id:id,t:t,c:s.c||(c&&c.dataset.company)||'',u2:s.u2||(c&&c.dataset.url)||'',src:s.src||(c&&c.dataset.source)||'',sal:s.sal||'',score:s.score||(c&&c.dataset.score)||'',role:s.role||(c&&c.dataset.role)||'',at:s.at||'',_i:idx[id]});
+  });
+  out.sort(function(a,b){return String(b.at||'').localeCompare(String(a.at||''))||(b._i-a._i);});
+  return out;
+ }
+ function savedHtml(s){
+  var id=escHtml(s.id),title=s.t||'岗位信息未缓存';
+  var co=[s.c,s.src].filter(Boolean).join(' · ');
+  var salTxt=String(s.sal||'').trim(),sc=String(s.score||'').trim();
+  var c=cardOf(s.id),cm='';
+  if(c){var ce=c.querySelector('.commute');if(ce)cm=(ce.textContent||'').replace('📍','').trim();}
+  var tags='';
+  if(s.role)tags+='<span class="ap-tag">'+escHtml(s.role)+'</span>';
+  if(cm)tags+='<span class="ap-tag cm">📍 '+escHtml(cm)+'</span>';
+  var salRow='';
+  if(salTxt||sc)salRow='<div class="ap-sal">'+(salTxt?'<span>'+escHtml(salTxt)+'</span>':'')+(sc?'<span class="ap-sc">匹配 '+escHtml(sc)+'</span>':'')+'</div>';
+  return '<div class="ap-item sv-item" data-id="'+id+'">'
+   +'<div class="ap-top"><div class="ap-ttl">'+escHtml(title)+'</div><span class="ap-badge sv">待投</span></div>'
+   +(co?'<div class="ap-co">'+escHtml(co)+'</div>':'')
+   +salRow
+   +'<div class="ap-meta"><span>收藏于 '+escHtml(s.at||'日期未知')+'</span></div>'
+   +(tags?'<div class="ap-tagrow">'+tags+'</div>':'')
+   +'<div class="ap-btns">'
+    +'<button type="button" class="ap-btn svapply" data-act="savedApply" data-id="'+id+'">✅ 标记已投递</button>'
+    +(s.u2?'<a class="ap-btn link ap-link" href="'+escHtml(s.u2)+'" target="_blank" rel="noopener" data-src="'+escHtml(s.src||'')+'">查看原职位 ↗</a>':'<span class="ap-btn dis">原职位未缓存</span>')
+    +'<button type="button" class="ap-btn danger" data-act="savedDel" data-id="'+id+'">移除</button>'
+   +'</div></div>';
+ }
+ function syncTabs(){
+  var saved=savedList();
+  document.querySelectorAll('.ap-tab').forEach(function(b){var on=b.dataset.tab===curTab;b.classList.toggle('on',on);b.setAttribute('aria-selected',on?'true':'false');});
+  var sn=document.getElementById('apSavedN');if(sn)sn.textContent=saved.length;
+  return saved;
+ }
+ window.applyTabTap=function(tab){
+  curTab=tab==='saved'?'saved':'records';
+  renderApplyList();
+  var b=document.getElementById('applyBody');if(b)b.scrollTop=0;
+ };
  function recTitle(id,r,c){
   var t=(r&&r.t)||(c&&c.dataset.title)||'';
   if(!t&&typeof GREET!=='undefined'&&GREET[id]){var m=/「([^」]+)」/.exec(GREET[id]);if(m)t=m[1];}
@@ -1192,9 +1336,16 @@ if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.se
  window.renderApplyList=function(){
   var body=document.getElementById('applyBody');if(!body)return;
   var items=recordList();
+  var saved=syncTabs();
   var due=items.filter(isDue).length;
   var sub=document.getElementById('apSub');
-  if(sub)sub.textContent=items.length?('共 '+items.length+' 条'+(due?' · '+due+' 条该跟进':' · 暂无待跟进')):'暂无投递记录';
+  if(sub)sub.textContent='共 '+items.length+' 条投递'+((curTab==='records'&&due)?' · '+due+' 条该跟进':'')+' · '+saved.length+' 个待投';
+  var rn=document.getElementById('apRecN');if(rn)rn.textContent=items.length;
+  var cs=document.getElementById('cntSaved');if(cs)cs.textContent=saved.length;
+  if(curTab==='saved'){
+   if(!saved.length){body.innerHTML='<div class="ap-empty">待投清单是空的<br>在职位卡片上点「☆ 收藏」，想投但还没投的岗位会先收在这里<br>已收藏岗位标记投递后会自动移出</div>';return;}
+   body.innerHTML=saved.map(savedHtml).join('');return;
+  }
   if(!items.length){body.innerHTML='<div class="ap-empty">还没有投递记录<br>在职位卡片上点「📌 标记投递」，标记过的岗位都会汇总到这里</div>';return;}
   body.innerHTML=items.map(itemHtml).join('');
  };
@@ -1239,6 +1390,8 @@ if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.se
   if(act==='edit')openSheet(id);
   else if(act==='copy')applyCopyFollow(id);
   else if(act==='del')applyDelete(id);
+  else if(act==='savedApply'){if(typeof markSavedApplied==='function')markSavedApplied(id);}
+  else if(act==='savedDel'){if(typeof removeSaved==='function')removeSaved(id);}
  });
 })();
 """
@@ -1251,7 +1404,9 @@ if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.se
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="职位看板">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" type="image/svg+xml" href="logo-mark.svg">
 <title>太原职位看板</title>
 <style>
 :root{{--brand:#00BEBD;--brand-d:#009E9E;--brand-l:#E6FAF9;--ink:#1A2B30;--body:#33454B;--muted:#8A9A9D;--line:#EBF0F1;--bg:#F5F7F8;--sal:#FF6A2B;--warn:#B45309;--wb:#FFF6E5;--blue:#EEF4FB;--blue-d:#1F3A5F;--shadow:0 2px 10px rgba(20,70,75,.05)}}
@@ -1397,9 +1552,10 @@ footer{{text-align:center;font-size:11px;color:var(--muted);padding:0 16px 24px}
 {cloud_css}
 {ios_css}
 {apply_css}
+{saved_css}
 </style></head><body>
 <div class="appbar">
-<div class="ab-row"><div class="brand"><div class="logo">职</div><div><div class="ab-title">太原职位看板</div><div class="ab-sub">TAIYUAN · ENGLISH</div></div></div>
+<div class="ab-row"><div class="brand"><div class="logo"><img src="logo-mark.svg" alt=""></div><div><div class="ab-title">太原职位看板</div><div class="ab-sub">TAIYUAN · ENGLISH</div></div></div>
 <div class="ab-actions"><button class="ab-btn" id="installBtn" style="display:none">⬇ 安装</button><button class="ab-btn" onclick="openDrawer()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v4h4"/><path d="M9 12h6M9 16h6"/></svg>简历</button></div></div>
 <div class="ab-meta"><span>🕒 更新 {esc(meta.get('generated_at',''))}</span><span>📍 {esc(meta.get('home','太原理工大学长风住宅小区'))}</span></div>
 </div>
@@ -1434,6 +1590,7 @@ footer{{text-align:center;font-size:11px;color:var(--muted);padding:0 16px 24px}
 <button class="c" data-key="source:智联招聘" data-facet="source" data-val="智联招聘" onclick="chipTap(this)">智联招聘</button>
 <button class="c" data-key="applied:todo" data-facet="applied" data-val="todo" onclick="chipTap(this)">未投递 <b id="cntTodo">0</b></button>
 <button class="c" data-key="applied:done" data-facet="applied" data-val="done" onclick="chipTap(this)">已投递 <b id="cntDone">0</b></button>
+<button class="c" data-key="saved:1" data-facet="saved" data-val="1" onclick="chipTap(this)">待投 <b id="cntSaved">0</b></button>
 </div>
 <div class="sortbar"><span class="sortlab">排序</span>
 <div class="seg" id="seg">
@@ -1477,9 +1634,13 @@ footer{{text-align:center;font-size:11px;color:var(--muted);padding:0 16px 24px}
 </aside>
 <div class="overlay ap-mask" id="applyMask" onclick="applyMaskTap()"></div>
 <aside class="drawer ap-drawer" id="applyDrawer" aria-hidden="true" aria-label="我的投递">
-<div class="dr-head ap-head"><button class="dr-close" onclick="closeApplyPanel()" aria-label="关闭">✕</button><h2>我的投递</h2><p id="apSub">暂无投递记录</p></div>
+<div class="dr-head ap-head"><button class="dr-close" onclick="closeApplyPanel()" aria-label="关闭">✕</button><h2>我的投递</h2><p id="apSub">共 0 条投递 · 0 个待投</p></div>
+<div class="ap-tabs" id="apTabs" role="tablist" aria-label="我的投递分类">
+<button type="button" class="ap-tab on" data-tab="records" role="tab" aria-selected="true" onclick="applyTabTap('records')">投递记录 <b id="apRecN">0</b></button>
+<button type="button" class="ap-tab" data-tab="saved" role="tab" aria-selected="false" onclick="applyTabTap('saved')">待投清单 <b id="apSavedN">0</b></button>
+</div>
 <div class="dr-body ap-body" id="applyBody"></div>
-<div class="dr-foot ap-foot">按状态与最近更新排序 · 「该跟进了」= 已投递/已沟通满 3 天未更新状态 · 记录保存在本机（含岗位快照），登录后可跨设备同步状态</div>
+<div class="dr-foot ap-foot">按状态与最近更新排序 · 「该跟进了」= 已投递/已沟通满 3 天未更新状态<br>待投清单与岗位快照仅保存在本机，投递记录可登录同步</div>
 </aside>
 <div class="sheet" id="sheet" aria-hidden="true">
 <div class="sh-title">标记投递状态</div>

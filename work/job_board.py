@@ -520,19 +520,8 @@ def build_alerts(fetch_errors: int = 0, stale_count: int = 0, stale_ratio: float
             "detail": "部分岗位可能未刷新，稍后会自动重试",
             "time": now_txt,
         })
-    # 陈旧数据：在招岗位里 last_seen 不是今天的占比过高（跨天旧数据被当成今天的数据展示）
-    if stale_count > 0 and stale_ratio >= 0.3:
-        alerts.append({
-            "level": "error" if stale_ratio >= 0.8 else "warn",
-            "type": "data-stale",
-            "title": f"{stale_count} 个岗位为昨日或更早数据，可能某来源今日未更新",
-            "detail": (
-                f"在招岗位中约 {round(stale_ratio * 100)}% 的最后更新时间早于今天"
-                + (f"，数据截至 {data_as_of}" if data_as_of else "")
-                + "；请检查各来源抓取任务是否成功"
-            ),
-            "time": now_txt,
-        })
+    # 说明：跨天旧数据比例只写入 meta（stale_count / stale_ratio / data_as_of）供日志排查，
+    # 不再在看板顶部弹提示横幅，避免干扰日常浏览（用户反馈不需要展示）。
     for a in extra or []:
         if isinstance(a, dict) and a not in alerts:
             alerts.append(a)
