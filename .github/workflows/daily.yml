@@ -10,6 +10,11 @@ on:
 permissions:
   contents: write
 
+# 同一时间只跑一个刷新任务，避免与手动触发/桌面端推送互相覆盖（不取消进行中的任务，排队等待）
+concurrency:
+  group: taiyuan-job-board-refresh
+  cancel-in-progress: false
+
 jobs:
   refresh:
     runs-on: ubuntu-latest
@@ -24,8 +29,61 @@ jobs:
           set +e
           mkdir -p output
           python work/job_board.py > work/crawl.log 2>&1
-          echo "EXIT=$?" >> work/crawl.log
+          crawl_exit=$?
+          echo "EXIT=$crawl_exit" >> work/crawl.log
           tail -n 60 work/crawl.log
+
+          # 采集结果校验：退出码非 0，或 live 岗位数相对上次提交骤降超过 40% → 判失败、不提交本次数据
+          python - "$crawl_exit" <<'PY'
+          import json, os, pathlib, subprocess, sys
+          crawl_exit = int(sys.argv[1])
+          p = pathlib.Path('work/job_board_data.json')
+          summary = pathlib.Path(os.environ.get('GITHUB_STEP_SUMMARY', '/dev/null'))
+
+          def live_count(data):
+              return sum(1 for j in (data.get('jobs') or []) if j.get('live', True))
+
+          prev_live = None
+          try:
+              raw = subprocess.run(['git', 'show', 'HEAD:work/job_board_data.json'], capture_output=True, text=True, check=True).stdout
+              prev_live = live_count(json.loads(raw))
+          except Exception as exc:
+              print(f'WARN: 无法读取上次提交的数据，跳过岗位数环比：{exc}')
+
+          if not p.exists():
+              print('未生成 work/job_board_data.json')
+              sys.exit(1)
+          data = json.loads(p.read_text(encoding='utf-8'))
+          meta = data.get('meta') or {}
+          new_live = live_count(data)
+          print(f'退出码={crawl_exit} 上次live={prev_live} 本次live={new_live} stale_ratio={meta.get("stale_ratio")} 告警数={len(meta.get("alerts") or [])}')
+
+          failed = []
+          if crawl_exit != 0:
+              failed.append(f'job_board.py 退出码 {crawl_exit}')
+          if prev_live and prev_live >= 10 and new_live < prev_live * 0.6:
+              drop = round((1 - new_live / prev_live) * 100)
+              failed.append(f'live 岗位数骤降 {prev_live} -> {new_live}（-{drop}%，超过 40% 阈值）')
+          if failed:
+              msg = '；'.join(failed)
+              print('采集校验失败，不提交本次数据：' + msg)
+              try:
+                  with summary.open('a', encoding='utf-8') as f:
+                      f.write('## 采集校验失败（未提交本次数据）\n- ' + msg + '\n')
+              except Exception:
+                  pass
+              sys.exit(1)
+          print('采集校验通过')
+          PY
+          check_exit=$?
+
+          if [ "$check_exit" -ne 0 ]; then
+            # 回滚本次生成的已跟踪文件（数据与看板恢复到上次提交版本），坏数据不进入提交
+            git checkout -- .
+            printf '{"ok": false, "time": "%s", "reason": "crawl check failed (exit=%s, check=%s)"}\n' "$(date '+%F %T')" "$crawl_exit" "$check_exit" > work/cloud_status.txt
+            exit 1
+          fi
+
           cp output/index.html output/mobile-board.html output/太原英语教师学管师-每日职位看板.html . || true
           python -c "import json,pathlib; p=pathlib.Path('work/job_board_data.json'); m=json.loads(p.read_text(encoding='utf-8'))['meta'] if p.exists() else {}; pathlib.Path('work/cloud_status.txt').write_text(json.dumps(m,ensure_ascii=False,indent=2),encoding='utf-8')"
       - name: 提交更新
@@ -35,7 +93,11 @@ jobs:
           git add -A
           if ! git diff --cached --quiet; then
             git commit -m "chore: refresh Taiyuan job board $(date +%F)"
-            git push
+            if ! git push; then
+              echo "push 被拒绝，尝试 rebase 后重试"
+              git pull --rebase origin main
+              git push
+            fi
           fi
       - name: 数据异常检查（失败会触发 GitHub 邮件通知）
         if: always()
@@ -47,6 +109,8 @@ jobs:
               print('未找到 job_board_data.json')
               sys.exit(1)
           meta = json.loads(p.read_text(encoding='utf-8')).get('meta', {})
+          if 'stale_ratio' in meta:
+              print(f"数据新鲜度：stale_count={meta.get('stale_count')} stale_ratio={meta.get('stale_ratio')} data_as_of={meta.get('data_as_of')} 各来源={meta.get('source_last_seen')}")
           alerts = meta.get('alerts') or []
           if not alerts:
               print('数据检查正常：无异常告警')

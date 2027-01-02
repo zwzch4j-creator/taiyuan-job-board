@@ -9,6 +9,7 @@ Commute reference: 太原理工大学长风住宅小区.
 """
 from __future__ import annotations
 
+import copy
 import hashlib
 import html as htmllib
 import json
@@ -210,7 +211,7 @@ def score_job(item: dict, role: str) -> tuple[int, list[str], list[str], str]:
         add(5, "督学与台账经验对口")
     if re.search(r"培训|带教|助教", blob):
         add(4, "助教带训经验对口")
-    if re.search(r"经验不限|1-3年|1年以下", blob):
+    if re.search(r"经验不限|1-3年|1年以下|1年以内|在校|应届", blob):
         add(2, "经验年限匹配")
     score += min(24, bonus)
 
@@ -344,23 +345,9 @@ def materialize_manual_job(raw: dict, existing: dict | None = None, today: str |
     return rec
 
 
-def load_browser_raw(today: str | None = None) -> list[dict]:
-    """Load jobs scraped from the user's logged-in BOSS browser; only use today's snapshot."""
-    if not BROWSER_BOSS_FILE.exists():
-        return []
-    try:
-        data = json.loads(BROWSER_BOSS_FILE.read_text(encoding="utf-8"))
-    except Exception:
-        return []
-    if isinstance(data, dict):
-        scraped = str(data.get("scraped_at") or "")
-        jobs = data.get("jobs") or []
-    else:
-        scraped, jobs = "", data
-    if today and not scraped.startswith(today):
-        return []
+def _filter_browser_raw(jobs) -> list[dict]:
     out = []
-    for x in jobs:
+    for x in jobs or []:
         if not isinstance(x, dict):
             continue
         title = str(x.get("title") or "").strip()
@@ -371,6 +358,46 @@ def load_browser_raw(today: str | None = None) -> list[dict]:
             continue
         out.append(x)
     return out
+
+
+def load_browser_snapshot(today: str | None = None) -> tuple[str, list[dict], str]:
+    """读取 BOSS 浏览器快照并判断新鲜度，返回 (state, raw_jobs, scraped_at)。
+
+    state:
+      ok      今日快照且抓到有效岗位——按正常逻辑使用（未出现的旧岗位可判下线）
+      stale   快照不是今天的（云端没有浏览器登录态时常见）
+      missing 快照文件不存在/损坏
+      empty   今日快照存在但 0 条有效岗位
+      failed  今日抓取明确失败（状态文件 ok=false 且无有效快照）
+    state != "ok" 不代表岗位下线：调用方应保留历史 BOSS 浏览器岗位（标 stale），不要判死。
+    """
+    if not BROWSER_BOSS_FILE.exists():
+        return "missing", [], ""
+    try:
+        data = json.loads(BROWSER_BOSS_FILE.read_text(encoding="utf-8"))
+    except Exception:
+        return "missing", [], ""
+    if isinstance(data, dict):
+        scraped = str(data.get("scraped_at") or "")
+        jobs = data.get("jobs") or []
+    else:
+        scraped, jobs = "", data
+    if today and not scraped.startswith(today):
+        return "stale", [], scraped
+    raw = _filter_browser_raw(jobs)
+    if raw:
+        return "ok", raw, scraped
+    st = load_boss_browser_status()
+    st_time = str(st.get("time") or "")
+    if st.get("ok") is False and (not today or st_time.startswith(today)):
+        return "failed", [], scraped
+    return "empty", [], scraped
+
+
+def load_browser_raw(today: str | None = None) -> list[dict]:
+    """Load jobs scraped from the user's logged-in BOSS browser; only today's valid snapshot."""
+    state, raw, _ = load_browser_snapshot(today)
+    return raw if state == "ok" else []
 
 
 def is_info_unpublished(job: dict) -> bool:
@@ -395,7 +422,71 @@ def load_boss_browser_status() -> dict:
         return {}
 
 
-def build_alerts(fetch_errors: int = 0) -> list[dict]:
+STALE_MAX_DAYS = 7
+
+
+def _day(value) -> datetime | None:
+    try:
+        return datetime.strptime(str(value or "")[:10], "%Y-%m-%d")
+    except Exception:
+        return None
+
+
+def is_carryable(job: dict, today: str, max_days: int = STALE_MAX_DAYS) -> bool:
+    """历史岗位是否仍在可保留窗口内：last_seen 距 today 不超过 max_days 天。"""
+    d, t = _day(job.get("last_seen")), _day(today)
+    if not d or not t:
+        return False
+    return (t - d).days <= max_days
+
+
+def source_bucket(job: dict) -> str:
+    """岗位归属的采集来源分组（用于展示各来源最新更新时间）。"""
+    if job.get("manual"):
+        return "手动录入"
+    if job.get("browser"):
+        return "BOSS浏览器"
+    return str(job.get("source") or "其他")
+
+
+def live_freshness(jobs: list[dict], today: str | None = None) -> dict:
+    """统计在招岗位新鲜度：stale = live 且 last_seen 不是今天。"""
+    today = today or datetime.now(TZ).strftime("%Y-%m-%d")
+    live = [j for j in jobs if j.get("live", True)]
+    total = len(live)
+    stale = sum(1 for j in live if str(j.get("last_seen") or "") != today)
+    last_by: dict[str, str] = {}
+    for j in live:
+        ls = str(j.get("last_seen") or "")
+        b = source_bucket(j)
+        if ls > last_by.get(b, ""):
+            last_by[b] = ls
+    order = ["智联招聘", "BOSS直聘", "BOSS浏览器", "手动录入"]
+    source_last_seen = {k: last_by[k] for k in order if k in last_by}
+    for k in sorted(last_by):
+        source_last_seen.setdefault(k, last_by[k])
+    return {
+        "today": today,
+        "live_count": total,
+        "stale_count": stale,
+        "stale_ratio": round(stale / total, 4) if total else 0.0,
+        "data_as_of": max((str(j.get("last_seen") or "") for j in live), default=""),
+        "source_last_seen": source_last_seen,
+    }
+
+
+def apply_freshness_meta(meta: dict, jobs: list[dict], today: str | None = None) -> dict:
+    """把新鲜度指标写入 meta：stale_count / stale_ratio / data_as_of / source_last_seen。"""
+    fr = live_freshness(jobs, today)
+    meta["stale_count"] = fr["stale_count"]
+    meta["stale_ratio"] = fr["stale_ratio"]
+    meta["data_as_of"] = fr["data_as_of"]
+    meta["source_last_seen"] = fr["source_last_seen"]
+    return fr
+
+
+def build_alerts(fetch_errors: int = 0, stale_count: int = 0, stale_ratio: float = 0.0,
+                 data_as_of: str = "", extra: list[dict] | None = None) -> list[dict]:
     """Visible data-quality alerts for the board banner (never silent failures)."""
     alerts: list[dict] = []
     st = load_boss_browser_status()
@@ -429,6 +520,22 @@ def build_alerts(fetch_errors: int = 0) -> list[dict]:
             "detail": "部分岗位可能未刷新，稍后会自动重试",
             "time": now_txt,
         })
+    # 陈旧数据：在招岗位里 last_seen 不是今天的占比过高（跨天旧数据被当成今天的数据展示）
+    if stale_count > 0 and stale_ratio >= 0.3:
+        alerts.append({
+            "level": "error" if stale_ratio >= 0.8 else "warn",
+            "type": "data-stale",
+            "title": f"{stale_count} 个岗位为昨日或更早数据，可能某来源今日未更新",
+            "detail": (
+                f"在招岗位中约 {round(stale_ratio * 100)}% 的最后更新时间早于今天"
+                + (f"，数据截至 {data_as_of}" if data_as_of else "")
+                + "；请检查各来源抓取任务是否成功"
+            ),
+            "time": now_txt,
+        })
+    for a in extra or []:
+        if isinstance(a, dict) and a not in alerts:
+            alerts.append(a)
     return alerts
 
 
@@ -445,14 +552,18 @@ def rule_based_advice(job: dict) -> str:
     risks = list(job.get("risks") or [])
     plus = list(job.get("plus") or [])
     salary = str(job.get("salary") or "")
+    # 关键风险（兼职/非全职、硕士学历、远郊/外市）：即使分数被其它加分项抬高，也不给「可尝试」以上结论
+    serious = [r for r in risks if re.search(r"兼职|非全职|硕士|研究生|学历要求偏高|远郊|外市", str(r))]
     if score >= 85 and not risks:
         verdict = "建议投递"
-    elif score >= 75 or (score >= 85 and not any("兼职|非全职|硕士|远郊" in r for r in risks)):
+    elif serious:
+        verdict = "谨慎"
+    elif score >= 75:
         verdict = "可尝试"
     else:
         verdict = "谨慎"
     match = plus[0] if plus else ("就近通勤" if job.get("near") else "岗位方向对口")
-    risk = risks[0] if risks else "需面试核实薪资、排课和销售KPI"
+    risk = serious[0] if serious else (risks[0] if risks else "需面试核实薪资、排课和销售KPI")
     if "面议" in salary and "原链接" not in risk:
         risk = "面议薪资需点开原链接确认；" + risk
     resume = job.get("resume") or ("英语督导学管师" if job.get("role") == "督导/学管" else "英语教师")
@@ -503,11 +614,15 @@ def collect() -> tuple[list[dict], dict]:
             pass
 
     today = datetime.now(TZ).strftime("%Y-%m-%d")
+    now_txt = datetime.now(TZ).strftime("%Y-%m-%d %H:%M:%S")
     seen_today: dict[str, dict] = {}
     FETCH_ERRORS.clear()
+    zl_pages_with_data = 0
     for kw, pages in KEYWORDS:
         for page in range(1, pages + 1):
             items = fetch_page(kw, page)
+            if items:
+                zl_pages_with_data += 1
             for it in items:
                 if it.get("workCity") != "太原":
                     continue
@@ -515,10 +630,8 @@ def collect() -> tuple[list[dict], dict]:
                 if not TITLE_INCLUDE.search(title) or TITLE_EXCLUDE.search(title):
                     continue
                 jid = str(it["jobId"])
-                role = "督导/学管" if ROLE_RULES[0][1].search(title) else (
-                    "英语教师" if ROLE_RULES[1][1].search(title) else "教育相关"
-                )
-                if role == "教育相关":
+                role = detect_role(title)
+                if not role:
                     continue
                 score, plus, risks, resume = score_job(it, role)
                 rec = {
@@ -549,15 +662,22 @@ def collect() -> tuple[list[dict], dict]:
                 }
                 seen_today[jid] = rec
             time.sleep(0.35)
+    zl_errors = len(FETCH_ERRORS)
+    zl_seen = sum(1 for r in seen_today.values() if r.get("source") == "智联招聘")
+    # 智联当天没有任何有效结果且存在报错（或所有关键词页都没有返回数据）→ 判为抓取失败，不把历史岗位判死。
+    # 只要有一个关键词成功返回过岗位（zl_seen > 0），仍按正常逻辑更新；部分关键词失败会照旧出 warn 告警。
+    zl_failed = zl_seen == 0 and (zl_errors > 0 or zl_pages_with_data == 0)
 
     # BOSS 直聘（公开太原首页推荐位）
-    for bit in fetch_boss_city():
+    boss_err_before = len(FETCH_ERRORS)
+    city_items = fetch_boss_city()
+    city_err = len(FETCH_ERRORS) > boss_err_before
+    city_seen = 0
+    for bit in city_items:
         jid = bit["jobId"]
         title = bit["name"]
-        role = "督导/学管" if ROLE_RULES[0][1].search(title) else (
-            "英语教师" if ROLE_RULES[1][1].search(title) else "教育相关"
-        )
-        if role == "教育相关":
+        role = detect_role(title)
+        if not role:
             continue
         pseudo = {"name": title, "skillLabel": [{"value": t} for t in bit["tags"]],
                   "salary60": bit["salary60"], "source": "BOSS直聘"}
@@ -588,6 +708,7 @@ def collect() -> tuple[list[dict], dict]:
             "live": True,
         }
         seen_today[jid] = rec
+        city_seen += 1
 
     # 通勤评分（以太原理工大学长风住宅小区为锚点）
     for rec in seen_today.values():
@@ -600,8 +721,9 @@ def collect() -> tuple[list[dict], dict]:
         elif pts < 0:
             rec["risks"] = rec["risks"] + [label]
 
-    # 浏览器（已登录 BOSS）当天抓取的岗位
-    for raw in load_browser_raw(today):
+    # 浏览器（已登录 BOSS）当天抓取的岗位；今日快照不可用时保留历史浏览器岗位（标 stale），不判死
+    browser_state, browser_raw, _browser_scraped_at = load_browser_snapshot(today)
+    for raw in browser_raw:
         jid = str(raw.get("jobId") or manual_job_id(raw))
         rec = materialize_manual_job(raw, existing.get(jid), today, keyword="BOSS浏览器", manual=False)
         if rec:
@@ -615,19 +737,107 @@ def collect() -> tuple[list[dict], dict]:
         if rec:
             seen_today[rec["jobId"]] = rec
 
+    # ---- 来源失败保护：保留旧岗位（stale），避免把“抓取失败”误当成“岗位全部下线” ----
+    carried: dict[str, dict] = {}
+    collect_alerts: list[dict] = []
+
+    def carry_old(pred) -> list[dict]:
+        """把历史在招岗位复制出来按原数据保留（live=True, stale=True）；超过 STALE_MAX_DAYS 天的不再保留。"""
+        out: list[dict] = []
+        for old_jid, old_rec in existing.items():
+            if old_jid in seen_today or old_jid in carried or not old_rec.get("live"):
+                continue
+            if not pred(old_rec) or not is_carryable(old_rec, today):
+                continue
+            clone = copy.deepcopy(old_rec)
+            carried[old_jid] = clone
+            out.append(clone)
+        return out
+
+    def as_of(records: list[dict]) -> str:
+        return max((str(r.get("last_seen") or "") for r in records), default="")
+
+    if zl_failed:
+        why = f"{zl_errors} 个关键词/分页请求报错" if zl_errors else "全部关键词页均未返回数据（疑似限流或页面改版）"
+        kept = carry_old(lambda r: r.get("source") == "智联招聘" and not r.get("browser") and not r.get("manual"))
+        detail = why + "，今日无任何有效新结果"
+        if kept:
+            detail += f"；已保留 {len(kept)} 个旧岗位（数据截至 {as_of(kept)}，未标记为下线）"
+        collect_alerts.append({
+            "level": "error",
+            "type": "zl-fetch-failed",
+            "title": "智联招聘今日抓取失败，已保留上次岗位数据" if kept else "智联招聘今日抓取失败",
+            "detail": detail + "，请检查云端抓取任务",
+            "time": now_txt,
+        })
+
+    old_city = [r for jid, r in existing.items()
+                if jid not in seen_today and r.get("live") and r.get("source") == "BOSS直聘"
+                and not r.get("browser") and not r.get("manual") and is_carryable(r, today)]
+    if city_err or (city_seen == 0 and old_city):
+        kept = carry_old(lambda r: r.get("source") == "BOSS直聘" and not r.get("browser") and not r.get("manual"))
+        if city_err:
+            collect_alerts.append({
+                "level": "error",
+                "type": "boss-city-failed",
+                "title": "BOSS 直聘公开推荐位今日抓取失败，已保留上次岗位数据" if kept else "BOSS 直聘公开推荐位今日抓取失败",
+                "detail": f"太原城市页请求报错，今日无有效新结果"
+                + (f"；已保留 {len(kept)} 个旧岗位（数据截至 {as_of(kept)}，未标记为下线）" if kept else ""),
+                "time": now_txt,
+            })
+        elif kept:
+            collect_alerts.append({
+                "level": "warn",
+                "type": "boss-city-empty",
+                "title": "BOSS 直聘公开推荐位今日未解析到岗位，已保留上次数据",
+                "detail": f"页面返回 0 条匹配岗位（可能页面结构变化）；已保留 {len(kept)} 个旧岗位（数据截至 {as_of(kept)}，未标记为下线）",
+                "time": now_txt,
+            })
+
+    if browser_state != "ok":
+        kept_browser = carry_old(lambda r: bool(r.get("browser")) and not r.get("manual"))
+        if kept_browser:
+            pre_alerts = build_alerts(len(FETCH_ERRORS))
+            has_boss_alert = any(a.get("type") in ("boss-login", "boss-scrape", "boss-stale") for a in pre_alerts)
+            if not has_boss_alert:
+                state_txt = {
+                    "missing": "缺少今日浏览器快照文件",
+                    "stale": "最新浏览器快照不是今天抓取的",
+                    "empty": "今日浏览器快照为 0 条有效岗位",
+                    "failed": "今日浏览器抓取失败",
+                }.get(browser_state, browser_state)
+                collect_alerts.append({
+                    "level": "warn",
+                    "type": "boss-browser-stale",
+                    "title": "今日 BOSS 浏览器岗位未更新，已保留上次抓取结果",
+                    "detail": f"{state_txt}；已保留 {len(kept_browser)} 个浏览器岗位（数据截至 {as_of(kept_browser)}，未标记为下线）",
+                    "time": now_txt,
+                })
+
     all_jobs = dict(existing)
+    all_jobs.update(carried)
     all_jobs.update(seen_today)
     for jid, rec in all_jobs.items():
-        rec["live"] = jid in seen_today
+        if jid in seen_today:
+            rec["live"] = True
+            rec.pop("stale", None)
+        elif jid in carried:
+            rec["live"] = True
+            rec["stale"] = True
+        else:
+            rec["live"] = False
+            rec.pop("stale", None)
     attach_advice(all_jobs.values())
     jobs = sorted(
-        seen_today.values(),
-        key=lambda x: (x["score"], x["publishTime"]),
+        list(seen_today.values()) + list(carried.values()),
+        key=lambda x: (x.get("score", 0), x.get("publishTime", "")),
         reverse=True,
     )
+    freshness = live_freshness(jobs, today)
+    stale_count, stale_ratio = freshness["stale_count"], freshness["stale_ratio"]
     meta = {
         "date": today,
-        "generated_at": datetime.now(TZ).strftime("%Y-%m-%d %H:%M:%S"),
+        "generated_at": now_txt,
         "source": "智联招聘移动端（太原全量关键词）+ BOSS直聘（公开推荐位 + 浏览器登录态）",
         "home": HOME_ANCHOR,
         "source_counts": {
@@ -640,10 +850,17 @@ def collect() -> tuple[list[dict], dict]:
         "advice_count": sum(1 for j in jobs if j.get("advice")),
         "keywords": [k for k, _ in KEYWORDS],
         "today_count": len(jobs),
-        "new_count": sum(1 for j in jobs if j["first_seen"] == today),
+        "new_count": sum(1 for j in jobs if j.get("first_seen") == today),
         "history_count": len(all_jobs),
         "fetch_errors": len(FETCH_ERRORS),
-        "alerts": build_alerts(len(FETCH_ERRORS)),
+        "stale_count": stale_count,
+        "stale_ratio": stale_ratio,
+        "stale_carried": len(carried),
+        "data_as_of": freshness["data_as_of"],
+        "source_last_seen": freshness["source_last_seen"],
+        "browser_snapshot": browser_state,
+        "collect_alerts": collect_alerts,
+        "alerts": build_alerts(len(FETCH_ERRORS), stale_count, stale_ratio, freshness["data_as_of"], extra=collect_alerts),
     }
     DATA_FILE.write_text(
         json.dumps({"meta": meta, "jobs": list(all_jobs.values())}, ensure_ascii=False, indent=2),
@@ -662,11 +879,38 @@ PORTAL_LINKS = [
 
 def render_html(jobs: list[dict], meta: dict) -> str:
     esc = htmllib.escape
+    # meta 字段一律带默认值，兼容旧数据/仅刷新横幅（apply_alerts）时不完整的 meta
+    date = str(meta.get("date") or "")
+    generated_at = str(meta.get("generated_at") or "")
+    source_txt = str(meta.get("source") or "")
+    home = str(meta.get("home") or HOME_ANCHOR)
+    source_counts = meta.get("source_counts") if isinstance(meta.get("source_counts"), dict) else {}
+    today_count = meta.get("today_count")
+    if today_count is None:
+        today_count = len(jobs)
+    new_count = meta.get("new_count")
+    if new_count is None:
+        new_count = sum(1 for j in jobs if j.get("first_seen") == date)
+    near_count = meta.get("near_count")
+    if near_count is None:
+        near_count = sum(1 for j in jobs if j.get("near"))
+    history_count = meta.get("history_count")
+    if history_count is None:
+        history_count = len(jobs)
     high = [j for j in jobs if j["score"] >= 85]
     sup = [j for j in jobs if j["role"] == "督导/学管"]
     teacher = [j for j in jobs if j["role"] == "英语教师"]
-    new = [j for j in jobs if j["first_seen"] == meta["date"]]
+    new = [j for j in jobs if j["first_seen"] == date]
     top = jobs[:5]
+    data_as_of = str(meta.get("data_as_of") or "")
+    src_last = meta.get("source_last_seen") or {}
+    fresh_txt = ""
+    if data_as_of:
+        fresh_txt = f"　｜　数据截至：{esc(data_as_of)}"
+        if isinstance(src_last, dict) and src_last:
+            fresh_txt += "（" + " · ".join(f"{esc(str(k))} {esc(str(v))}" for k, v in src_last.items()) + "）"
+    stale_total = int(meta.get("stale_count") or 0)
+    stale_kpi = f" · 其中 {stale_total} 个为昨日或更早数据" if stale_total else ""
 
     def card(label, value, sub=""):
         return (
@@ -678,11 +922,12 @@ def render_html(jobs: list[dict], meta: dict) -> str:
     rows = []
     for idx, j in enumerate(jobs, 1):
         cls = "high" if j["score"] >= 85 else ("mid" if j["score"] >= 80 else "low")
-        is_new = j["first_seen"] == meta["date"]
+        is_new = j["first_seen"] == date
         chip = '<span class="chip new">NEW</span>' if is_new else ""
         src = j.get("source") or "智联招聘"
         src_chip = f'<span class="chip src {"boss" if src=="BOSS直聘" else "zhaopin"}">{esc(src)}</span>'
         browser_chip = '<span class="chip browser">浏览器</span>' if j.get("browser") else ""
+        stale_chip = '<span class="chip stale">旧数据</span>' if j.get("stale") else ""
         note_txt = f'<div class="mnote">📝 {esc(j["note"])}</div>' if j.get("note") else ""
         advice = j.get("advice") or "AI建议待生成"
         advice_txt = f'<div class="advice{" pending" if not j.get("advice") else ""}">🤖 {esc(advice)}</div>' 
@@ -712,7 +957,7 @@ def render_html(jobs: list[dict], meta: dict) -> str:
             f'data-source="{esc(src)}" data-near="{1 if j.get("near") else 0}" '
             f'data-search="{esc((j["title"]+" "+j["company"]+" "+j["district"]+" "+" ".join(j["tags"])+" "+str(j.get("note") or "")+" "+str(j.get("advice") or "")).lower())}">'
             f'<td class="num">{idx}</td>'
-            f'<td><div class="title">{esc(j["title"])} {chip} {src_chip} {browser_chip} {unpub_chip}</div>'
+            f'<td><div class="title">{esc(j["title"])} {chip} {src_chip} {browser_chip} {stale_chip} {unpub_chip}</div>'
             f'<div class="meta-line">{esc(j["company"])} · {esc(j["district"])}</div>'
             f'{advice_txt}{note_txt}{commute_txt}{plus}{risk}<div class="tags">{tags}</div></td>'
             f'<td><span class="role {esc("sup" if j["role"]=="督导/学管" else "teacher")}">{esc(j["role"])}</span></td>'
@@ -745,7 +990,7 @@ def render_html(jobs: list[dict], meta: dict) -> str:
     return f"""<!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>太原英语教师·督导学管师 每日职位看板｜{esc(meta['date'])}</title>
+<title>太原英语教师·督导学管师 每日职位看板｜{esc(date)}</title>
 <style>
 :root{{--accent:#0F5C63;--gold:#B48A4A;--dark:#1A2B30;--body:#33454B;--muted:#687B80;--line:#DCE6E7;--tint:#F2F8F7;--bg:#F7F9F9;--warn:#B45309;--warnbg:#FEF3C7}}
 *{{box-sizing:border-box}}body{{margin:0;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--body);font-size:14px;line-height:1.55}}
@@ -794,6 +1039,7 @@ tr:hover td{{background:#FAFDFD}}
 .chip.src{{color:#fff;font-size:9px;padding:1px 5px;border-radius:3px;vertical-align:middle}}
 .chip.src.boss{{background:#00BEBD}}.chip.src.zhaopin{{background:#5B7BA8}}
 .chip.browser{{background:#7C3AED;color:#fff;font-size:9px;padding:1px 5px;border-radius:3px;vertical-align:middle}}
+.chip.stale{{background:#B45309;color:#fff;font-size:9px;padding:1px 5px;border-radius:3px;vertical-align:middle}}
 .mnote{{font-size:11px;color:#6B7E83;margin-top:3px;white-space:pre-wrap}}
 .advice{{font-size:11.5px;color:#1F3A5F;background:#EEF4FB;border-left:3px solid #5B7BA8;padding:4px 7px;margin-top:4px;line-height:1.45}}
 .advice.pending{{color:#8A9499;background:#F5F7F8;border-left-color:#C7D0D3}}
@@ -831,18 +1077,18 @@ footer{{margin-top:24px;color:var(--muted);font-size:11.5px;border-top:1px solid
 </style></head><body><div class="wrap">
 <header><div class="kicker">DAILY JOB BOARD / 太原 · 教育服务方向</div>
 <h1>英语教师 · 英语督导 / 学管师 每日职位看板</h1>
-<div class="sub">生成时间：{esc(meta['generated_at'])}（北京时间）　｜　数据来源：{esc(meta['source'])}　｜　通勤锚点：{esc(meta['home'])}</div>
+<div class="sub">生成时间：{esc(generated_at)}（北京时间）　｜　数据来源：{esc(source_txt)}{fresh_txt}　｜　通勤锚点：{esc(home)}</div>
 <button class="dr-open" onclick="openDrawer()">📄 我的简历（4 版）</button></header>
 {alert_html}
 <div class="kpis">
-{card('今日在招岗位', meta['today_count'], 'BOSS ' + str(meta['source_counts'].get('BOSS直聘',0)) + ' · 智联 ' + str(meta['source_counts'].get('智联招聘',0)))}
-{card('今日新增', meta['new_count'], '首次出现在看板中的职位')}
+{card('今日在招岗位', today_count, 'BOSS ' + str(source_counts.get('BOSS直聘',0)) + ' · 智联 ' + str(source_counts.get('智联招聘',0)) + stale_kpi)}
+{card('今日新增', new_count, '首次出现在看板中的职位')}
 {card('高匹配（≥85分）', len(high), '按证书/经验/职责/通勤匹配')}
-{card('近区通勤友好', meta['near_count'], '万柏林/晋源/小店，距长风住宅小区近')}
+{card('近区通勤友好', near_count, '万柏林/晋源/小店，距长风住宅小区近')}
 {card('督导 / 学管方向', len(sup), '适配度最高，主攻')}
 </div>
 <div class="bar">
-<button class="active" onclick="f('all',this)">全部 {meta['today_count']}</button>
+<button class="active" onclick="f('all',this)">全部 {today_count}</button>
 <button onclick="f('high',this)">高匹配 ≥85</button>
 <button onclick="f('督导/学管',this)">督导/学管</button>
 <button onclick="f('英语教师',this)">英语教师</button>
@@ -857,9 +1103,9 @@ footer{{margin-top:24px;color:var(--muted);font-size:11.5px;border-top:1px solid
 <div class="grid2">
 <div class="box"><h2>今日优先看这 5 个</h2><ul class="top-list">{top_html}</ul></div>
 <div class="box"><h2>其他平台一键补查（需登录）</h2><div class="portals">{portal_html}</div>
-<p><b>数据说明</b>：① 智联招聘——公开移动端太原关键词检索（jl=576），覆盖较全；② BOSS直聘——抓取太原公开城市页的推荐职位（约 3–5 个相关岗位；平台不公开薪资/学历/经验，已明确标注「平台未公开」，具体需点开原链接看），其关键词搜索/职位详情需登录并通过安全验证，未绕过反爬；③ 51job、猎聘——仍需登录，作手动补查入口。④ 浏览器抓取——使用已登录 BOSS 的专用浏览器读取搜索结果页结构化数据（薪资、学历、经验取页面明文，极少数岗位确实面议才显示「面议（详见BOSS）」）；登录失效或遇到验证码会停止并提示重新扫码，不绕过。通勤分以「{esc(meta['home'])}」为锚点，万柏林区同区 +10、晋源/小店 +5、迎泽/杏花岭 +1、尖草坪 -3、远郊 -8。匹配分仅供排序参考，投递前请核实岗位详情与机构资质。</p></div>
+<p><b>数据说明</b>：① 智联招聘——公开移动端太原关键词检索（jl=576），覆盖较全；② BOSS直聘——抓取太原公开城市页的推荐职位（约 3–5 个相关岗位；平台不公开薪资/学历/经验，已明确标注「平台未公开」，具体需点开原链接看），其关键词搜索/职位详情需登录并通过安全验证，未绕过反爬；③ 51job、猎聘——仍需登录，作手动补查入口。④ 浏览器抓取——使用已登录 BOSS 的专用浏览器读取搜索结果页结构化数据（薪资、学历、经验取页面明文，极少数岗位确实面议才显示「面议（详见BOSS）」）；登录失效或遇到验证码会停止并提示重新扫码，不绕过。通勤分以「{esc(home)}」为锚点，万柏林区同区 +10、晋源/小店 +5、迎泽/杏花岭 +1、尖草坪 -3、远郊 -8。匹配分仅供排序参考，投递前请核实岗位详情与机构资质。</p></div>
 </div>
-<footer>太原求职看板 ｜ 匹配依据：初中教师资格证、TEM-4/CET-6、普通话二甲、计算机二级、初中英语1对1教学、英语督导（试听/督查/助教培训/打卡/回访/台账）、朗阁人事专员 ｜ 历史累计收录 {meta['history_count']} 个职位</footer>
+<footer>太原求职看板 ｜ 匹配依据：初中教师资格证、TEM-4/CET-6、普通话二甲、计算机二级、初中英语1对1教学、英语督导（试听/督查/助教培训/打卡/回访/台账）、朗阁人事专员 ｜ 历史累计收录 {history_count} 个职位</footer>
 </div>
 <div class="overlay" id="overlay" onclick="closeDrawer()"></div>
 <aside class="drawer" id="drawer" aria-hidden="true">

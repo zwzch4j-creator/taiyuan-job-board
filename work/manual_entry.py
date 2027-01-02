@@ -154,13 +154,15 @@ def apply_all() -> dict:
     jobs_map = {str(j.get("jobId")): j for j in data.get("jobs", []) if isinstance(j, dict)}
     raw_records = load_manual_raw()
     manual_ids = {str(raw.get("jobId") or jb.manual_job_id(raw)) for raw in raw_records}
-    browser_records = jb.load_browser_raw(today)
+    browser_state, browser_records, browser_scraped_at = jb.load_browser_snapshot(today)
     browser_ids = {str(raw.get("jobId") or jb.manual_job_id(raw)) for raw in browser_records}
-    # 清理已删除/改链接/过期的旧记录
+    # 清理已删除/改链接/过期的旧记录。
+    # 只有“今日有效地抓到了浏览器岗位”（browser_state == "ok"）时，才按今日快照清理已不存在的浏览器岗位；
+    # 快照缺失/过期/为 0 条时不能据此判死，旧浏览器岗位保留并在下方标 stale。
     jobs_map = {
         jid: j for jid, j in jobs_map.items()
         if not (j.get("manual") and jid not in manual_ids)
-        and not (j.get("browser") and jid not in browser_ids)
+        and not (browser_state == "ok" and j.get("browser") and jid not in browser_ids)
     }
     # 浏览器当天抓取的 BOSS 岗位
     for raw in browser_records:
@@ -169,19 +171,52 @@ def apply_all() -> dict:
         if rec:
             rec["browser"] = True
             rec["live"] = True
+            rec.pop("stale", None)
             jobs_map[jid] = rec
+    if browser_state != "ok":
+        # 今日浏览器快照不可用：保留的旧浏览器岗位按原 last_seen 标 stale（超过 STALE_MAX_DAYS 天才下线）
+        for jid, j in jobs_map.items():
+            if not j.get("browser") or j.get("manual") or jid in browser_ids:
+                continue
+            if j.get("live", True) and jb.is_carryable(j, today):
+                j["live"] = True
+                j["stale"] = True
+            elif j.get("live", True):
+                j["live"] = False
+                j.pop("stale", None)
     # 手动录入（优先级最高，覆盖同名 URL 的自动/浏览器记录）
     for raw in raw_records:
         jid = str(raw.get("jobId") or jb.manual_job_id(raw))
         rec = jb.materialize_manual_job(raw, jobs_map.get(jid), today)
         if rec:
             rec["live"] = True
+            rec.pop("stale", None)
             jobs_map[jid] = rec
+    # 过期清理 + 陈旧标记：last_seen 不是今天的在招岗位标 stale（供页面展示，与 stale_count/stale_ratio 口径一致）；
+    # 超过保留窗口（STALE_MAX_DAYS 天）仍未再出现的则不再算在招，防止只跑 apply_all（不跑 collect）时旧数据永久滞留。
+    # 今天刷新过的（今日浏览器快照/手动录入）不受影响。
+    for jid, j in jobs_map.items():
+        if not j.get("live", True):
+            continue
+        if str(j.get("last_seen") or "") == today:
+            j.pop("stale", None)
+        elif jb.is_carryable(j, today):
+            j["stale"] = True
+        else:
+            j["live"] = False
+            j.pop("stale", None)
     all_jobs = list(jobs_map.values())
     live_jobs = [j for j in all_jobs if j.get("live", True)]
     jb.attach_advice(all_jobs)
+    # 不把旧数据伪装成今天：generated_at 保留最近一次真实采集（或今日浏览器快照）的时间，本次重建时间单独记在 rebuilt_at；
+    # 数据实际截至哪天/各来源最后更新见 data_as_of / source_last_seen / stale_ratio（由 apply_freshness_meta 写入）。
+    prev_generated = str(meta.get("generated_at") or "")
+    stamps = [prev_generated] if prev_generated else []
+    if browser_state == "ok" and browser_scraped_at:
+        stamps.append(browser_scraped_at)
     meta["date"] = today
-    meta["generated_at"] = now
+    meta["generated_at"] = max(stamps) if stamps else now
+    meta["rebuilt_at"] = now
     meta.setdefault("source", "智联招聘移动端（太原全量关键词）+ BOSS直聘（公开推荐位 + 浏览器登录态）")
     meta["home"] = jb.HOME_ANCHOR
     meta.setdefault("keywords", [k for k, _ in jb.KEYWORDS])
@@ -196,9 +231,17 @@ def apply_all() -> dict:
     meta["manual_count"] = sum(1 for j in live_jobs if j.get("manual"))
     meta["browser_count"] = sum(1 for j in live_jobs if j.get("browser"))
     meta["advice_count"] = sum(1 for j in live_jobs if j.get("advice"))
+    meta["browser_snapshot"] = browser_state
     if meta["browser_count"]:
         meta["source"] = "智联招聘移动端（太原全量关键词）+ BOSS直聘（公开推荐位 + 浏览器登录态）"
-    meta["alerts"] = jb.build_alerts(int(meta.get("fetch_errors") or 0))
+    freshness = jb.apply_freshness_meta(meta, live_jobs, today)
+    meta["alerts"] = jb.build_alerts(
+        int(meta.get("fetch_errors") or 0),
+        freshness["stale_count"],
+        freshness["stale_ratio"],
+        freshness["data_as_of"],
+        extra=meta.get("collect_alerts"),
+    )
     sorted_live = sorted(live_jobs, key=lambda x: (x.get("score", 0), x.get("publishTime", "")), reverse=True)
     DATA_FILE.write_text(json.dumps({"meta": meta, "jobs": all_jobs}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     jb.BOARD_FILE.write_text(jb.render_html(sorted_live, meta), encoding="utf-8")
@@ -218,8 +261,16 @@ def apply_alerts() -> dict:
     meta = dict(data.get("meta") or {})
     all_jobs = list(data.get("jobs") or [])
     live_jobs = [j for j in all_jobs if j.get("live", True)]
-    meta["alerts"] = jb.build_alerts(int(meta.get("fetch_errors") or 0))
-    meta["generated_at"] = now_str()
+    # 新鲜度按真实“今天”重算，告警随数据变旧而出现；generated_at 保留最近一次真实采集时间，不再改写成刷新时刻
+    freshness = jb.apply_freshness_meta(meta, live_jobs, today_str())
+    meta["alerts"] = jb.build_alerts(
+        int(meta.get("fetch_errors") or 0),
+        freshness["stale_count"],
+        freshness["stale_ratio"],
+        freshness["data_as_of"],
+        extra=meta.get("collect_alerts"),
+    )
+    meta["alerts_refreshed_at"] = now_str()
     data["meta"] = meta
     DATA_FILE.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     sorted_live = sorted(live_jobs, key=lambda x: (x.get("score", 0), x.get("publishTime", "")), reverse=True)

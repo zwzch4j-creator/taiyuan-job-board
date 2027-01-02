@@ -2,11 +2,13 @@
 """Build a BOSS直聘-style mobile job board with a resume drawer and PWA support."""
 from __future__ import annotations
 
+import hashlib
 import html as htmllib
 import json
 import os
 import re
 from collections import Counter
+from datetime import date
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -128,6 +130,23 @@ def parse_salary_monthly(salary: str) -> int | None:
     return int(round(mid))
 
 
+def is_hourly_daily(salary: str) -> bool:
+    """时薪/日薪岗位：薪资排序时整体置底（不与月薪混排）。"""
+    t = re.sub(r"\s+", "", str(salary or ""))
+    if not t or "面议" in t or "未公开" in t:
+        return False
+    return bool(re.search(r"元?/(时|小时|天)", t))
+
+
+def salary_group(salary: str) -> int:
+    """薪资排序分组：0=月薪/年薪，1=面议/未公开，2=时薪/日薪（置底）。"""
+    if is_hourly_daily(salary):
+        return 2
+    if parse_salary_monthly(salary) is None:
+        return 1
+    return 0
+
+
 def commute_rank(job: dict) -> int:
     """通勤排序权重：越近越大；无法判断为 0（排序时置后）。"""
     c = str(job.get("commute") or "")
@@ -149,6 +168,34 @@ def publish_rank(value) -> int:
     if len(digits) < 8:
         return 0
     return int(digits.ljust(14, "0"))
+
+
+def rel_publish(pub: str, today: str) -> str:
+    """发布日期显示为相对时间：今天 / 昨天 / N 天前；超过 30 天回退为 M-D。"""
+    d = (pub or "")[:10]
+    if not d:
+        return ""
+    try:
+        dd = date.fromisoformat(d)
+        td = date.fromisoformat((today or "")[:10])
+    except ValueError:
+        return f"发布 {d}"
+    diff = (td - dd).days
+    if diff <= 0:
+        return "今天发布"
+    if diff == 1:
+        return "昨天发布"
+    if diff < 30:
+        return f"{diff} 天前发布"
+    return f"发布 {dd.month}-{dd.day}" if dd.year == td.year else f"发布 {d}"
+
+
+def file_ver(path: Path) -> str:
+    """静态文件短版本（md5 前 8 位），用于简历 PDF 链接 ?v=，避免 SW 命中旧缓存。"""
+    try:
+        return hashlib.md5(path.read_bytes()).hexdigest()[:8]
+    except OSError:
+        return ""
 
 
 def advice_block(job: dict, esc) -> str:
@@ -249,8 +296,11 @@ def build():
         pill_src = f'<span class="pill {"boss" if src=="BOSS直聘" else "zl"}">{esc(src)}</span>'
         browser_pill = '<span class="pill browser">浏览器</span>' if j.get("browser") else ""
         tags = "".join(f'<span class="t">{esc(t)}</span>' for t in (j.get("tags") or [])[:5])
-        pub = (j.get("publishTime") or "")[:10]
-        pub_txt = f"发布 {pub}" if pub else "发布日期未提供"
+        pub_full = (j.get("publishTime") or "").strip()
+        pub_html = (
+            f'<span class="pub" title="{esc(pub_full)}">{esc(rel_publish(pub_full, meta.get("date") or ""))}</span>'
+            if pub_full else "发布日期未提供"
+        )
         unpub = _info_unpublished(j)
         sal_txt = "薪资未公开" if unpub else (j.get("salary") or "面议")
         unpub_pill = '<span class="pill unpub">平台未公开</span>' if unpub else ""
@@ -264,22 +314,25 @@ def build():
         blob = " ".join([j.get("title", ""), j.get("company", ""), j.get("district", ""),
                          " ".join(j.get("tags") or []), note, advice]).lower()
         jid = esc(str(j.get("jobId") or ""))
+        title_txt = j.get("title") or ""
+        company_txt = j.get("company") or ""
         req_txt = "学历/经验未公开" if unpub else (" / ".join(x for x in ((j.get("education") or "").strip(), (j.get("experience") or "").strip()) if x) or "要求详见原职位")
         sal_num = parse_salary_monthly(sal_txt)
         cards.append(
-            f'<article class="card" data-id="{jid}" data-role="{esc(j.get("role") or "")}" data-high="{1 if j["score"]>=85 else 0}" '
+            f'<article class="card" data-id="{jid}" data-title="{esc(title_txt)}" data-company="{esc(company_txt)}" data-url="{url}" '
+            f'data-role="{esc(j.get("role") or "")}" data-high="{1 if j["score"]>=85 else 0}" '
             f'data-new="{1 if is_new else 0}" data-near="{1 if j.get("near") else 0}" '
             f'data-source="{esc(src)}" data-s="{esc(blob)}" '
-            f'data-score="{j["score"]}" data-sal="{-1 if sal_num is None else sal_num}" '
+            f'data-score="{j["score"]}" data-sal="{-1 if sal_num is None else sal_num}" data-salg="{salary_group(sal_txt)}" '
             f'data-pub="{publish_rank(j.get("publishTime"))}" data-cm="{commute_rank(j)}" data-ord="{order}">'
-            f'<div class="card-top"><div class="ttl">{esc(j.get("title") or "")}'
+            f'<div class="card-top"><div class="ttl">{esc(title_txt)}'
             + ('<span class="new">NEW</span>' if is_new else '')
             + f'<span class="st-badge" data-st></span></div><div class="sc {cls}">{j["score"]}<small>分</small></div></div>'
             f'<div class="sal-row"><span class="sal{" unpub" if unpub else ""}">{esc(sal_txt)}</span>'
             f'<span class="pill role">{esc(j.get("role") or "")}</span>{pill_src}{browser_pill}{unpub_pill}'
             f'<span class="pill resume">投 {esc(j.get("resume") or "")}版</span></div>'
-            f'<div class="co">{esc(j.get("company") or "")}<span class="dot">·</span>{esc(j.get("district") or "")} {commute_txt}</div>'
-            f'<div class="req">{esc(req_txt)}　·　{esc(pub_txt)}</div>'
+            f'<div class="co">{esc(company_txt)}<span class="dot">·</span>{esc(j.get("district") or "")} {commute_txt}</div>'
+            f'<div class="req">{esc(req_txt)}　·　{pub_html}</div>'
             f'{advice_txt}{note_txt}'
             + (f'<div class="tags">{tags}</div>' if tags else "")
             + (f'<a class="go" href="{url}" data-src="{esc(src)}" target="_blank" rel="noopener">查看原职位 <span>↗</span></a>' if url else "")
@@ -288,18 +341,23 @@ def build():
             + "</article>"
         )
 
+    res_href = {}
+    for _, _, slug in RESUMES + [HANDBOOK]:
+        ver = file_ver(OUT / "resumes" / f"{slug}.pdf")
+        res_href[slug] = f"resumes/{slug}.pdf" + (f"?v={ver}" if ver else "")
+
     drawer_items = "".join(
         f'<div class="dr-item"><div class="dr-ico">{"📄" if i==0 else "📑" if i==1 else "🗂" if i==2 else "🛒"}</div>'
         f'<div class="dr-main"><div class="dr-name">{esc(name)}</div><div class="dr-desc">{esc(desc)}</div>'
-        f'<div class="dr-btns"><a href="resumes/{slug}.pdf" target="_blank" rel="noopener">在线预览</a>'
-        f'<a class="ghost" href="resumes/{slug}.pdf" download="张小林-{esc(name)}-简历.pdf">立即下载</a></div></div></div>'
+        f'<div class="dr-btns"><a href="{res_href[slug]}" target="_blank" rel="noopener">在线预览</a>'
+        f'<a class="ghost" href="{res_href[slug]}" download="张小林-{esc(name)}-简历.pdf">立即下载</a></div></div></div>'
         for i, (name, desc, slug) in enumerate(RESUMES)
     )
     drawer_items += (
         f'<div class="dr-item"><div class="dr-ico">📘</div><div class="dr-main">'
         f'<div class="dr-name">{esc(HANDBOOK[0])}</div><div class="dr-desc">{esc(HANDBOOK[1])}</div>'
-        f'<div class="dr-btns"><a href="resumes/{HANDBOOK[2]}.pdf" target="_blank" rel="noopener">在线预览</a>'
-        f'<a class="ghost" href="resumes/{HANDBOOK[2]}.pdf" download="张小林-{esc(HANDBOOK[0])}.pdf">立即下载</a></div></div></div>'
+        f'<div class="dr-btns"><a href="{res_href[HANDBOOK[2]]}" target="_blank" rel="noopener">在线预览</a>'
+        f'<a class="ghost" href="{res_href[HANDBOOK[2]]}" download="张小林-{esc(HANDBOOK[0])}.pdf">立即下载</a></div></div></div>'
     )
 
     greet_json = json.dumps(greet_map, ensure_ascii=False).replace("</", "<\\/")
@@ -345,10 +403,15 @@ def build():
   function activeCount(){ var n=0; Object.keys(APPLY).forEach(function(k){ var r=APPLY[k]; if (r && ST[r.status] && !r.deleted) n++; }); return n; }
   function fmtTime(ms){ var d=new Date(ms); var p=function(n){return String(n).padStart(2,'0');}; return p(d.getHours())+':'+p(d.getMinutes()); }
   function setStatus(text, cls){ var el=$('cloudStatus'); if(!el) return; el.textContent=text; el.className='cloud-status'+(cls?' '+cls:''); }
-  function renderCloud(){
+  function renderCloud(keepStatus){
     var btn=$('cloudBtn'); if(!btn) return;
-    if(!auth || !auth.token){ setStatus('☁ 未登录 · 记录仅保存在本机',''); btn.textContent='登录同步'; btn.setAttribute('data-act','login'); return; }
+    if(!auth || !auth.token){
+      btn.textContent='登录同步'; btn.setAttribute('data-act','login');
+      if(!keepStatus) setStatus('☁ 未登录 · 记录仅保存在本机','');
+      return;
+    }
     btn.textContent='退出'; btn.setAttribute('data-act','logout');
+    if(keepStatus) return;
     if(busy) setStatus('☁ 同步中…','');
     else if(lastSync) setStatus('☁ '+auth.email+' · 已同步 '+fmtTime(lastSync),'ok');
     else setStatus('☁ '+auth.email+' · 点击立即同步','');
@@ -360,7 +423,11 @@ def build():
       if(!r || typeof r!=='object'){ delete APPLY[k]; changed=true; return; }
       if(!r.u){
         var t=0;
-        if(r.at){ var p=String(r.at).split('-'); if(p.length===2){ var d=new Date(new Date().getFullYear()+'-'+p[0]+'-'+p[1]); t=d.getTime(); } }
+        if(r.at){
+          var p=String(r.at).split('-');
+          if(p.length===3){ var d3=new Date(+p[0],+p[1]-1,+p[2]); t=d3.getTime(); }
+          else if(p.length===2){ var d2=new Date(new Date().getFullYear()+'-'+p[0]+'-'+p[1]); t=d2.getTime(); }
+        }
         r.u=(t>0 && t<=now)?t:now; changed=true;
       }
       if(r.deleted){ r.status=''; }
@@ -390,28 +457,36 @@ def build():
     (records||[]).forEach(function(r){
       var local=APPLY[r.jobId], u=Number(r.updated)||0;
       if(!local || u>(Number(local.u)||0)){
-        APPLY[r.jobId]={status:r.status||'',at:r.at||'',note:r.note||'',u:u,deleted:r.deleted?1:0};
+        var merged={status:r.status||'',at:r.at||'',note:r.note||'',u:u,deleted:r.deleted?1:0};
+        // 快照仅存本机：服务端记录更新时保留本地已有的 t/c/u2/src
+        if(local){ ['t','c','u2','src'].forEach(function(k){ if(local[k]) merged[k]=local[k]; }); }
+        APPLY[r.jobId]=merged;
         changed=true;
       }
     });
-    if(changed){ saveApply(); applyState(); render(); }
+    // 静默落盘：合并结果不再触发 cloudOnChange，避免二次同步循环
+    if(changed){ saveApply(true); applyState(); render(); }
   }
   async function syncNow(manual){
     if(!API){ if(manual) toast('云端同步尚未配置'); return; }
     if(!auth || !auth.token){ if(manual) openAuth(); return; }
     if(busy){ queued=true; return; }
     busy=true; renderCloud();
+    var ok=false;
     try{
       var data=await api('/api/sync',{body:{records:payload()}});
       mergeFromServer(data.records||[]);
       lastSync=Date.now();
+      ok=true;
       if(manual) toast('云端同步完成，共 '+activeCount()+' 条投递记录');
     }catch(err){
+      ok=false;
       if(err.status===401){ auth=null; saveAuth(); lastSync=0; setStatus('⚠ 登录已过期，请重新登录','err'); if(manual) openAuth(); }
       else setStatus('⚠ 同步失败：'+(err.message||'网络异常')+'，点此重试','err');
     }finally{
-      busy=false; renderCloud();
-      if(auth && lastSync) setStatus('☁ '+auth.email+' · 已同步 '+fmtTime(lastSync),'ok');
+      busy=false;
+      // 成功才写“已同步”状态；失败/过期保持错误提示，仅校正按钮文案
+      renderCloud(!ok);
       if(queued){ queued=false; syncNow(false); }
     }
   }
@@ -457,7 +532,7 @@ def build():
   };
   window.cloudBtnTap=function(){ if($('cloudBtn').getAttribute('data-act')==='logout') logoutCloud(); else openAuth(); };
   if(!API){ var row=$('cloudRow'); if(row) row.style.display='none'; return; }
-  if(normalizeLocal()) saveApply();
+  if(normalizeLocal()) saveApply(true);
   renderCloud();
   if(auth && auth.token) syncNow(false);
   document.addEventListener('visibilitychange',function(){ if(!document.hidden && auth && auth.token) syncNow(false); });
@@ -547,9 +622,9 @@ input#q:focus{border-color:rgba(15,181,178,.55);box-shadow:0 0 0 3px rgba(15,181
 .commute{color:#088F8E;font-weight:600}
 .req{font-size:11.5px;color:var(--muted);margin-top:3px}
 .mnote{font-size:11.5px;color:#6B7E83;margin-top:7px;background:rgba(120,128,140,.06);padding:5px 8px;border-radius:8px;white-space:pre-wrap}
-.adv{margin-top:10px;background:linear-gradient(180deg,rgba(241,247,255,.95),rgba(233,243,255,.92));border:1px solid rgba(0,122,255,.07);border-radius:14px;padding:9px 10px 8px}
+.adv{margin-top:10px;background:linear-gradient(180deg,rgba(241,247,255,.95),rgba(233,243,255,.92));border:1px solid rgba(0,122,255,.07);border-radius:14px;padding:6px 10px 6px}
 .adv.pending{background:rgba(120,128,140,.08);border-color:transparent}
-.adv-head{display:flex;align-items:center;gap:6px;cursor:pointer;min-height:26px;-webkit-tap-highlight-color:transparent}
+.adv-head{display:flex;align-items:center;gap:6px;cursor:pointer;min-height:36px;padding:3px 0;-webkit-tap-highlight-color:transparent}
 .concl{flex:0 0 auto;font-size:11px;font-weight:800;line-height:1.2;padding:4px 8px;border-radius:999px;color:#fff;background:#0B9E9B;letter-spacing:.1px;white-space:nowrap}
 .concl.try{background:#2F7CF6}.concl.careful{background:#E88A0C}.concl.gray{background:#98A1AE}
 .rtags{display:flex;align-items:center;gap:4px;flex:1;min-width:0;overflow:hidden}
@@ -634,6 +709,538 @@ footer{padding:0 16px calc(20px + env(safe-area-inset-bottom));font-size:10.5px;
  .kl{font-size:9px}
  .c{padding:6px 11px;font-size:12px}
 }
+"""
+    apply_css = """/* ===== 我的投递面板 / 结果计数 / KPI 联动 / 相对发布 ===== */
+.pub{font-variant-numeric:tabular-nums}
+.kpis .k{font:inherit;color:inherit;cursor:pointer;display:block;width:100%;-webkit-appearance:none;appearance:none;transition:transform .12s ease,box-shadow .15s ease}
+.kpis .k:active{transform:scale(.96)}
+.kpis .k.on{box-shadow:0 0 0 2px rgba(15,181,178,.42),var(--shadow)}
+.fn-title{gap:6px;align-items:center}
+.fn-title .fn-h{flex:0 0 auto;font-size:13.5px;font-weight:700;letter-spacing:-.2px;color:var(--ink)}
+.fn-title .fn-tip{flex:1;min-width:0;font-size:10.5px;font-weight:400;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fn-more{flex:0 0 auto;border:1px solid rgba(15,181,178,.25);background:rgba(15,181,178,.1);color:#078A88;border-radius:999px;padding:6px 11px;min-height:34px;font-size:12px;font-weight:700;white-space:nowrap;cursor:pointer;line-height:1.2;font-family:inherit;transition:transform .15s ease,background .15s ease}
+.fn-more:active{transform:scale(.96);background:rgba(15,181,178,.18)}
+.resbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:7px;min-height:18px}
+.res-count{font-size:10.5px;color:var(--muted);font-weight:600;letter-spacing:.1px;font-variant-numeric:tabular-nums}
+.res-clear{border:0;background:rgba(15,181,178,.1);color:#078A88;font-size:11px;font-weight:700;padding:6px 11px;border-radius:999px;min-height:30px;cursor:pointer;white-space:nowrap;font-family:inherit}
+.res-clear:active{transform:scale(.96)}
+.empty .empty-clear{margin-top:10px;border:1px solid rgba(15,181,178,.35);background:rgba(15,181,178,.08);color:#078A88;border-radius:999px;padding:9px 18px;font-size:12.5px;font-weight:700;min-height:38px;cursor:pointer;font-family:inherit}
+.empty .empty-clear:active{transform:scale(.96)}
+.sh-hint{font-size:11px;color:#B45309;margin:-6px 0 8px;line-height:1.45}
+.sh-hint:empty{display:none}
+.ap-mask{z-index:24}
+.ap-drawer{z-index:25;width:92%;max-width:420px;border-radius:26px 0 0 26px}
+.ap-head{border-radius:26px 0 0 0}
+.ap-head h2{font-size:21px}
+.ap-head p{font-size:11.5px}
+.ap-body{padding:12px 12px 8px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.ap-foot{border-radius:0 0 0 26px;line-height:1.55}
+.ap-item{background:rgba(255,255,255,.92);border:1px solid rgba(255,255,255,.96);border-radius:18px;padding:12px 12px 11px;margin-bottom:10px;box-shadow:0 1px 2px rgba(16,24,40,.03),0 6px 18px rgba(16,24,40,.05)}
+.ap-item:last-child{margin-bottom:0}
+.ap-top{display:flex;align-items:flex-start;gap:8px}
+.ap-ttl{flex:1;min-width:0;font-size:14px;font-weight:700;color:var(--ink);line-height:1.4;letter-spacing:-.15px;word-break:break-word}
+.ap-badge{flex:0 0 auto;border-radius:999px;padding:3px 9px;font-size:10.5px;font-weight:700;white-space:nowrap;line-height:1.3}
+.ap-co{font-size:11.5px;color:#4A5563;margin-top:4px;line-height:1.45;word-break:break-word}
+.ap-meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 9px;margin-top:6px;font-size:11px;color:var(--muted)}
+.ap-due{color:#B45309;background:rgba(255,159,10,.15);border:1px solid rgba(255,159,10,.22);padding:1px 7px;border-radius:999px;font-weight:700;white-space:nowrap}
+.ap-note{font-size:11.5px;color:#6B7E83;margin-top:6px;background:rgba(120,128,140,.07);padding:5px 8px;border-radius:8px;white-space:pre-wrap;word-break:break-word}
+.ap-btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:10px}
+.ap-btn{display:flex;align-items:center;justify-content:center;min-height:38px;padding:6px 4px;border-radius:11px;border:1px solid rgba(15,181,178,.25);background:rgba(255,255,255,.82);color:#087F7E;font-size:12px;font-weight:700;text-decoration:none;cursor:pointer;text-align:center;line-height:1.25;font-family:inherit;transition:transform .15s ease,background .15s ease}
+.ap-btn:active{transform:scale(.97);background:rgba(15,181,178,.08)}
+.ap-btn.link{background:linear-gradient(180deg,#1AC4C0,#05A8A6);color:#fff;border-color:transparent;box-shadow:0 4px 10px rgba(5,168,166,.2)}
+.ap-btn.danger{color:#C2410C;border-color:rgba(234,88,12,.22)}
+.ap-btn.dis{color:#98A1AE;border-color:rgba(15,23,42,.07);background:rgba(120,128,140,.06);pointer-events:none}
+.ap-empty{padding:38px 16px;text-align:center;color:var(--muted);font-size:12.5px;line-height:1.8}
+@media(max-width:340px){
+ .ap-btn{font-size:11.5px}
+ .fn-more{padding:5px 9px;font-size:11.5px;min-height:32px}
+}
+"""
+    main_js = r"""const GREET=__GREET__;
+const KEY='ty_apply_v1';
+let APPLY={};
+try{APPLY=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){APPLY={};}
+function saveApply(silent){try{localStorage.setItem(KEY,JSON.stringify(APPLY));}catch(e){}if(!silent&&typeof cloudOnChange==='function')cloudOnChange();}
+const ST={applied:{t:'已投递',c:'st-applied'},talked:{t:'已沟通',c:'st-talked'},interview:{t:'面试中',c:'st-interview'},closed:{t:'不合适',c:'st-closed'}};
+function hasApply(id){const r=APPLY[id];return !!(r&&ST[r.status]&&!r.deleted);}
+let curId=null;
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2200);}
+function pad2(n){return String(n).padStart(2,'0');}
+function ymd(d){return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());}
+function cardOf(id){return document.querySelector('.card[data-id="'+String(id).replace(/["\\]/g,'\\$&')+'"]');}
+/* ---- 投递日期：新格式存 YYYY-MM-DD，展示 M-D；兼容旧格式 M-D ---- */
+function parseAt(at){
+ const s=String(at||'').trim();if(!s)return null;
+ let m=/^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(s);
+ if(m)return new Date(+m[1],+m[2]-1,+m[3]);
+ m=/^(\d{1,2})-(\d{1,2})$/.exec(s);
+ if(m){const now=new Date();let d=new Date(now.getFullYear(),+m[1]-1,+m[2]);if(d-now>172800000)d=new Date(now.getFullYear()-1,+m[1]-1,+m[2]);return d;}
+ return null;
+}
+function shortAt(at){
+ const s=String(at||'').trim();
+ let m=/^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(s);if(m)return (+m[2])+'-'+(+m[3]);
+ m=/^(\d{1,2})-(\d{1,2})$/.exec(s);if(m)return (+m[1])+'-'+(+m[2]);
+ return s;
+}
+function daysSince(at){
+ const d=parseAt(at);if(!d)return null;
+ const now=new Date();const t0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+ return Math.max(0,Math.round((t0-d)/86400000));
+}
+function jobSnap(id){
+ const c=cardOf(id),old=APPLY[id]||{},snap={t:'',c:'',u2:'',src:''};
+ if(c){snap.t=c.dataset.title||'';snap.c=c.dataset.company||'';snap.u2=c.dataset.url||'';snap.src=c.dataset.source||'';}
+ ['t','c','u2','src'].forEach(k=>{if(!snap[k]&&old[k])snap[k]=old[k];});
+ if(!snap.t&&GREET[id]){const m=/「([^」]+)」/.exec(GREET[id]);if(m)snap.t=m[1];}
+ return snap;
+}
+function applyState(){
+ let markedOnPage=0,applied=0,talked=0,interview=0;
+ Object.keys(APPLY).forEach(k=>{const r=APPLY[k];if(r&&ST[r.status]&&!r.deleted){applied++;if(r.status==='talked'||r.status==='interview')talked++;if(r.status==='interview')interview++;}});
+ document.querySelectorAll('.card').forEach(c=>{
+  const id=c.dataset.id,rec=hasApply(id)?APPLY[id]:null,badge=c.querySelector('.st-badge'),btn=c.querySelector('.act-btn.mark');
+  if(rec){
+   badge.textContent=ST[rec.status].t+(rec.at?' '+shortAt(rec.at):'');badge.className='st-badge on '+ST[rec.status].c;
+   c.classList.add('done');btn.classList.add('marked');btn.textContent='✓ '+ST[rec.status].t;
+   markedOnPage++;
+  }else{
+   badge.className='st-badge';badge.textContent='';c.classList.remove('done');btn.classList.remove('marked');btn.textContent='📌 标记投递';
+  }
+ });
+ const total=document.querySelectorAll('.card').length;
+ document.getElementById('fnApplied').textContent=applied;
+ document.getElementById('fnTalked').textContent=talked;
+ document.getElementById('fnInterview').textContent=interview;
+ document.getElementById('fnRate').textContent=applied?Math.round(talked/applied*100)+'%':'–';
+ document.getElementById('cntAll').textContent=total-markedOnPage;
+ document.getElementById('cntDone').textContent=markedOnPage;
+ document.getElementById('cntTodo').textContent=total-markedOnPage;
+ if(typeof renderApplyList==='function'&&typeof applyPanelOpen==='function'&&applyPanelOpen())renderApplyList();
+}
+function sheetTitle(id){
+ const c=cardOf(id);
+ let t=(c&&c.dataset.title)||'';
+ if(!t){const r=APPLY[id];if(r&&r.t)t=r.t;}
+ if(!t&&GREET[id]){const m=/「([^」]+)」/.exec(GREET[id]);if(m)t=m[1];}
+ return t||'岗位信息未缓存';
+}
+function openSheet(id){
+ curId=id;
+ const c=cardOf(id);
+ document.getElementById('shJob').textContent=sheetTitle(id);
+ const hint=document.getElementById('shHint');
+ if(hint)hint.textContent=c?'':'该岗位不在今日在招列表，仅显示本机记录；仍可改状态或取消标记。';
+ const rec=APPLY[id]||{};
+ document.getElementById('shNote').value=rec.note||'';
+ document.querySelectorAll('.sh-opt[data-opt]').forEach(b=>b.classList.toggle('cur',b.dataset.opt===rec.status&&!rec.deleted));
+ const sh=document.getElementById('sheet');sh.classList.add('show');sh.setAttribute('aria-hidden','false');
+ document.getElementById('overlay').classList.add('show');document.body.style.overflow='hidden';
+}
+function closeSheet(){
+ const sh=document.getElementById('sheet');sh.classList.remove('show');sh.setAttribute('aria-hidden','true');
+ if(!document.getElementById('drawer').classList.contains('show')){
+  document.getElementById('overlay').classList.remove('show');
+  if(!(typeof applyPanelOpen==='function'&&applyPanelOpen()))document.body.style.overflow='';
+ }
+ curId=null;
+}
+function setSt(st){
+ if(!curId)return;
+ const note=document.getElementById('shNote').value.trim();
+ const old=APPLY[curId]||{};
+ const snap=jobSnap(curId);
+ const now=Date.now();
+ const had=!!(old.status&&ST[old.status]&&old.at);
+ const at=had?old.at:ymd(new Date());   // 首次标记才写 at，之后改状态保留原投递日期
+ const rec=Object.assign({},old,snap,{status:st,at:at,note:note,u:now,upd:now,deleted:0});
+ APPLY[curId]=rec;
+ saveApply();applyState();render();closeSheet();
+ toast((old.status&&ST[old.status]?'已更新为「':'已标记为「')+ST[st].t+'」');
+}
+function clearSt(){
+ if(!curId)return;
+ const old=APPLY[curId]||{};
+ const keep={};['t','c','u2','src'].forEach(k=>{if(old[k])keep[k]=old[k];});
+ APPLY[curId]=Object.assign(keep,{status:'',at:'',note:'',u:Date.now(),upd:Date.now(),deleted:1});
+ saveApply();applyState();render();closeSheet();toast('已取消标记');
+}
+function copyText(text,okMsg){
+ const done=()=>{if(okMsg)toast(okMsg);};
+ if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(text).then(done,()=>fallbackCopy(text,done));}
+ else fallbackCopy(text,done);
+}
+function copyGreet(id){
+ const text=GREET[id]||'';
+ if(!text){toast('该岗位暂无打招呼语');return;}
+ copyText(text,'已复制，去 BOSS / 智联粘贴发送');
+}
+function fallbackCopy(text,cb){
+ const ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';
+ document.body.appendChild(ta);ta.select();try{document.execCommand('copy');cb();}catch(e){toast('复制失败，请长按手动复制');}
+ document.body.removeChild(ta);
+}
+const IS_ANDROID=/Android/i.test(navigator.userAgent);
+const IS_IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const IS_MOBILE=IS_ANDROID||IS_IOS||/Mobile/i.test(navigator.userAgent);
+const IN_WECHAT=/MicroMessenger/i.test(navigator.userAgent);
+function isStandaloneMode(){try{return window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;}catch(e){return false;}}
+let openGuideUrl='';
+function closeOpenGuide(){document.getElementById('openGuide').classList.remove('show');}
+function copyOpenUrl(){
+ if(!openGuideUrl)return;
+ const done=()=>toast('已复制岗位链接，请到手机浏览器粘贴打开');
+ if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(openGuideUrl).then(done,()=>fallbackCopy(openGuideUrl,done));}
+ else fallbackCopy(openGuideUrl,done);
+}
+function buildAppLink(src,href){
+ let u;try{u=new URL(href,location.href);}catch(e){return '';}
+ if(u.protocol!=='https:')return '';
+ const host=u.hostname.toLowerCase();
+ if(src==='BOSS直聘'){
+  if((host!=='zhipin.com'&&!host.endsWith('.zhipin.com'))||!u.pathname.startsWith('/job_detail/'))return '';
+  const page=u.href;
+  if(IS_ANDROID)return 'intent://bosszhipin.app/openwith?type=newwebview&fullScreen=1&url='+encodeURIComponent(page)+'#Intent;scheme=bosszp;package=com.hpbr.bosszhipin;S.browser_fallback_url='+encodeURIComponent(page)+';end';
+  return 'bosszp://bosszhipin.app/openwith?type=newwebview&fullScreen=1&url='+encodeURIComponent(page);
+ }
+ if(src==='智联招聘'){
+  if(host!=='zhaopin.com'&&!host.endsWith('.zhaopin.com'))return '';
+  const parts=u.pathname.split('/');
+  const file=(parts[1]==='jobdetail'||parts[1]==='jobs')?parts[2]:'';
+  if(!file.endsWith('.htm'))return '';
+  const number=file.slice(0,-4);
+  if(!number||!/^[A-Za-z0-9]+$/.test(number))return '';
+  const applink='/position/native/positiondetail?number='+number;
+  if(IS_ANDROID)return 'intent://app-cfg.zhaopin.com?applink='+encodeURIComponent(applink)+'#Intent;scheme=zpm;package=com.zhaopin.social;S.browser_fallback_url='+encodeURIComponent(u.href)+';end';
+  return 'zpm://app-cfg.zhaopin.com?applink='+encodeURIComponent(applink);
+ }
+ return '';
+}
+function openExtLink(href,src){
+ if(!href)return;
+ if(IN_WECHAT){
+  openGuideUrl=href;
+  document.getElementById('guideWeb').href=href;
+  document.getElementById('openGuide').classList.add('show');
+  return;
+ }
+ const deep=buildAppLink(src||'',href);
+ if(!deep){
+  // 无法深链（桌面 / 非 BOSS 智联 / 链接未匹配）：独立 PWA 模式下用新窗口打开，避免当前窗口被带走回不来
+  if(isStandaloneMode()){window.open(href,'_blank','noopener');}
+  else window.location.href=href;
+  return;
+ }
+ let done=false,timer=0;
+ function cleanup(){done=true;clearTimeout(timer);document.removeEventListener('visibilitychange',onHide);window.removeEventListener('pagehide',onHide);}
+ function onHide(){if(document.hidden||document.visibilityState==='hidden')cleanup();}
+ document.addEventListener('visibilitychange',onHide);
+ window.addEventListener('pagehide',onHide);
+ timer=setTimeout(function(){
+  if(done||document.hidden)return;
+  cleanup();
+  window.location.href=href;
+ },1800);
+ try{window.location.href=deep;}catch(err){cleanup();window.location.href=href;}
+}
+function openJobApp(e){
+ const t=e.target;
+ if(!t||!t.closest)return;
+ const a=t.closest('a.go, a.ap-link');
+ if(!a||!IS_MOBILE)return;
+ e.preventDefault();
+ openExtLink(a.href,a.dataset.src||'');
+}
+document.addEventListener('click',openJobApp);
+function exportApply(){
+ const clean={};Object.keys(APPLY).forEach(k=>{const r=APPLY[k];if(r&&ST[r.status]&&!r.deleted)clean[k]=r;});
+ const data=JSON.stringify({version:1,exported_at:new Date().toISOString(),records:clean},null,2);
+ const blob=new Blob([data],{type:'application/json'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+ const d=new Date();a.download='投递记录-'+d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'.json';
+ document.body.appendChild(a);a.click();document.body.removeChild(a);toast('已导出备份文件');
+}
+function importApply(input){
+ const f=input.files&&input.files[0];if(!f)return;
+ const r=new FileReader();
+ r.onload=()=>{
+  try{
+   const obj=JSON.parse(r.result);const recs=obj.records||obj;
+   let n=0;
+   Object.keys(recs).forEach(k=>{if(recs[k]&&ST[recs[k].status]){APPLY[k]=Object.assign({},recs[k],{u:recs[k].u||Date.now(),deleted:0});n++;}});
+   saveApply();applyState();render();toast('已导入 '+n+' 条投递记录');
+  }catch(e){toast('备份文件格式不对');}
+  input.value='';
+ };
+ r.readAsText(f);
+}
+const FKEY='ty_filter_v1';
+const FILTER={chips:new Set(),sort:'score',dir:-1};
+let qTimer=0,qComposing=false;
+function loadFilter(){
+ try{
+  const o=JSON.parse(localStorage.getItem(FKEY)||'null');if(!o||typeof o!=='object')return;
+  const valid={};document.querySelectorAll('.chips .c[data-key]').forEach(b=>{valid[b.dataset.key]=1;});
+  if(Array.isArray(o.chips))o.chips.forEach(k=>{if(valid[k])FILTER.chips.add(k);});
+  if(['score','salary','pub','commute'].indexOf(o.sort)>=0){FILTER.sort=o.sort;FILTER.dir=(o.dir===1?1:-1);}
+  if(typeof o.q==='string'&&o.q.trim()){const q=document.getElementById('q');if(q)q.value=o.q;}
+ }catch(e){}
+}
+function saveFilter(){
+ try{localStorage.setItem(FKEY,JSON.stringify({chips:Array.from(FILTER.chips),sort:FILTER.sort,dir:FILTER.dir,q:(document.getElementById('q').value||'')}));}catch(e){}
+}
+function chipTap(btn){
+ if(btn.dataset.chip==='all'){FILTER.chips.clear();}
+ else{
+  const key=btn.dataset.key,facet=btn.dataset.facet;
+  if(FILTER.chips.has(key))FILTER.chips.delete(key);
+  else{
+   if(facet==='applied'){Array.from(FILTER.chips).forEach(k=>{if(k.indexOf('applied:')===0)FILTER.chips.delete(k);});}
+   FILTER.chips.add(key);
+  }
+ }
+ syncChips();render();
+}
+function syncChips(){
+ const none=FILTER.chips.size===0;
+ document.querySelectorAll('.chips .c').forEach(b=>{
+  if(b.dataset.chip==='all')b.classList.toggle('on',none);
+  else b.classList.toggle('on',FILTER.chips.has(b.dataset.key));
+ });
+ document.querySelectorAll('.kpis .k[data-kpi]').forEach(b=>{
+  if(b.dataset.kpi==='all')b.classList.remove('on');
+  else b.classList.toggle('on',FILTER.chips.has(b.dataset.kpi));
+ });
+}
+function kpiTap(el){
+ const key=el.dataset.kpi;
+ if(key==='all'){FILTER.chips.clear();const q=document.getElementById('q');if(q)q.value='';clearTimeout(qTimer);}
+ else if(FILTER.chips.has(key))FILTER.chips.delete(key);
+ else FILTER.chips.add(key);
+ syncChips();render();
+ try{document.querySelector('.sticky').scrollIntoView({behavior:'smooth',block:'start'});}catch(e){}
+}
+function clearAllFilter(){
+ FILTER.chips.clear();
+ const q=document.getElementById('q');if(q)q.value='';
+ clearTimeout(qTimer);
+ syncChips();render();
+}
+function sortTap(btn){
+ const key=btn.dataset.sort;
+ if(FILTER.sort===key)FILTER.dir=-FILTER.dir;
+ else{FILTER.sort=key;FILTER.dir=-1;}
+ syncSort();render();
+}
+function syncSort(){
+ document.querySelectorAll('.seg-btn').forEach(b=>{
+  const on=b.dataset.sort===FILTER.sort;
+  b.classList.toggle('on',on);
+  const ar=b.querySelector('.ar');
+  if(ar)ar.textContent=on?(FILTER.dir<0?'↓':'↑'):'';
+ });
+}
+function sortVal(c,k){
+ if(k==='score')return +c.dataset.score;
+ if(k==='salary')return +c.dataset.sal;
+ if(k==='pub')return +c.dataset.pub;
+ return +c.dataset.cm;
+}
+function matchCard(c){
+ const marked=hasApply(c.dataset.id),s=FILTER.chips;
+ if(!s.size)return !marked;
+ let applied=null,roles=[],srcs=[];
+ s.forEach(k=>{
+  if(k.indexOf('applied:')===0)applied=k.slice(8);
+  else if(k.indexOf('role:')===0)roles.push(k.slice(5));
+  else if(k.indexOf('source:')===0)srcs.push(k.slice(7));
+ });
+ if(applied==='todo'&&marked)return false;
+ if(applied==='done'&&!marked)return false;
+ if(roles.length&&roles.indexOf(c.dataset.role)<0)return false;
+ if(srcs.length&&srcs.indexOf(c.dataset.source)<0)return false;
+ if(s.has('flag:high')&&c.dataset.high!=='1')return false;
+ if(s.has('flag:new')&&c.dataset.new!=='1')return false;
+ if(s.has('flag:near')&&c.dataset.near!=='1')return false;
+ return true;
+}
+function render(){
+ const q=(document.getElementById('q').value||'').trim().toLowerCase();
+ const list=document.getElementById('list');
+ const cards=Array.prototype.slice.call(list.querySelectorAll('.card'));
+ const shown=[];
+ cards.forEach(c=>{
+  let ok=matchCard(c);
+  if(ok&&q)ok=(c.dataset.s||'').includes(q);
+  c.style.display=ok?'':'none';
+  if(ok)shown.push(c);
+ });
+ const key=FILTER.sort,dir=FILTER.dir;
+ shown.sort((a,b)=>{
+  if(key==='salary'){
+   const ag=+a.dataset.salg,bg=+b.dataset.salg;
+   if(ag!==bg)return ag-bg;
+   if(ag===1)return +a.dataset.ord - +b.dataset.ord;
+  }
+  const av=sortVal(a,key),bv=sortVal(b,key);
+  const aMiss=av<0||isNaN(av),bMiss=bv<0||isNaN(bv);
+  if(aMiss&&bMiss)return +a.dataset.ord - +b.dataset.ord;
+  if(aMiss)return 1;
+  if(bMiss)return -1;
+  if(av===bv)return +a.dataset.ord - +b.dataset.ord;
+  return (av-bv)*dir;
+ });
+ shown.forEach(c=>list.appendChild(c));
+ const total=cards.length;
+ const rc=document.getElementById('resCount');if(rc)rc.textContent='显示 '+shown.length+' / '+total;
+ const rcl=document.getElementById('resClear');if(rcl)rcl.style.display=shown.length<total?'':'none';
+ document.getElementById('empty').style.display=shown.length?'none':'block';
+ saveFilter();
+}
+function toggleAdv(el){
+ const box=el.parentNode;
+ const open=box.classList.toggle('open');
+ el.setAttribute('aria-expanded',open?'true':'false');
+ const tg=el.querySelector('.adv-tg');
+ if(tg)tg.textContent=open?'收起':'全文';
+}
+(function(){
+ const q=document.getElementById('q');if(!q)return;
+ q.addEventListener('compositionstart',()=>{qComposing=true;});
+ q.addEventListener('compositionend',()=>{qComposing=false;clearTimeout(qTimer);qTimer=setTimeout(render,150);});
+ q.addEventListener('input',()=>{if(qComposing)return;clearTimeout(qTimer);qTimer=setTimeout(render,150);});
+ q.addEventListener('keydown',e=>{if(e.key==='Enter'){clearTimeout(qTimer);render();q.blur();}});
+})();
+loadFilter();syncChips();syncSort();applyState();render();
+function openDrawer(){document.getElementById('drawer').classList.add('show');document.getElementById('overlay').classList.add('show');document.getElementById('drawer').setAttribute('aria-hidden','false');document.body.style.overflow='hidden';}
+function closeDrawer(){document.getElementById('drawer').classList.remove('show');document.getElementById('overlay').classList.remove('show');document.getElementById('drawer').setAttribute('aria-hidden','true');if(!(typeof applyPanelOpen==='function'&&applyPanelOpen()))document.body.style.overflow='';}
+function overlayTap(){
+ if(document.getElementById('sheet').classList.contains('show')){closeSheet();return;}
+ closeDrawer();
+}
+document.addEventListener('keydown',e=>{
+ if(e.key!=='Escape')return;
+ if(document.getElementById('sheet').classList.contains('show')){closeSheet();return;}
+ if(document.getElementById('openGuide').classList.contains('show')){closeOpenGuide();return;}
+ if(typeof closeAuth==='function'&&document.getElementById('authMask').classList.contains('show')){closeAuth();return;}
+ if(typeof applyPanelOpen==='function'&&applyPanelOpen()){closeApplyPanel();return;}
+ if(document.getElementById('drawer').classList.contains('show'))closeDrawer();
+});
+let deferred=null;
+const isStandalone=isStandaloneMode();
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;if(!isStandalone)document.getElementById('installBtn').style.display='inline-flex';});
+function doInstall(){
+ if(deferred){deferred.prompt();deferred.userChoice.then(()=>{deferred=null;document.getElementById('installBtn').style.display='none';});return;}
+ if(isStandalone){alert('已作为 APP 安装，看板每天自动更新');return;}
+ if(/iPad|iPhone|iPod/.test(navigator.userAgent)){alert('iPhone 安装方法：点 Safari 底部「分享」→「添加到主屏幕」');return;}
+ alert('在 Chrome / Edge 菜单中选「安装应用」或「添加到主屏幕」即可');
+}
+document.getElementById('installBtn').onclick=doInstall;
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}
+""".replace("__GREET__", greet_json)
+    apply_js = r"""/* ===== 我的投递面板：列出 APPLY 中所有有效记录，支持改状态 / 复制跟进话术 / 打开原职位 / 删除 ===== */
+(function(){
+ function escHtml(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+ var ORDER={interview:3,talked:2,applied:1,closed:0};
+ function recTitle(id,r,c){
+  var t=(r&&r.t)||(c&&c.dataset.title)||'';
+  if(!t&&typeof GREET!=='undefined'&&GREET[id]){var m=/「([^」]+)」/.exec(GREET[id]);if(m)t=m[1];}
+  return t;
+ }
+ function recordList(){
+  var out=[];
+  Object.keys(APPLY).forEach(function(id){
+   var r=APPLY[id];if(!r||!ST[r.status]||r.deleted)return;
+   var c=cardOf(id);
+   out.push({
+    id:id,status:r.status,at:r.at||'',note:r.note||'',u:Number(r.u)||Number(r.upd)||0,
+    title:recTitle(id,r,c),
+    company:(r.c)||(c&&c.dataset.company)||'',
+    url:(r.u2)||(c&&c.dataset.url)||'',
+    src:(r.src)||(c&&c.dataset.source)||''
+   });
+  });
+  out.sort(function(a,b){return (ORDER[b.status]-ORDER[a.status])||(b.u-a.u)||String(b.at).localeCompare(String(a.at));});
+  return out;
+ }
+ function isDue(it){
+  if(it.status!=='applied'&&it.status!=='talked')return false;
+  var d=daysSince(it.at);
+  return d!==null&&d>=3;
+ }
+ function itemHtml(it){
+  var st=ST[it.status],days=daysSince(it.at),id=escHtml(it.id);
+  var title=it.title||'岗位已下线/信息未缓存';
+  var dayTxt=days===null?'':(days<=0?'今天投递':'已投 '+days+' 天');
+  var co=[it.company,it.src].filter(Boolean).join(' · ');
+  return '<div class="ap-item" data-id="'+id+'">'
+   +'<div class="ap-top"><div class="ap-ttl">'+escHtml(title)+'</div><span class="ap-badge '+st.c+'">'+escHtml(st.t)+'</span></div>'
+   +(co?'<div class="ap-co">'+escHtml(co)+'</div>':'')
+   +'<div class="ap-meta">'
+    +(it.at?'<span>投于 '+escHtml(shortAt(it.at))+'</span>':'<span>投递日期未知</span>')
+    +(dayTxt?'<span>'+dayTxt+'</span>':'')
+    +(isDue(it)?'<span class="ap-due">⏰ 该跟进了</span>':'')
+   +'</div>'
+   +(it.note?'<div class="ap-note">📝 '+escHtml(it.note)+'</div>':'')
+   +'<div class="ap-btns">'
+    +'<button type="button" class="ap-btn" data-act="edit" data-id="'+id+'">改状态</button>'
+    +'<button type="button" class="ap-btn" data-act="copy" data-id="'+id+'">复制跟进话术</button>'
+    +(it.url?'<a class="ap-btn link ap-link" href="'+escHtml(it.url)+'" target="_blank" rel="noopener" data-src="'+escHtml(it.src)+'">打开原职位 ↗</a>':'<span class="ap-btn dis">原职位未缓存</span>')
+    +'<button type="button" class="ap-btn danger" data-act="del" data-id="'+id+'">删除标记</button>'
+   +'</div></div>';
+ }
+ window.renderApplyList=function(){
+  var body=document.getElementById('applyBody');if(!body)return;
+  var items=recordList();
+  var due=items.filter(isDue).length;
+  var sub=document.getElementById('apSub');
+  if(sub)sub.textContent=items.length?('共 '+items.length+' 条'+(due?' · '+due+' 条该跟进':' · 暂无待跟进')):'暂无投递记录';
+  if(!items.length){body.innerHTML='<div class="ap-empty">还没有投递记录<br>在职位卡片上点「📌 标记投递」，标记过的岗位都会汇总到这里</div>';return;}
+  body.innerHTML=items.map(itemHtml).join('');
+ };
+ window.applyPanelOpen=function(){var d=document.getElementById('applyDrawer');return !!(d&&d.classList.contains('show'));};
+ window.openApplyPanel=function(){
+  renderApplyList();
+  var d=document.getElementById('applyDrawer'),m=document.getElementById('applyMask');
+  d.classList.add('show');d.setAttribute('aria-hidden','false');m.classList.add('show');
+  document.body.style.overflow='hidden';
+  var b=document.getElementById('applyBody');if(b)b.scrollTop=0;
+ };
+ window.closeApplyPanel=function(){
+  var d=document.getElementById('applyDrawer'),m=document.getElementById('applyMask');
+  d.classList.remove('show');d.setAttribute('aria-hidden','true');m.classList.remove('show');
+  var drawerOpen=document.getElementById('drawer').classList.contains('show');
+  var sheetOpen=document.getElementById('sheet').classList.contains('show');
+  if(!drawerOpen&&!sheetOpen){document.getElementById('overlay').classList.remove('show');document.body.style.overflow='';}
+ };
+ window.applyMaskTap=function(){
+  if(document.getElementById('sheet').classList.contains('show')){closeSheet();return;}
+  closeApplyPanel();
+ };
+ function followText(id){
+  var it=null;recordList().forEach(function(x){if(x.id===id)it=x;});
+  var title=(it&&it.title)||'该岗位';
+  return '您好，之前和您沟通过「'+title+'」这个岗位，想再确认下是否还在招，期待您的回复～';
+ }
+ window.applyCopyFollow=function(id){
+  if(typeof copyText==='function')copyText(followText(id),'已复制跟进话术，去招聘平台粘贴发送');
+ };
+ window.applyDelete=function(id){
+  var r=APPLY[id];if(!r)return;
+  var keep={};['t','c','u2','src'].forEach(function(k){if(r[k])keep[k]=r[k];});
+  APPLY[id]=Object.assign(keep,{status:'',at:'',note:'',u:Date.now(),upd:Date.now(),deleted:1});
+  saveApply();applyState();render();
+  toast('已删除该投递标记');
+ };
+ var bodyEl=document.getElementById('applyBody');
+ if(bodyEl)bodyEl.addEventListener('click',function(e){
+  var b=e.target&&e.target.closest?e.target.closest('[data-act]'):null;if(!b)return;
+  var id=b.dataset.id,act=b.dataset.act;
+  if(act==='edit')openSheet(id);
+  else if(act==='copy')applyCopyFollow(id);
+  else if(act==='del')applyDelete(id);
+ });
+})();
 """
     page = f"""<!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8">
@@ -789,6 +1396,7 @@ footer{{text-align:center;font-size:11px;color:var(--muted);padding:0 16px 24px}
 .guide-box .sh-opt{{text-decoration:none;box-sizing:border-box}}
 {cloud_css}
 {ios_css}
+{apply_css}
 </style></head><body>
 <div class="appbar">
 <div class="ab-row"><div class="brand"><div class="logo">职</div><div><div class="ab-title">太原职位看板</div><div class="ab-sub">TAIYUAN · ENGLISH</div></div></div>
@@ -796,14 +1404,14 @@ footer{{text-align:center;font-size:11px;color:var(--muted);padding:0 16px 24px}
 <div class="ab-meta"><span>🕒 更新 {esc(meta.get('generated_at',''))}</span><span>📍 {esc(meta.get('home','太原理工大学长风住宅小区'))}</span></div>
 </div>
 {alert_html}
-<div class="kpis">
-<div class="k"><div class="kv">{len(today_jobs)}</div><div class="kl">在招岗位</div></div>
-<div class="k"><div class="kv">{high}</div><div class="kl">高匹配≥85</div></div>
-<div class="k"><div class="kv">{near}</div><div class="kl">近区通勤</div></div>
-<div class="k"><div class="kv">{boss}</div><div class="kl">BOSS岗位</div></div>
+<div class="kpis" id="kpis">
+<button type="button" class="k" data-kpi="all" onclick="kpiTap(this)" aria-label="查看全部在招岗位"><div class="kv">{len(today_jobs)}</div><div class="kl">在招岗位</div></button>
+<button type="button" class="k" data-kpi="flag:high" onclick="kpiTap(this)" aria-label="筛选高匹配岗位"><div class="kv">{high}</div><div class="kl">高匹配≥85</div></button>
+<button type="button" class="k" data-kpi="flag:near" onclick="kpiTap(this)" aria-label="筛选近区通勤岗位"><div class="kv">{near}</div><div class="kl">近区通勤</div></button>
+<button type="button" class="k" data-kpi="source:BOSS直聘" onclick="kpiTap(this)" aria-label="筛选BOSS直聘岗位"><div class="kv">{boss}</div><div class="kl">BOSS岗位</div></button>
 </div>
 <div class="funnel" id="funnel">
-<div class="fn-title">我的投递 <span id="fnTip">本机保存，登录后可跨设备同步</span></div>
+<div class="fn-title"><b class="fn-h">我的投递</b><span class="fn-tip" id="fnTip">本机保存，登录可同步</span><button type="button" class="fn-more" id="fnMore" onclick="openApplyPanel()">查看全部 ›</button></div>
 {cloud_row_html}
 <div class="fn-grid">
 <div><b id="fnApplied">0</b><i>已投递</i></div>
@@ -814,7 +1422,7 @@ footer{{text-align:center;font-size:11px;color:var(--muted);padding:0 16px 24px}
 <div class="fn-btns"><button onclick="exportApply()">⬇ 导出备份</button><button onclick="document.getElementById('impFile').click()">⬆ 导入备份</button><input type="file" id="impFile" accept="application/json,.json" style="display:none" onchange="importApply(this)"></div>
 </div>
 <div class="sticky">
-<div class="search-wrap"><input id="q" type="search" placeholder="搜公司 / 岗位 / 区域 / AI建议…" oninput="render()"></div>
+<div class="search-wrap"><input id="q" type="search" enterkeyhint="search" autocomplete="off" placeholder="搜公司 / 岗位 / 区域 / AI建议…"></div>
 <div class="chips" id="chips">
 <button class="c on" data-chip="all" onclick="chipTap(this)">全部 <b id="cntAll">{len(today_jobs)}</b></button>
 <button class="c" data-key="flag:high" data-facet="flag" data-val="high" onclick="chipTap(this)">高匹配</button>
@@ -834,9 +1442,10 @@ footer{{text-align:center;font-size:11px;color:var(--muted);padding:0 16px 24px}
 <button class="seg-btn" data-sort="pub" onclick="sortTap(this)">发布<span class="ar"></span></button>
 <button class="seg-btn" data-sort="commute" onclick="sortTap(this)">通勤<span class="ar"></span></button>
 </div></div>
+<div class="resbar"><span class="res-count" id="resCount">显示 {len(today_jobs)} / {len(today_jobs)}</span><button type="button" class="res-clear" id="resClear" onclick="clearAllFilter()" style="display:none">清除筛选/搜索</button></div>
 </div>
 <div class="list" id="list">{''.join(cards)}</div>
-<div class="empty" id="empty" style="display:none">没有符合条件的职位</div>
+<div class="empty" id="empty" style="display:none">没有符合条件的职位<br><button type="button" class="empty-clear" onclick="clearAllFilter()">清除筛选/搜索</button></div>
 <div class="sec"><div class="box" style="margin-bottom:12px"><h2>本周提升建议（基于 {len(today_jobs)} 个在招岗位）</h2>
 <ul class="gap-list">{gap_html}</ul>
 <h2 style="margin-top:16px">简历关键词覆盖度</h2>
@@ -860,15 +1469,22 @@ footer{{text-align:center;font-size:11px;color:var(--muted);padding:0 16px 24px}
 <button class="tab" onclick="document.querySelector('.sec').scrollIntoView({{behavior:'smooth'}})"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 7.5h.01"/></svg></span>说明</button>
 <button class="tab" id="tabInstall" onclick="doInstall()"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11"/><path d="M8 11l4 4 4-4"/><path d="M5 19h14"/></svg></span>安装</button>
 </div>
-<div class="overlay" id="overlay" onclick="closeDrawer()"></div>
+<div class="overlay" id="overlay" onclick="overlayTap()"></div>
 <aside class="drawer" id="drawer" aria-hidden="true">
 <div class="dr-head"><button class="dr-close" onclick="closeDrawer()" aria-label="关闭">✕</button><h2>我的简历</h2><p>4 个版本 · 在线预览或下载发送给 HR</p></div>
 <div class="dr-body">{drawer_items}</div>
 <div class="dr-foot">⚠️ 简历含手机号、微信与邮箱，请勿公开转发。在线预览在新页面打开 PDF。</div>
 </aside>
+<div class="overlay ap-mask" id="applyMask" onclick="applyMaskTap()"></div>
+<aside class="drawer ap-drawer" id="applyDrawer" aria-hidden="true" aria-label="我的投递">
+<div class="dr-head ap-head"><button class="dr-close" onclick="closeApplyPanel()" aria-label="关闭">✕</button><h2>我的投递</h2><p id="apSub">暂无投递记录</p></div>
+<div class="dr-body ap-body" id="applyBody"></div>
+<div class="dr-foot ap-foot">按状态与最近更新排序 · 「该跟进了」= 已投递/已沟通满 3 天未更新状态 · 记录保存在本机（含岗位快照），登录后可跨设备同步状态</div>
+</aside>
 <div class="sheet" id="sheet" aria-hidden="true">
 <div class="sh-title">标记投递状态</div>
 <div class="sh-sub" id="shJob"></div>
+<div class="sh-hint" id="shHint"></div>
 <input class="sh-note" id="shNote" placeholder="备注（选填）：如已加微信、约了周三面试">
 <button class="sh-opt" data-opt="applied" onclick="setSt('applied')">✅ 已投递</button>
 <button class="sh-opt" data-opt="talked" onclick="setSt('talked')">💬 已沟通 / 已加微信</button>
@@ -889,254 +1505,10 @@ footer{{text-align:center;font-size:11px;color:var(--muted);padding:0 16px 24px}
 <div class="toast" id="toast"></div>
 {auth_html}
 <script>
-const GREET={greet_json};
-const KEY='ty_apply_v1';
-let APPLY={{}};
-try{{APPLY=JSON.parse(localStorage.getItem(KEY)||'{{}}')||{{}};}}catch(e){{APPLY={{}};}}
-function saveApply(){{try{{localStorage.setItem(KEY,JSON.stringify(APPLY));}}catch(e){{}}if(typeof cloudOnChange==='function')cloudOnChange();}}
-const ST={{applied:{{t:'已投递',c:'st-applied'}},talked:{{t:'已沟通',c:'st-talked'}},interview:{{t:'面试中',c:'st-interview'}},closed:{{t:'不合适',c:'st-closed'}}}};
-function hasApply(id){{const r=APPLY[id];return !!(r&&ST[r.status]);}}
-let curId=null;
-function toast(msg){{const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2200);}}
-function applyState(){{
- let applied=0,talked=0,interview=0;
- document.querySelectorAll('.card').forEach(c=>{{
-  const id=c.dataset.id,rec=hasApply(id)?APPLY[id]:null,badge=c.querySelector('.st-badge'),btn=c.querySelector('.act-btn.mark');
-  if(rec){{
-   badge.textContent=ST[rec.status].t+(rec.at?' '+rec.at:'');badge.className='st-badge on '+ST[rec.status].c;
-   c.classList.add('done');btn.classList.add('marked');btn.textContent='✓ '+ST[rec.status].t;
-   applied++;if(rec.status==='talked'||rec.status==='interview')talked++;if(rec.status==='interview')interview++;
-  }}else{{
-   badge.className='st-badge';badge.textContent='';c.classList.remove('done');btn.classList.remove('marked');btn.textContent='📌 标记投递';
-  }}
- }});
- const total=document.querySelectorAll('.card').length;
- document.getElementById('fnApplied').textContent=applied;
- document.getElementById('fnTalked').textContent=talked;
- document.getElementById('fnInterview').textContent=interview;
- document.getElementById('fnRate').textContent=applied?Math.round(talked/applied*100)+'%':'–';
- document.getElementById('cntAll').textContent=total-applied;
- document.getElementById('cntDone').textContent=applied;
- document.getElementById('cntTodo').textContent=total-applied;
-}}
-function openSheet(id){{
- curId=id;const c=document.querySelector('.card[data-id="'+id+'"]');
- document.getElementById('shJob').textContent=c?c.querySelector('.ttl').textContent.replace(/NEW$/,''):'';
- const rec=APPLY[id]||{{}};
- document.getElementById('shNote').value=rec.note||'';
- document.querySelectorAll('.sh-opt[data-opt]').forEach(b=>b.classList.toggle('cur',b.dataset.opt===rec.status));
- document.getElementById('sheet').classList.add('show');document.getElementById('overlay').classList.add('show');document.body.style.overflow='hidden';
-}}
-function closeSheet(){{document.getElementById('sheet').classList.remove('show');if(!document.getElementById('drawer').classList.contains('show'))document.getElementById('overlay').classList.remove('show');document.body.style.overflow='';curId=null;}}
-function setSt(st){{
- if(!curId)return;
- const note=document.getElementById('shNote').value.trim();
- const d=new Date();const pad=n=>String(n).padStart(2,'0');
- APPLY[curId]={{status:st,at:(d.getMonth()+1)+'-'+pad(d.getDate()),note:note,u:Date.now(),deleted:0}};
- saveApply();applyState();render();closeSheet();toast('已标记为「'+ST[st].t+'」，刷新不会丢');
-}}
-function clearSt(){{if(!curId)return;APPLY[curId]={{status:'',at:'',note:'',u:Date.now(),deleted:1}};saveApply();applyState();render();closeSheet();toast('已取消标记');}}
-function copyGreet(id){{
- const text=GREET[id]||'';
- if(!text){{toast('该岗位暂无打招呼语');return;}}
- const done=()=>{{toast('已复制，去 BOSS / 智联粘贴发送');}};
- if(navigator.clipboard&&window.isSecureContext){{navigator.clipboard.writeText(text).then(done,()=>fallbackCopy(text,done));}}
- else fallbackCopy(text,done);
-}}
-function fallbackCopy(text,cb){{
- const ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';
- document.body.appendChild(ta);ta.select();try{{document.execCommand('copy');cb();}}catch(e){{toast('复制失败，请长按手动复制');}}
- document.body.removeChild(ta);
-}}
-const IS_ANDROID=/Android/i.test(navigator.userAgent);
-const IS_IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-const IS_MOBILE=IS_ANDROID||IS_IOS||/Mobile/i.test(navigator.userAgent);
-const IN_WECHAT=/MicroMessenger/i.test(navigator.userAgent);
-let openGuideUrl='';
-function closeOpenGuide(){{document.getElementById('openGuide').classList.remove('show');}}
-function copyOpenUrl(){{
- if(!openGuideUrl)return;
- const done=()=>toast('已复制岗位链接，请到手机浏览器粘贴打开');
- if(navigator.clipboard&&window.isSecureContext){{navigator.clipboard.writeText(openGuideUrl).then(done,()=>fallbackCopy(openGuideUrl,done));}}
- else fallbackCopy(openGuideUrl,done);
-}}
-function buildAppLink(src,href){{
- let u;try{{u=new URL(href,location.href);}}catch(e){{return '';}}
- if(u.protocol!=='https:')return '';
- const host=u.hostname.toLowerCase();
- if(src==='BOSS直聘'){{
-  if((host!=='zhipin.com'&&!host.endsWith('.zhipin.com'))||!u.pathname.startsWith('/job_detail/'))return '';
-  const page=u.href;
-  if(IS_ANDROID)return 'intent://bosszhipin.app/openwith?type=newwebview&fullScreen=1&url='+encodeURIComponent(page)+'#Intent;scheme=bosszp;package=com.hpbr.bosszhipin;S.browser_fallback_url='+encodeURIComponent(page)+';end';
-  return 'bosszp://bosszhipin.app/openwith?type=newwebview&fullScreen=1&url='+encodeURIComponent(page);
- }}
- if(src==='智联招聘'){{
-  if(host!=='zhaopin.com'&&!host.endsWith('.zhaopin.com'))return '';
-  const parts=u.pathname.split('/');
-  const file=(parts[1]==='jobdetail'||parts[1]==='jobs')?parts[2]:'';
-  if(!file.endsWith('.htm'))return '';
-  const number=file.slice(0,-4);
-  if(!number||!/^[A-Za-z0-9]+$/.test(number))return '';
-  const applink='/position/native/positiondetail?number='+number;
-  if(IS_ANDROID)return 'intent://app-cfg.zhaopin.com?applink='+encodeURIComponent(applink)+'#Intent;scheme=zpm;package=com.zhaopin.social;S.browser_fallback_url='+encodeURIComponent(u.href)+';end';
-  return 'zpm://app-cfg.zhaopin.com?applink='+encodeURIComponent(applink);
- }}
- return '';
-}}
-function openJobApp(e){{
- const t=e.target;
- if(!t||!t.closest)return;
- const a=t.closest('a.go');
- if(!a||!IS_MOBILE)return;
- e.preventDefault();
- const href=a.href;
- if(IN_WECHAT){{
-  openGuideUrl=href;
-  document.getElementById('guideWeb').href=href;
-  document.getElementById('openGuide').classList.add('show');
-  return;
- }}
- const deep=buildAppLink(a.dataset.src||'',href);
- if(!deep){{window.location.href=href;return;}}
- let done=false,timer=0;
- function cleanup(){{done=true;clearTimeout(timer);document.removeEventListener('visibilitychange',onHide);window.removeEventListener('pagehide',onHide);}}
- function onHide(){{if(document.hidden||document.visibilityState==='hidden')cleanup();}}
- document.addEventListener('visibilitychange',onHide);
- window.addEventListener('pagehide',onHide);
- timer=setTimeout(function(){{
-  if(done||document.hidden)return;
-  cleanup();
-  window.location.href=href;
- }},1800);
- try{{window.location.href=deep;}}catch(err){{cleanup();window.location.href=href;}}
-}}
-document.addEventListener('click',openJobApp);
-function exportApply(){{
- const clean={{}};Object.keys(APPLY).forEach(k=>{{const r=APPLY[k];if(r&&ST[r.status]&&!r.deleted)clean[k]=r;}});
- const data=JSON.stringify({{version:1,exported_at:new Date().toISOString(),records:clean}},null,2);
- const blob=new Blob([data],{{type:'application/json'}});
- const a=document.createElement('a');a.href=URL.createObjectURL(blob);
- const d=new Date();a.download='投递记录-'+d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'.json';
- document.body.appendChild(a);a.click();document.body.removeChild(a);toast('已导出备份文件');
-}}
-function importApply(input){{
- const f=input.files&&input.files[0];if(!f)return;
- const r=new FileReader();
- r.onload=()=>{{
-  try{{
-   const obj=JSON.parse(r.result);const recs=obj.records||obj;
-   let n=0;
-   Object.keys(recs).forEach(k=>{{if(recs[k]&&ST[recs[k].status]){{APPLY[k]=Object.assign({{}},recs[k],{{u:recs[k].u||Date.now(),deleted:0}});n++;}}}});
-   saveApply();applyState();render();toast('已导入 '+n+' 条投递记录');
-  }}catch(e){{toast('备份文件格式不对');}}
-  input.value='';
- }};
- r.readAsText(f);
-}}
-const FILTER={{chips:new Set(),sort:'score',dir:-1}};
-function chipTap(btn){{
- if(btn.dataset.chip==='all'){{FILTER.chips.clear();}}
- else{{
-  const key=btn.dataset.key,facet=btn.dataset.facet;
-  if(FILTER.chips.has(key))FILTER.chips.delete(key);
-  else{{
-   if(facet==='applied'){{Array.from(FILTER.chips).forEach(k=>{{if(k.indexOf('applied:')===0)FILTER.chips.delete(k);}});}}
-   FILTER.chips.add(key);
-  }}
- }}
- syncChips();render();
-}}
-function syncChips(){{
- const none=FILTER.chips.size===0;
- document.querySelectorAll('.chips .c').forEach(b=>{{
-  if(b.dataset.chip==='all')b.classList.toggle('on',none);
-  else b.classList.toggle('on',FILTER.chips.has(b.dataset.key));
- }});
-}}
-function sortTap(btn){{
- const key=btn.dataset.sort;
- if(FILTER.sort===key)FILTER.dir=-FILTER.dir;
- else{{FILTER.sort=key;FILTER.dir=-1;}}
- syncSort();render();
-}}
-function syncSort(){{
- document.querySelectorAll('.seg-btn').forEach(b=>{{
-  const on=b.dataset.sort===FILTER.sort;
-  b.classList.toggle('on',on);
-  const ar=b.querySelector('.ar');
-  if(ar)ar.textContent=on?(FILTER.dir<0?'↓':'↑'):'';
- }});
-}}
-function sortVal(c,k){{
- if(k==='score')return +c.dataset.score;
- if(k==='salary')return +c.dataset.sal;
- if(k==='pub')return +c.dataset.pub;
- return +c.dataset.cm;
-}}
-function matchCard(c){{
- const marked=hasApply(c.dataset.id),s=FILTER.chips;
- if(!s.size)return !marked;
- let applied=null,roles=[],srcs=[];
- s.forEach(k=>{{
-  if(k.indexOf('applied:')===0)applied=k.slice(8);
-  else if(k.indexOf('role:')===0)roles.push(k.slice(5));
-  else if(k.indexOf('source:')===0)srcs.push(k.slice(7));
- }});
- if(applied==='todo'&&marked)return false;
- if(applied==='done'&&!marked)return false;
- if(roles.length&&roles.indexOf(c.dataset.role)<0)return false;
- if(srcs.length&&srcs.indexOf(c.dataset.source)<0)return false;
- if(s.has('flag:high')&&c.dataset.high!=='1')return false;
- if(s.has('flag:new')&&c.dataset.new!=='1')return false;
- if(s.has('flag:near')&&c.dataset.near!=='1')return false;
- return true;
-}}
-function render(){{
- const q=(document.getElementById('q').value||'').trim().toLowerCase();
- const list=document.getElementById('list');
- const cards=Array.prototype.slice.call(list.querySelectorAll('.card'));
- const shown=[];
- cards.forEach(c=>{{
-  let ok=matchCard(c);
-  if(ok&&q)ok=(c.dataset.s||'').includes(q);
-  c.style.display=ok?'':'none';
-  if(ok)shown.push(c);
- }});
- const key=FILTER.sort,dir=FILTER.dir;
- shown.sort((a,b)=>{{
-  const av=sortVal(a,key),bv=sortVal(b,key);
-  const aMiss=av<0||isNaN(av),bMiss=bv<0||isNaN(bv);
-  if(aMiss&&bMiss)return +a.dataset.ord - +b.dataset.ord;
-  if(aMiss)return 1;
-  if(bMiss)return -1;
-  if(av===bv)return +a.dataset.ord - +b.dataset.ord;
-  return (av-bv)*dir;
- }});
- shown.forEach(c=>list.appendChild(c));
- document.getElementById('empty').style.display=shown.length?'none':'block';
-}}
-function toggleAdv(el){{
- const box=el.parentNode;
- const open=box.classList.toggle('open');
- el.setAttribute('aria-expanded',open?'true':'false');
- const tg=el.querySelector('.adv-tg');
- if(tg)tg.textContent=open?'收起':'全文';
-}}
-syncChips();syncSort();applyState();render();
-function openDrawer(){{document.getElementById('drawer').classList.add('show');document.getElementById('overlay').classList.add('show');document.getElementById('drawer').setAttribute('aria-hidden','false');document.body.style.overflow='hidden';}}
-function closeDrawer(){{document.getElementById('drawer').classList.remove('show');document.getElementById('overlay').classList.remove('show');document.getElementById('drawer').setAttribute('aria-hidden','true');document.body.style.overflow='';}}
-document.addEventListener('keydown',e=>{{if(e.key==='Escape')closeDrawer();}});
-let deferred=null;
-const isStandalone=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
-window.addEventListener('beforeinstallprompt',e=>{{e.preventDefault();deferred=e;if(!isStandalone)document.getElementById('installBtn').style.display='inline-flex';}});
-function doInstall(){{
- if(deferred){{deferred.prompt();deferred.userChoice.then(()=>{{deferred=null;document.getElementById('installBtn').style.display='none';}});return;}}
- if(isStandalone){{alert('已作为 APP 安装，看板每天自动更新');return;}}
- if(/iPad|iPhone|iPod/.test(navigator.userAgent)){{alert('iPhone 安装方法：点 Safari 底部「分享」→「添加到主屏幕」');return;}}
- alert('在 Chrome / Edge 菜单中选「安装应用」或「添加到主屏幕」即可');
-}}
-document.getElementById('installBtn').onclick=doInstall;
-if('serviceWorker' in navigator){{window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{{}}));}}
+{main_js}
+</script>
+<script>
+{apply_js}
 </script>
 <script>
 {cloud_js}
