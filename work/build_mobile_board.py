@@ -87,6 +87,103 @@ def _info_unpublished(j: dict) -> bool:
     )
 
 
+def parse_advice(text: str) -> dict:
+    """把 AI 建议拆成 结论 / 匹配 / 风险 / 投递版本 四段。"""
+    parts = {"结论": "", "匹配": "", "风险": "", "投": ""}
+    for seg in str(text or "").split("。"):
+        seg = seg.strip()
+        if not seg:
+            continue
+        key, sep, val = seg.partition("：")
+        if sep and key in parts:
+            parts[key] = val.strip()
+        elif not parts["结论"]:
+            parts["结论"] = seg
+    return parts
+
+
+def parse_salary_monthly(salary: str) -> int | None:
+    """把薪资文案折算成月薪中位数（元），用于排序；面议/无法解析返回 None。"""
+    t = re.sub(r"\s+", "", str(salary or ""))
+    if not t or "面议" in t or "未公开" in t:
+        return None
+    m = re.search(r"(\d+(?:\.\d+)?)(?:[-~至](\d+(?:\.\d+)?))?", t)
+    if not m:
+        return None
+    lo = float(m.group(1))
+    hi = float(m.group(2)) if m.group(2) else lo
+    mid = (lo + hi) / 2
+    if "万" in t:
+        mid *= 10000
+        if mid >= 50000:  # 如「7-12万」按年薪折算
+            mid /= 12
+    elif "k" in t.lower():
+        mid *= 1000
+    if "元/时" in t or "/时" in t:
+        mid *= 8 * 21.75
+    elif "元/天" in t or "/天" in t:
+        mid *= 21.75
+    if "13薪" in t:
+        mid *= 13 / 12
+    return int(round(mid))
+
+
+def commute_rank(job: dict) -> int:
+    """通勤排序权重：越近越大；无法判断为 0（排序时置后）。"""
+    c = str(job.get("commute") or "")
+    if "同区" in c:
+        return 5
+    if "邻近区" in c:
+        return 4
+    if "市中心" in c:
+        return 3
+    if "较远" in c:
+        return 2
+    if "远郊" in c or "外市" in c:
+        return 1
+    return 0
+
+
+def publish_rank(value) -> int:
+    digits = re.sub(r"\D", "", str(value or ""))[:14]
+    if len(digits) < 8:
+        return 0
+    return int(digits.ljust(14, "0"))
+
+
+def advice_block(job: dict, esc) -> str:
+    """默认只显示结论 + 风险标签，点击展开全文。"""
+    raw = str(job.get("advice") or "").strip()
+    if not raw:
+        return ('<div class="adv pending"><div class="adv-head" style="cursor:default">'
+                '<span class="concl gray">待生成</span>'
+                '<span class="rtags"><span class="rtag more" style="color:#8A94A6">AI 建议生成中</span></span></div></div>')
+    parts = parse_advice(raw)
+    concl = parts.get("结论") or "查看建议"
+    if "建议投递" in concl:
+        ccls = "go"
+    elif "谨慎" in concl:
+        ccls = "careful"
+    else:
+        ccls = "try"
+    risks = [x.strip() for x in re.split(r"[；;]", parts.get("风险") or "") if x.strip()]
+    rtags = "".join(f'<span class="rtag">{esc(r)}</span>' for r in risks[:2])
+    if len(risks) > 2:
+        rtags += f'<span class="rtag more">+{len(risks) - 2}</span>'
+    if not rtags:
+        rtags = '<span class="rtag more">暂无风险提示</span>'
+    plus = job.get("plus") or []
+    plus_line = f'<p><b>加分项</b> {esc("、".join(plus))}</p>' if plus else ""
+    return (
+        f'<div class="adv">'
+        f'<div class="adv-head" role="button" tabindex="0" aria-expanded="false" onclick="toggleAdv(this)">'
+        f'<span class="concl {ccls}">{esc(concl)}</span>'
+        f'<span class="rtags">{rtags}</span>'
+        f'<span class="adv-tg">全文</span></div>'
+        f'<div class="adv-full"><p>{esc(raw)}</p>{plus_line}</div></div>'
+    )
+
+
 def build():
     d = json.loads(DATA.read_text(encoding="utf-8"))
     meta, jobs = d["meta"], sorted(d["jobs"], key=lambda x: (x["score"], x["publishTime"]), reverse=True)
@@ -159,12 +256,7 @@ def build():
         unpub_pill = '<span class="pill unpub">平台未公开</span>' if unpub else ""
         url = esc(j.get("url") or "")
         advice = j.get("advice") or "AI 建议待生成"
-        advice_txt = (
-            f'<div class="advice{" pending" if not j.get("advice") else ""}">'
-            f'<span class="advice-label">AI 建议</span>{esc(advice)}</div>'
-        )
-        plus = f'<div class="plus">✓ {esc("、".join(j.get("plus") or []))}</div>' if j.get("plus") else ""
-        risk = f'<div class="risk">⚠ {esc("；".join(j.get("risks") or []))}</div>' if j.get("risks") else ""
+        advice_txt = advice_block(j, esc)
         commute = j.get("commute") or ""
         commute_txt = f'<span class="commute">📍 {esc(commute)}</span>' if commute else ""
         note = j.get("note") or ""
@@ -173,10 +265,13 @@ def build():
                          " ".join(j.get("tags") or []), note, advice]).lower()
         jid = esc(str(j.get("jobId") or ""))
         req_txt = "学历/经验未公开" if unpub else (" / ".join(x for x in ((j.get("education") or "").strip(), (j.get("experience") or "").strip()) if x) or "要求详见原职位")
+        sal_num = parse_salary_monthly(sal_txt)
         cards.append(
             f'<article class="card" data-id="{jid}" data-role="{esc(j.get("role") or "")}" data-high="{1 if j["score"]>=85 else 0}" '
             f'data-new="{1 if is_new else 0}" data-near="{1 if j.get("near") else 0}" '
-            f'data-source="{esc(src)}" data-s="{esc(blob)}">'
+            f'data-source="{esc(src)}" data-s="{esc(blob)}" '
+            f'data-score="{j["score"]}" data-sal="{-1 if sal_num is None else sal_num}" '
+            f'data-pub="{publish_rank(j.get("publishTime"))}" data-cm="{commute_rank(j)}" data-ord="{order}">'
             f'<div class="card-top"><div class="ttl">{esc(j.get("title") or "")}'
             + ('<span class="new">NEW</span>' if is_new else '')
             + f'<span class="st-badge" data-st></span></div><div class="sc {cls}">{j["score"]}<small>分</small></div></div>'
@@ -185,7 +280,7 @@ def build():
             f'<span class="pill resume">投 {esc(j.get("resume") or "")}版</span></div>'
             f'<div class="co">{esc(j.get("company") or "")}<span class="dot">·</span>{esc(j.get("district") or "")} {commute_txt}</div>'
             f'<div class="req">{esc(req_txt)}　·　{esc(pub_txt)}</div>'
-            f'{advice_txt}{note_txt}{plus}{risk}'
+            f'{advice_txt}{note_txt}'
             + (f'<div class="tags">{tags}</div>' if tags else "")
             + (f'<a class="go" href="{url}" data-src="{esc(src)}" target="_blank" rel="noopener">查看原职位 <span>↗</span></a>' if url else "")
             + f'<div class="act-row"><button class="act-btn" onclick="copyGreet(\'{jid}\')">💬 复制打招呼语</button>'
@@ -196,15 +291,15 @@ def build():
     drawer_items = "".join(
         f'<div class="dr-item"><div class="dr-ico">{"📄" if i==0 else "📑" if i==1 else "🗂" if i==2 else "🛒"}</div>'
         f'<div class="dr-main"><div class="dr-name">{esc(name)}</div><div class="dr-desc">{esc(desc)}</div>'
-        f'<div class="dr-btns"><a href="resumes/{slug}.pdf" download>下载 PDF</a>'
-        f'<a class="ghost" href="resumes/{slug}.docx" download>下载 Word</a></div></div></div>'
+        f'<div class="dr-btns"><a href="resumes/{slug}.pdf" target="_blank" rel="noopener">在线预览</a>'
+        f'<a class="ghost" href="resumes/{slug}.pdf" download="张小林-{esc(name)}-简历.pdf">立即下载</a></div></div></div>'
         for i, (name, desc, slug) in enumerate(RESUMES)
     )
     drawer_items += (
         f'<div class="dr-item"><div class="dr-ico">📘</div><div class="dr-main">'
         f'<div class="dr-name">{esc(HANDBOOK[0])}</div><div class="dr-desc">{esc(HANDBOOK[1])}</div>'
-        f'<div class="dr-btns"><a href="resumes/{HANDBOOK[2]}.pdf" download>下载 PDF</a>'
-        f'<a class="ghost" href="resumes/{HANDBOOK[2]}.docx" download>下载 Word</a></div></div></div>'
+        f'<div class="dr-btns"><a href="resumes/{HANDBOOK[2]}.pdf" target="_blank" rel="noopener">在线预览</a>'
+        f'<a class="ghost" href="resumes/{HANDBOOK[2]}.pdf" download="张小林-{esc(HANDBOOK[0])}.pdf">立即下载</a></div></div></div>'
     )
 
     greet_json = json.dumps(greet_map, ensure_ascii=False).replace("</", "<\\/")
@@ -368,10 +463,182 @@ def build():
   document.addEventListener('visibilitychange',function(){ if(!document.hidden && auth && auth.token) syncNow(false); });
 })();
 """.replace("__CLOUD_API__", json.dumps(CLOUD_API))
+    ios_css = """
+/* ===== iOS 26 风格视觉刷新 ===== */
+:root{
+ --brand:#0FB5B2;--brand-d:#088F8E;--brand-l:#E6F7F6;
+ --ink:#0F172A;--body:#39424F;--muted:#8A94A6;
+ --line:rgba(15,23,42,.07);--bg:#F2F4F7;
+ --sal:#FF6A2B;--warn:#B45309;--wb:#FFF6E5;
+ --blue:#F1F7FF;--blue-d:#1F3A5F;
+ --shadow:0 1px 2px rgba(16,24,40,.04),0 8px 24px rgba(16,24,40,.06);
+ --glass:rgba(255,255,255,.78);
+}
+html{background:#F2F4F7}
+body{
+ font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","PingFang SC","Hiragino Sans GB","Helvetica Neue",Arial,sans-serif;
+ background:radial-gradient(130% 48% at 50% 0%,#E4F7F6 0%,rgba(242,244,247,0) 62%),#F2F4F7;
+ color:var(--body);font-size:15px;line-height:1.5;letter-spacing:-.01em;
+ padding-bottom:calc(98px + env(safe-area-inset-bottom));
+ -webkit-font-smoothing:antialiased;
+}
+input{-webkit-appearance:none;appearance:none}
+.appbar{margin:10px 10px 0;border-radius:28px;background:linear-gradient(152deg,#17C4BF 0%,#05ADAB 46%,#008E93 100%);padding:calc(16px + env(safe-area-inset-top)) 16px 20px;box-shadow:0 14px 34px rgba(0,146,146,.26);overflow:hidden;position:relative}
+.appbar::before{content:"";position:absolute;width:220px;height:220px;right:-70px;top:-100px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.34),rgba(255,255,255,0) 68%);pointer-events:none}
+.ab-row{position:relative;z-index:1;gap:8px}
+.brand{gap:10px;min-width:0;flex:1}
+.logo{width:38px;height:38px;border-radius:12px;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font-size:18px;box-shadow:inset 0 1px 0 rgba(255,255,255,.35);flex:0 0 auto}
+.ab-title{font-size:21px;font-weight:800;letter-spacing:-.4px;line-height:1.2;white-space:nowrap}
+.ab-sub{font-size:8.5px;letter-spacing:1px;font-weight:600;opacity:.72;margin-top:2px;white-space:nowrap}
+.ab-actions{gap:7px;flex:0 0 auto}
+.ab-btn{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.3);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-radius:999px;padding:8px 12px;font-size:12.5px;font-weight:600;min-height:38px;gap:5px;white-space:nowrap;flex:0 0 auto;transition:transform .15s ease,background .15s ease}
+.ab-btn svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.ab-btn:active{transform:scale(.96);background:rgba(255,255,255,.3)}
+.ab-meta{margin-top:14px;font-size:11.5px;font-weight:500;opacity:.88;gap:5px 12px;position:relative;z-index:1}
+.alertbar{margin:12px 12px 0;border-radius:18px;border:1px solid rgba(234,88,12,.16);background:rgba(255,247,237,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);padding:11px 13px;box-shadow:var(--shadow);border-left-width:1px}
+.alertbar.warn{border-color:rgba(217,119,6,.16);background:rgba(255,251,235,.94)}
+.kpis{margin:12px 12px 0;gap:8px}
+.k{background:var(--glass);border:1px solid rgba(255,255,255,.9);border-radius:18px;padding:12px 2px 11px;box-shadow:var(--shadow);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.kv{font-size:21px;font-weight:800;color:var(--brand-d);letter-spacing:-.6px}
+.kl{font-size:10px;font-weight:500;letter-spacing:.1px;margin-top:1px}
+.funnel{margin:10px 12px 0;border-radius:22px;background:var(--glass);border:1px solid rgba(255,255,255,.9);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);padding:14px 15px;box-shadow:var(--shadow)}
+.fn-title{font-size:13.5px;font-weight:700;letter-spacing:-.2px;color:var(--ink)}
+.fn-grid b{font-size:20px;letter-spacing:-.5px}
+.fn-btns button{border-radius:12px;background:rgba(120,128,140,.08);border:1px solid transparent;min-height:38px;font-weight:600;color:#46505D}
+.cloud-status{border-radius:12px;background:rgba(120,128,140,.07);border:1px solid transparent;padding:8px 10px;font-size:11.5px}
+.cloud-status.ok{background:rgba(15,181,178,.09);color:#078A88;border-color:rgba(15,181,178,.18)}
+.cloud-status.err{background:rgba(255,159,10,.1);color:#A65A00;border-color:rgba(255,159,10,.2)}
+.cloud-btn{border-radius:999px;border:1px solid rgba(15,181,178,.35);background:rgba(255,255,255,.72);min-height:36px;font-weight:600}
+.sticky{background:rgba(242,244,247,.82);backdrop-filter:blur(22px) saturate(180%);-webkit-backdrop-filter:blur(22px) saturate(180%);border-bottom:1px solid rgba(15,23,42,.05);padding:10px 12px 9px}
+.search-wrap::before{left:14px;font-size:13px;opacity:.55}
+input#q{height:40px;border-radius:14px;background:rgba(255,255,255,.9);border:1px solid rgba(15,23,42,.06);box-shadow:0 1px 2px rgba(16,24,40,.04);padding:9px 14px 9px 38px;font-size:14.5px;font-weight:500}
+input#q:focus{border-color:rgba(15,181,178,.55);box-shadow:0 0 0 3px rgba(15,181,178,.12)}
+.chips{margin-top:8px;gap:7px;padding:1px 0 8px}
+.c{border-radius:999px;border:1px solid rgba(15,23,42,.07);background:rgba(255,255,255,.82);padding:7px 13px;font-size:12.5px;font-weight:600;color:#46505D;min-height:34px;box-shadow:0 1px 1px rgba(16,24,40,.03);transition:transform .15s ease,background .15s ease,color .15s ease,box-shadow .15s ease}
+.c b{font-size:11px;font-weight:700;opacity:.75;margin-left:1px}
+.c:active{transform:scale(.96)}
+.c.on{background:linear-gradient(180deg,#1AC4C0,#05A8A6);color:#fff;border-color:transparent;box-shadow:0 4px 12px rgba(5,168,166,.3)}
+.c.on b{opacity:.9}
+.sortbar{display:flex;align-items:center;gap:8px}
+.sortlab{flex:0 0 auto;font-size:10.5px;font-weight:600;color:var(--muted);letter-spacing:.5px}
+.seg{flex:1;display:flex;gap:2px;background:rgba(118,128,140,.12);border-radius:11px;padding:2px}
+.seg-btn{flex:1;border:0;background:transparent;color:#5B6573;font-size:11.5px;font-weight:600;padding:7px 0;min-height:32px;border-radius:9px;cursor:pointer;white-space:nowrap;transition:background .18s ease,color .18s ease,box-shadow .18s ease}
+.seg-btn.on{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(16,24,40,.16)}
+.seg-btn .ar{font-size:9px;margin-left:2px;opacity:.8}
+.list{padding:12px;gap:12px}
+.card{position:relative;background:var(--glass);border:1px solid rgba(255,255,255,.92);border-radius:22px;padding:15px 15px 14px;box-shadow:var(--shadow);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.card.done{background:rgba(248,250,251,.8)}
+.card-top{gap:10px;align-items:flex-start}
+.ttl{font-size:16px;font-weight:700;color:var(--ink);letter-spacing:-.25px;line-height:1.35}
+.new{border-radius:999px;padding:2px 6px;font-size:9px;letter-spacing:.3px;vertical-align:2px;margin-left:6px}
+.sc{border-radius:999px;padding:4px 10px;font-size:13.5px;letter-spacing:-.2px}
+.sc small{font-size:9.5px;font-weight:600;margin-left:1px}
+.sc.hi{background:rgba(15,181,178,.13);color:#078A88}.sc.mid{background:rgba(0,122,255,.1);color:#0A6BD8}.sc.lo{background:rgba(118,118,128,.12);color:#6E7480}
+.sal-row{margin-top:9px;gap:6px}
+.sal{font-size:17.5px;font-weight:800;letter-spacing:-.4px;color:var(--sal)}
+.sal.unpub{color:#7A8794}
+.pill{border-radius:999px;padding:3px 9px;font-size:10.5px;font-weight:600;letter-spacing:0}
+.pill.role{background:rgba(15,181,178,.1);color:#078A88}
+.pill.resume{background:rgba(255,159,10,.12);color:#A65A00}
+.pill.boss{background:rgba(15,181,178,.12);color:#067C7A}.pill.zl{background:rgba(0,122,255,.1);color:#215FA8}
+.pill.browser{background:rgba(120,80,220,.1);color:#6036C4}
+.pill.unpub{background:rgba(120,128,140,.1);color:#667085;border:1px dashed rgba(120,128,140,.3)}
+.co{font-size:12.5px;font-weight:500;color:#4A5563;margin-top:8px;line-height:1.45}
+.commute{color:#088F8E;font-weight:600}
+.req{font-size:11.5px;color:var(--muted);margin-top:3px}
+.mnote{font-size:11.5px;color:#6B7E83;margin-top:7px;background:rgba(120,128,140,.06);padding:5px 8px;border-radius:8px;white-space:pre-wrap}
+.adv{margin-top:10px;background:linear-gradient(180deg,rgba(241,247,255,.95),rgba(233,243,255,.92));border:1px solid rgba(0,122,255,.07);border-radius:14px;padding:9px 10px 8px}
+.adv.pending{background:rgba(120,128,140,.08);border-color:transparent}
+.adv-head{display:flex;align-items:center;gap:6px;cursor:pointer;min-height:26px;-webkit-tap-highlight-color:transparent}
+.concl{flex:0 0 auto;font-size:11px;font-weight:800;line-height:1.2;padding:4px 8px;border-radius:999px;color:#fff;background:#0B9E9B;letter-spacing:.1px;white-space:nowrap}
+.concl.try{background:#2F7CF6}.concl.careful{background:#E88A0C}.concl.gray{background:#98A1AE}
+.rtags{display:flex;align-items:center;gap:4px;flex:1;min-width:0;overflow:hidden}
+.rtag{flex:0 1 auto;min-width:0;max-width:10.5em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10.5px;font-weight:600;color:#9A5B00;background:rgba(255,159,10,.13);border:1px solid rgba(255,159,10,.18);padding:3px 8px;border-radius:999px;line-height:1.2}
+.rtag.more{flex:0 0 auto;max-width:none;background:transparent;border:0;padding:0 1px;color:#96702C}
+.adv-tg{flex:0 0 auto;font-size:10.5px;font-weight:600;color:#3A6EA5;display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
+.adv-tg::after{content:"▾";font-size:8px;transition:transform .2s ease}
+.adv.open .adv-tg::after{transform:rotate(180deg)}
+.adv-full{display:none;margin-top:8px;padding-top:8px;border-top:1px dashed rgba(58,110,165,.18);font-size:12px;color:#274C77;line-height:1.65}
+.adv.open .adv-full{display:block}
+.adv-full p{margin:0 0 4px}
+.adv-full p:last-child{margin-bottom:0}
+.adv-full b{font-weight:700;color:#1E426D}
+.tags{gap:5px;margin-top:9px}
+.t{font-size:10.5px;background:rgba(118,128,140,.09);color:#566171;padding:3px 8px;border-radius:8px;font-weight:500}
+.go{margin-top:12px;border-radius:14px;padding:11px 10px;min-height:46px;line-height:24px;font-size:14px;font-weight:700;letter-spacing:.1px;background:linear-gradient(180deg,#1AC4C0,#05A8A6);box-shadow:0 6px 16px rgba(5,168,166,.24);transition:transform .15s ease}
+.go:active{transform:scale(.985);background:linear-gradient(180deg,#16B5B1,#049290)}
+.act-row{gap:8px;margin-top:9px}
+.act-btn{border-radius:14px;border:1px solid rgba(15,181,178,.25);background:rgba(255,255,255,.64);min-height:42px;padding:9px 6px;font-size:12.5px;font-weight:600;color:#087F7E;transition:transform .15s ease}
+.act-btn:active{transform:scale(.97);background:rgba(15,181,178,.08)}
+.act-btn.mark{border-color:rgba(15,23,42,.07);color:#46505D;background:rgba(255,255,255,.64)}
+.act-btn.marked{background:rgba(15,181,178,.12);border-color:rgba(15,181,178,.2);color:#078A88}
+.st-badge{border-radius:999px;padding:2px 8px;font-size:10px;font-weight:700}
+.sec{padding:2px 12px 18px}
+.box{border-radius:22px;background:var(--glass);border:1px solid rgba(255,255,255,.9);box-shadow:var(--shadow);padding:15px;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.box h2{font-size:14.5px;font-weight:700;letter-spacing:-.2px;margin-bottom:10px}
+.pt{border-radius:14px;background:rgba(255,255,255,.7);border:1px solid rgba(15,23,42,.06);min-height:44px;font-weight:600}
+.note{font-size:11.5px;line-height:1.6;color:var(--muted)}
+.empty{padding:36px 20px;font-size:13px}
+footer{padding:0 16px calc(20px + env(safe-area-inset-bottom));font-size:10.5px;color:#98A1AC}
+.tabbar{left:12px;right:12px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:12;border-radius:26px;background:rgba(255,255,255,.76);backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);border:1px solid rgba(255,255,255,.9);box-shadow:0 10px 30px rgba(16,24,40,.16);padding:6px;padding-bottom:6px;grid-template-columns:repeat(5,1fr);gap:2px}
+.tab{border-radius:19px;padding:6px 0 5px;font-size:10px;font-weight:500;color:#8A94A6;gap:2px}
+.tab .ic{font-size:0;line-height:0;height:22px;display:flex;align-items:center;justify-content:center}
+.tab .ic svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tab.on{color:var(--brand-d);font-weight:700;background:rgba(15,181,178,.1)}
+.overlay{background:rgba(15,23,42,.38);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+.drawer{width:88%;max-width:390px;border-radius:28px 0 0 28px;box-shadow:-12px 0 40px rgba(16,24,40,.22);background:#F5F7F9}
+.dr-head{background:linear-gradient(152deg,#17C4BF 0%,#05ADAB 46%,#008E93 100%);padding:calc(24px + env(safe-area-inset-top)) 20px 20px;border-radius:28px 0 0 0}
+.dr-head h2{font-size:22px;font-weight:800;letter-spacing:-.3px}
+.dr-head p{font-size:11.5px;opacity:.82;margin-top:5px}
+.dr-close{top:calc(18px + env(safe-area-inset-top));right:16px;width:34px;height:34px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.28);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.dr-body{padding:14px 14px 6px}
+.dr-item{display:flex;gap:12px;background:rgba(255,255,255,.88);border:1px solid rgba(255,255,255,.9);border-radius:20px;padding:13px;margin-bottom:10px;border-bottom:0;box-shadow:0 1px 2px rgba(16,24,40,.03),0 6px 18px rgba(16,24,40,.05)}
+.dr-item:last-child{margin-bottom:0}
+.dr-ico{width:42px;height:42px;border-radius:13px;background:rgba(15,181,178,.1);font-size:20px}
+.dr-name{font-size:14.5px;font-weight:700;color:var(--ink);letter-spacing:-.2px}
+.dr-desc{font-size:11px;color:var(--muted);margin-top:3px}
+.dr-btns{gap:8px;margin-top:10px}
+.dr-btns a{flex:1;border-radius:12px;padding:10px 4px;font-size:12.5px;font-weight:700;min-height:40px;line-height:20px;background:linear-gradient(180deg,#1AC4C0,#05A8A6);box-shadow:0 4px 10px rgba(5,168,166,.2)}
+.dr-btns a.ghost{background:rgba(15,181,178,.08);color:#087F7E;border:1px solid rgba(15,181,178,.2);box-shadow:none}
+.dr-foot{background:rgba(255,255,255,.7);border-top:1px solid rgba(15,23,42,.05);padding:12px 16px calc(14px + env(safe-area-inset-bottom));font-size:10.5px;border-radius:0 0 0 28px}
+.sheet{border-radius:28px 28px 0 0;background:rgba(255,255,255,.96);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);padding:18px 16px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -12px 40px rgba(16,24,40,.22)}
+.sheet::before{content:"";display:block;width:36px;height:5px;border-radius:999px;background:rgba(120,128,140,.28);margin:0 auto 12px}
+.sh-title{font-size:16px;font-weight:800;letter-spacing:-.2px;color:var(--ink)}
+.sh-sub{font-size:12px;color:var(--muted);margin-bottom:12px;line-height:1.5}
+.sh-opt{border-radius:14px;border:1px solid rgba(15,23,42,.07);background:rgba(255,255,255,.85);padding:13px 14px;font-size:14px;font-weight:600;color:#2F3A47;margin-bottom:8px;transition:transform .15s ease}
+.sh-opt:active{transform:scale(.98)}
+.sh-opt.cur{border-color:rgba(15,181,178,.4);background:rgba(15,181,178,.08);color:#078A88}
+.sh-opt.danger{color:#D9480F}
+.sh-note{border-radius:13px;border:1px solid rgba(15,23,42,.08);background:rgba(120,128,140,.06);padding:11px 13px;font-size:13.5px}
+.toast{border-radius:999px;background:rgba(20,26,36,.9);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);padding:10px 18px;font-size:13px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+.guide-mask{background:rgba(15,23,42,.4);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+.guide-box{border-radius:24px;padding:18px;box-shadow:0 20px 60px rgba(16,24,40,.28)}
+.auth-msg{font-size:12px}
+.auth-primary{background:linear-gradient(180deg,#1AC4C0,#05A8A6);border:0;color:#fff}
+.auth-link{color:#087F7E;border:0;background:transparent}
+@media(max-width:390px){
+ .ab-sub{display:none}
+ .ab-title{font-size:19px}
+ .ab-btn{padding:7px 10px;font-size:12px;min-height:36px}
+ .ab-btn svg{width:14px;height:14px}
+ .logo{width:34px;height:34px;border-radius:10px;font-size:16px}
+}
+@media(max-width:340px){
+ .appbar{margin:8px 8px 0;padding-left:12px;padding-right:12px}
+ .brand{gap:6px}
+ .logo{width:30px;height:30px;border-radius:9px;font-size:14px}
+ .ab-title{font-size:16px;letter-spacing:-.5px}
+ .ab-btn{padding:6px 8px;font-size:11px;gap:3px;min-height:34px}
+ .ab-btn svg{width:13px;height:13px}
+ .kv{font-size:19px}
+ .kl{font-size:9px}
+ .c{padding:6px 11px;font-size:12px}
+}
+"""
     page = f"""<!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#00BEBD">
+<meta name="theme-color" content="#04AAA9">
 <meta name="description" content="太原英语教师、督导/学管师每日职位看板">
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -521,10 +788,11 @@ footer{{text-align:center;font-size:11px;color:var(--muted);padding:0 16px 24px}
 .guide-box{{background:#fff;border-radius:16px;padding:16px;width:100%;max-width:340px;box-shadow:0 12px 40px rgba(16,36,40,.25);box-sizing:border-box}}
 .guide-box .sh-opt{{text-decoration:none;box-sizing:border-box}}
 {cloud_css}
+{ios_css}
 </style></head><body>
 <div class="appbar">
-<div class="ab-row"><div class="brand"><div class="logo">职</div><div><div class="ab-title">太原职位看板</div><div class="ab-sub">ENGLISH TEACHING · TAIYUAN</div></div></div>
-<div class="ab-actions"><button class="ab-btn" id="installBtn" style="display:none">⬇ 安装</button><button class="ab-btn" onclick="openDrawer()">📄 简历</button></div></div>
+<div class="ab-row"><div class="brand"><div class="logo">职</div><div><div class="ab-title">太原职位看板</div><div class="ab-sub">TAIYUAN · ENGLISH</div></div></div>
+<div class="ab-actions"><button class="ab-btn" id="installBtn" style="display:none">⬇ 安装</button><button class="ab-btn" onclick="openDrawer()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v4h4"/><path d="M9 12h6M9 16h6"/></svg>简历</button></div></div>
 <div class="ab-meta"><span>🕒 更新 {esc(meta.get('generated_at',''))}</span><span>📍 {esc(meta.get('home','太原理工大学长风住宅小区'))}</span></div>
 </div>
 {alert_html}
@@ -545,18 +813,28 @@ footer{{text-align:center;font-size:11px;color:var(--muted);padding:0 16px 24px}
 </div>
 <div class="fn-btns"><button onclick="exportApply()">⬇ 导出备份</button><button onclick="document.getElementById('impFile').click()">⬆ 导入备份</button><input type="file" id="impFile" accept="application/json,.json" style="display:none" onchange="importApply(this)"></div>
 </div>
-<div class="sticky"><div class="chips">
-<button class="c on" onclick="set('all',this)">全部 <b id="cntAll">{len(today_jobs)}</b></button>
-<button class="c" onclick="set('high',this)">高匹配</button>
-<button class="c" onclick="set('督导/学管',this)">督导/学管</button>
-<button class="c" onclick="set('英语教师',this)">英语教师</button>
-<button class="c" onclick="set('new',this)">今日新增 {new}</button>
-<button class="c" onclick="set('near',this)">近区通勤</button>
-<button class="c" onclick="set('BOSS直聘',this)">BOSS直聘</button>
-<button class="c" onclick="set('智联招聘',this)">智联招聘</button>
-<button class="c" onclick="set('todo',this)">未投递 <b id="cntTodo">0</b></button>
-<button class="c" onclick="set('done',this)">已投递 <b id="cntDone">0</b></button>
-</div><div class="search-wrap"><input id="q" type="search" placeholder="搜公司 / 岗位 / 区域 / AI建议…" oninput="render()"></div></div>
+<div class="sticky">
+<div class="search-wrap"><input id="q" type="search" placeholder="搜公司 / 岗位 / 区域 / AI建议…" oninput="render()"></div>
+<div class="chips" id="chips">
+<button class="c on" data-chip="all" onclick="chipTap(this)">全部 <b id="cntAll">{len(today_jobs)}</b></button>
+<button class="c" data-key="flag:high" data-facet="flag" data-val="high" onclick="chipTap(this)">高匹配</button>
+<button class="c" data-key="flag:new" data-facet="flag" data-val="new" onclick="chipTap(this)">今日新增 {new}</button>
+<button class="c" data-key="flag:near" data-facet="flag" data-val="near" onclick="chipTap(this)">近区通勤</button>
+<button class="c" data-key="role:督导/学管" data-facet="role" data-val="督导/学管" onclick="chipTap(this)">督导/学管</button>
+<button class="c" data-key="role:英语教师" data-facet="role" data-val="英语教师" onclick="chipTap(this)">英语教师</button>
+<button class="c" data-key="source:BOSS直聘" data-facet="source" data-val="BOSS直聘" onclick="chipTap(this)">BOSS直聘</button>
+<button class="c" data-key="source:智联招聘" data-facet="source" data-val="智联招聘" onclick="chipTap(this)">智联招聘</button>
+<button class="c" data-key="applied:todo" data-facet="applied" data-val="todo" onclick="chipTap(this)">未投递 <b id="cntTodo">0</b></button>
+<button class="c" data-key="applied:done" data-facet="applied" data-val="done" onclick="chipTap(this)">已投递 <b id="cntDone">0</b></button>
+</div>
+<div class="sortbar"><span class="sortlab">排序</span>
+<div class="seg" id="seg">
+<button class="seg-btn on" data-sort="score" onclick="sortTap(this)">匹配分<span class="ar">↓</span></button>
+<button class="seg-btn" data-sort="salary" onclick="sortTap(this)">薪资<span class="ar"></span></button>
+<button class="seg-btn" data-sort="pub" onclick="sortTap(this)">发布<span class="ar"></span></button>
+<button class="seg-btn" data-sort="commute" onclick="sortTap(this)">通勤<span class="ar"></span></button>
+</div></div>
+</div>
 <div class="list" id="list">{''.join(cards)}</div>
 <div class="empty" id="empty" style="display:none">没有符合条件的职位</div>
 <div class="sec"><div class="box" style="margin-bottom:12px"><h2>本周提升建议（基于 {len(today_jobs)} 个在招岗位）</h2>
@@ -576,17 +854,17 @@ footer{{text-align:center;font-size:11px;color:var(--muted);padding:0 16px 24px}
 </div></div>
 <footer>建议投递：督导/学管师版 → 英语教师版 → 人事专员版<br>职位以招聘平台实时页面为准</footer>
 <div class="tabbar">
-<button class="tab on" id="tabJobs" onclick="window.scrollTo({{top:0,behavior:'smooth'}})"><span class="ic">💼</span>职位</button>
-<button class="tab" onclick="document.getElementById('funnel').scrollIntoView({{behavior:'smooth'}})"><span class="ic">📌</span>投递</button>
-<button class="tab" onclick="openDrawer()"><span class="ic">📄</span>简历</button>
-<button class="tab" onclick="document.querySelector('.sec').scrollIntoView({{behavior:'smooth'}})"><span class="ic">ℹ️</span>说明</button>
-<button class="tab" id="tabInstall" onclick="doInstall()"><span class="ic">⬇️</span>安装</button>
+<button class="tab on" id="tabJobs" onclick="window.scrollTo({{top:0,behavior:'smooth'}})"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7"/><path d="M3 12.5h18"/></svg></span>职位</button>
+<button class="tab" onclick="document.getElementById('funnel').scrollIntoView({{behavior:'smooth'}})"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12a1 1 0 0 1 1 1v15l-7-4-7 4V5a1 1 0 0 1 1-1z"/></svg></span>投递</button>
+<button class="tab" onclick="openDrawer()"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v4h4"/><path d="M9 12h6M9 16h6"/></svg></span>简历</button>
+<button class="tab" onclick="document.querySelector('.sec').scrollIntoView({{behavior:'smooth'}})"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 7.5h.01"/></svg></span>说明</button>
+<button class="tab" id="tabInstall" onclick="doInstall()"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11"/><path d="M8 11l4 4 4-4"/><path d="M5 19h14"/></svg></span>安装</button>
 </div>
 <div class="overlay" id="overlay" onclick="closeDrawer()"></div>
 <aside class="drawer" id="drawer" aria-hidden="true">
-<div class="dr-head"><button class="dr-close" onclick="closeDrawer()" aria-label="关闭">✕</button><h2>我的简历</h2><p>4 个版本 · 可直接下载或转发给 HR</p></div>
+<div class="dr-head"><button class="dr-close" onclick="closeDrawer()" aria-label="关闭">✕</button><h2>我的简历</h2><p>4 个版本 · 在线预览或下载发送给 HR</p></div>
 <div class="dr-body">{drawer_items}</div>
-<div class="dr-foot">⚠️ 简历含手机号、微信与邮箱，请勿公开转发。</div>
+<div class="dr-foot">⚠️ 简历含手机号、微信与邮箱，请勿公开转发。在线预览在新页面打开 PDF。</div>
 </aside>
 <div class="sheet" id="sheet" aria-hidden="true">
 <div class="sh-title">标记投递状态</div>
@@ -755,28 +1033,96 @@ function importApply(input){{
  }};
  r.readAsText(f);
 }}
-let mode='all';
-function set(m,b){{mode=m;document.querySelectorAll('.chips .c').forEach(x=>x.classList.remove('on'));b.classList.add('on');render();}}
+const FILTER={{chips:new Set(),sort:'score',dir:-1}};
+function chipTap(btn){{
+ if(btn.dataset.chip==='all'){{FILTER.chips.clear();}}
+ else{{
+  const key=btn.dataset.key,facet=btn.dataset.facet;
+  if(FILTER.chips.has(key))FILTER.chips.delete(key);
+  else{{
+   if(facet==='applied'){{Array.from(FILTER.chips).forEach(k=>{{if(k.indexOf('applied:')===0)FILTER.chips.delete(k);}});}}
+   FILTER.chips.add(key);
+  }}
+ }}
+ syncChips();render();
+}}
+function syncChips(){{
+ const none=FILTER.chips.size===0;
+ document.querySelectorAll('.chips .c').forEach(b=>{{
+  if(b.dataset.chip==='all')b.classList.toggle('on',none);
+  else b.classList.toggle('on',FILTER.chips.has(b.dataset.key));
+ }});
+}}
+function sortTap(btn){{
+ const key=btn.dataset.sort;
+ if(FILTER.sort===key)FILTER.dir=-FILTER.dir;
+ else{{FILTER.sort=key;FILTER.dir=-1;}}
+ syncSort();render();
+}}
+function syncSort(){{
+ document.querySelectorAll('.seg-btn').forEach(b=>{{
+  const on=b.dataset.sort===FILTER.sort;
+  b.classList.toggle('on',on);
+  const ar=b.querySelector('.ar');
+  if(ar)ar.textContent=on?(FILTER.dir<0?'↓':'↑'):'';
+ }});
+}}
+function sortVal(c,k){{
+ if(k==='score')return +c.dataset.score;
+ if(k==='salary')return +c.dataset.sal;
+ if(k==='pub')return +c.dataset.pub;
+ return +c.dataset.cm;
+}}
+function matchCard(c){{
+ const marked=hasApply(c.dataset.id),s=FILTER.chips;
+ if(!s.size)return !marked;
+ let applied=null,roles=[],srcs=[];
+ s.forEach(k=>{{
+  if(k.indexOf('applied:')===0)applied=k.slice(8);
+  else if(k.indexOf('role:')===0)roles.push(k.slice(5));
+  else if(k.indexOf('source:')===0)srcs.push(k.slice(7));
+ }});
+ if(applied==='todo'&&marked)return false;
+ if(applied==='done'&&!marked)return false;
+ if(roles.length&&roles.indexOf(c.dataset.role)<0)return false;
+ if(srcs.length&&srcs.indexOf(c.dataset.source)<0)return false;
+ if(s.has('flag:high')&&c.dataset.high!=='1')return false;
+ if(s.has('flag:new')&&c.dataset.new!=='1')return false;
+ if(s.has('flag:near')&&c.dataset.near!=='1')return false;
+ return true;
+}}
 function render(){{
  const q=(document.getElementById('q').value||'').trim().toLowerCase();
- let n=0;
- document.querySelectorAll('.card').forEach(c=>{{
-  let ok=true;
-  const marked=hasApply(c.dataset.id);
-  if(mode==='all')ok=!marked;
-  else if(mode==='high')ok=c.dataset.high==='1';
-  else if(mode==='new')ok=c.dataset.new==='1';
-  else if(mode==='near')ok=c.dataset.near==='1';
-  else if(mode==='todo')ok=!marked;
-  else if(mode==='done')ok=marked;
-  else if(mode==='BOSS直聘'||mode==='智联招聘')ok=c.dataset.source===mode;
-  else if(mode!=='all')ok=c.dataset.role===mode;
+ const list=document.getElementById('list');
+ const cards=Array.prototype.slice.call(list.querySelectorAll('.card'));
+ const shown=[];
+ cards.forEach(c=>{{
+  let ok=matchCard(c);
   if(ok&&q)ok=(c.dataset.s||'').includes(q);
-  c.style.display=ok?'':'none';if(ok)n++;
+  c.style.display=ok?'':'none';
+  if(ok)shown.push(c);
  }});
- document.getElementById('empty').style.display=n?'none':'block';
+ const key=FILTER.sort,dir=FILTER.dir;
+ shown.sort((a,b)=>{{
+  const av=sortVal(a,key),bv=sortVal(b,key);
+  const aMiss=av<0||isNaN(av),bMiss=bv<0||isNaN(bv);
+  if(aMiss&&bMiss)return +a.dataset.ord - +b.dataset.ord;
+  if(aMiss)return 1;
+  if(bMiss)return -1;
+  if(av===bv)return +a.dataset.ord - +b.dataset.ord;
+  return (av-bv)*dir;
+ }});
+ shown.forEach(c=>list.appendChild(c));
+ document.getElementById('empty').style.display=shown.length?'none':'block';
 }}
-applyState();render();
+function toggleAdv(el){{
+ const box=el.parentNode;
+ const open=box.classList.toggle('open');
+ el.setAttribute('aria-expanded',open?'true':'false');
+ const tg=el.querySelector('.adv-tg');
+ if(tg)tg.textContent=open?'收起':'全文';
+}}
+syncChips();syncSort();applyState();render();
 function openDrawer(){{document.getElementById('drawer').classList.add('show');document.getElementById('overlay').classList.add('show');document.getElementById('drawer').setAttribute('aria-hidden','false');document.body.style.overflow='hidden';}}
 function closeDrawer(){{document.getElementById('drawer').classList.remove('show');document.getElementById('overlay').classList.remove('show');document.getElementById('drawer').setAttribute('aria-hidden','true');document.body.style.overflow='';}}
 document.addEventListener('keydown',e=>{{if(e.key==='Escape')closeDrawer();}});

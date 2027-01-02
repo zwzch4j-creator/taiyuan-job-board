@@ -1,13 +1,13 @@
 {
   "name": "太原职位看板 · 英语教师/督导学管师",
   "short_name": "职位看板",
-  "description": "太原英语教师、英语督导/学管师每日职位看板，含匹配分、通勤评分、AI 建议与简历下载",
+  "description": "太原英语教师、英语督导/学管师每日职位看板，含匹配分、通勤评分、AI 建议、筛选排序与简历在线预览/下载",
   "start_url": "./mobile-board.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#F5F7F8",
-  "theme_color": "#00BEBD",
+  "background_color": "#F2F4F7",
+  "theme_color": "#04AAA9",
   "lang": "zh-CN",
   "icons": [
     { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },

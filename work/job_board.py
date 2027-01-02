@@ -863,14 +863,14 @@ footer{{margin-top:24px;color:var(--muted);font-size:11.5px;border-top:1px solid
 </div>
 <div class="overlay" id="overlay" onclick="closeDrawer()"></div>
 <aside class="drawer" id="drawer" aria-hidden="true">
-<div class="dr-head"><button class="dr-close" onclick="closeDrawer()">✕</button><h2>我的简历</h2><p>4 个版本 · 可直接下载或转发给 HR</p></div>
+<div class="dr-head"><button class="dr-close" onclick="closeDrawer()">✕</button><h2>我的简历</h2><p>4 个版本 · 在线预览或下载发送给 HR</p></div>
 <div class="dr-body">
-<div class="dr-item"><div class="dr-name">英语教师版</div><div class="dr-desc">初中英语教学 / 试听授课 / 家校沟通</div><div class="dr-btns"><a href="resumes/english-teacher.pdf" download>下载 PDF</a><a class="ghost" href="resumes/english-teacher.docx" download>下载 Word</a></div></div>
-<div class="dr-item"><div class="dr-name">英语督导学管师版</div><div class="dr-desc">督学 / 助教带训 / 学情台账</div><div class="dr-btns"><a href="resumes/supervisor.pdf" download>下载 PDF</a><a class="ghost" href="resumes/supervisor.docx" download>下载 Word</a></div></div>
-<div class="dr-item"><div class="dr-name">人事专员版</div><div class="dr-desc">招聘 / 合同档案 / 考勤社保</div><div class="dr-btns"><a href="resumes/hr.pdf" download>下载 PDF</a><a class="ghost" href="resumes/hr.docx" download>下载 Word</a></div></div>
-<div class="dr-item"><div class="dr-name">电商运营版</div><div class="dr-desc">用户跟进 / 打卡促活 / 数据台账</div><div class="dr-btns"><a href="resumes/ecommerce.pdf" download>下载 PDF</a><a class="ghost" href="resumes/ecommerce.docx" download>下载 Word</a></div></div>
+<div class="dr-item"><div class="dr-name">英语教师版</div><div class="dr-desc">初中英语教学 / 试听授课 / 家校沟通</div><div class="dr-btns"><a href="resumes/english-teacher.pdf" target="_blank" rel="noopener">在线预览</a><a class="ghost" href="resumes/english-teacher.pdf" download="张小林-英语教师-简历.pdf">立即下载</a></div></div>
+<div class="dr-item"><div class="dr-name">英语督导学管师版</div><div class="dr-desc">督学 / 助教带训 / 学情台账</div><div class="dr-btns"><a href="resumes/supervisor.pdf" target="_blank" rel="noopener">在线预览</a><a class="ghost" href="resumes/supervisor.pdf" download="张小林-英语督导学管师-简历.pdf">立即下载</a></div></div>
+<div class="dr-item"><div class="dr-name">人事专员版</div><div class="dr-desc">招聘 / 合同档案 / 考勤社保</div><div class="dr-btns"><a href="resumes/hr.pdf" target="_blank" rel="noopener">在线预览</a><a class="ghost" href="resumes/hr.pdf" download="张小林-人事专员-简历.pdf">立即下载</a></div></div>
+<div class="dr-item"><div class="dr-name">电商运营版</div><div class="dr-desc">用户跟进 / 打卡促活 / 数据台账</div><div class="dr-btns"><a href="resumes/ecommerce.pdf" target="_blank" rel="noopener">在线预览</a><a class="ghost" href="resumes/ecommerce.pdf" download="张小林-电商运营-简历.pdf">立即下载</a></div></div>
 </div>
-<div class="dr-foot">⚠️ 简历含手机号、微信与邮箱，请勿公开转发。</div>
+<div class="dr-foot">⚠️ 简历含手机号、微信与邮箱，请勿公开转发。在线预览在新页面打开 PDF。</div>
 </aside>
 <script>
 function openDrawer(){{document.getElementById('drawer').classList.add('show');document.getElementById('overlay').classList.add('show');document.getElementById('drawer').setAttribute('aria-hidden','false');document.body.style.overflow='hidden';}}
